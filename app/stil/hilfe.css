@@ -1,0 +1,52 @@
+/* klasseSachsen · Hilfe, Einsatz von KI, Datenschutz, Barrierefreiheit (A23): Fragen mit Vorlese-Knopf, Meldeformular, Kontakt.
+   Inhalt aus _quelle/hilfe.mjs. Nur Tokens aus stil/erscheinungsbild.css; Vorleseleiste und Wortleuchten aus stil/spielwelt.css. */
+
+.hilfe .satz { margin-bottom: 4px; }
+.hilfe-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.hilfe-figur { width: 96px; height: auto; aspect-ratio: 900 / 1125; margin: -8px -4px -6px 0; }
+@media (min-width: 768px) { .hilfe-figur { width: 150px; margin: -18px -6px -10px 0; } }
+.hilfe h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.15; }
+.hilfe-fragen { display: grid; gap: 12px; margin-top: 20px; }
+.hilfe-frage { padding: 16px 16px 14px 18px; border-radius: 16px; background: color-mix(in srgb, var(--farbe-flaeche) 70%, #fff);
+  border: 2px solid color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+.hilfe-zeile { display: flex; align-items: flex-start; gap: 12px; }
+.hilfe-zeile p { margin: 0; font-size: 18px; line-height: 1.45; flex: 1 1 auto; min-width: 0; }
+.hilfe-zeile .sw-vorlesen { margin-top: -2px; }
+/* einfache Sprache: Zeilen bleiben Flex (stil einstellungen.css setzt sonst inline) */
+html[data-einst-sprache="einfach"] .hilfe-zeile[data-fassung="einfach"] { display: flex; }
+
+.hilfe-melden, .hilfe-kontakt { margin-top: 24px; padding-top: 20px; border-top: 2px solid color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+.hilfe-leise { color: var(--farbe-tinte-leise); font-size: 16px; line-height: 1.4; margin: 0 0 12px; }
+.hilfe-form { display: grid; gap: 8px; max-width: 640px; }
+.hilfe-wahl { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.hilfe-wahl legend { padding: 0; margin-bottom: 10px; font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
+.hilfe-wahl label { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 8px 16px; border-radius: 999px;
+  border: 2px solid var(--farbe-tinte); background: var(--farbe-flaeche); font-size: 17px; cursor: pointer; }
+.hilfe-wahl input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.hilfe-wahl label:has(input:checked) { background: var(--farbe-tinte); color: var(--farbe-flaeche); }
+.hilfe-wahl label:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 3px; }
+@media (hover: hover) { .hilfe-wahl label:hover { background: color-mix(in srgb, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); } }
+.hilfe-wahl--fehler label { border-color: var(--farbe-kicker); }
+.hilfe-fehler { margin: 2px 0 4px; padding: 8px 12px; border-radius: 10px; border-left: 5px solid var(--farbe-kicker); font-weight: var(--schrift-text-gewicht-stark);
+  color: var(--farbe-tinte); background: color-mix(in srgb, var(--farbe-kicker) 10%, var(--farbe-flaeche)); }
+.hilfe-label { margin-top: 10px; font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
+.hilfe-form textarea { width: 100%; min-height: 96px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--farbe-tinte); font: inherit;
+  font-size: 17px; background: #fff; color: #1A171B; resize: vertical; }
+.hilfe-form textarea:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.hilfe-form .hilfe-leise { margin: 0 0 6px; }
+.hilfe-form .haupt { justify-self: start; }
+.hilfe-erfolg { margin: 6px 0 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--farbe-gruen) 14%, var(--farbe-flaeche));
+  border-left: 5px solid var(--farbe-gruen); font-weight: var(--schrift-text-gewicht-stark); }
+.hilfe-wege { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hilfe-wege li { display: flex; align-items: flex-start; gap: 12px; font-size: 18px; line-height: 1.4; }
+.hilfe-wege svg.i { width: 26px; height: 26px; flex: none; margin-top: 1px; }
+.hilfe-wege b { display: block; }
+.hilfe-wege a { word-break: break-word; }
+.hilfe .verweise { margin-top: 22px; }
+.hilfe-verantwortlich { margin-top: 18px; }
+
+@media (forced-colors: active) {
+  .hilfe-frage { border: 2px solid CanvasText; }
+  .hilfe-wahl label:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media print { .hilfe-melden, .hilfe .sw-vorlesen, .hilfe .verweise { display: none; } }

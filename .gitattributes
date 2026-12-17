@@ -1,0 +1,6 @@
+# Zeilenenden einheitlich LF (siehe .editorconfig); Binärdateien unverändert
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.mp3 binary
+*.woff2 binary

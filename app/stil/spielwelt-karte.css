@@ -1,0 +1,314 @@
+/* klasseSachsen · Quest-Karte: Sachsen-Karte (Ebene 1) und Albrechtsburg (Ebene 2). Fläche mit Zoom und Verschieben
+   (spielwelt/karte.js setzt --tx, --ty, --s), Pins mit gleichbleibender Größe, HUD, Stockwerke, Orts- und Stationstafel.
+   Nur Variablen aus stil/erscheinungsbild.css. */
+
+@property --s { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --k { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.sw-karte .sw-buehne { --fig-h: clamp(200px, 30vh, 290px); }
+.sw-main { position: static; }
+
+/* ---------- Fläche ---------- */
+.sw-flaeche { position: absolute; z-index: 1; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: var(--karte-nachbarland, var(--karte-umland)); }
+.sw-flaeche:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--fokus-hof); }
+@media (min-width: 768px) { .sw-flaeche { left: var(--schiene-b); } }
+@media (max-width: 767px) { .sw-flaeche { bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom)); } }
+.sw-ebene { position: absolute; left: 0; top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform-origin: 0 0;
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--s)); }
+.sw-ebene.gleitet { transition: transform 260ms ease-out, --s 260ms ease-out, --k 260ms ease-out; }
+.sw-sachsen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Albrechtsburg: Render je Stockwerk, Ränder mit unscharfer Fortsetzung des Bildes */
+.sw-flaeche--burg { background: var(--farbe-buehne); }
+.sw-flaeche--burg::before { content: ""; position: absolute; inset: -60px; background: var(--bild-karte-ganz) 50% 50% / cover no-repeat;
+  filter: blur(28px) saturate(.85) brightness(.9); }
+.sw-burgbild { position: absolute; inset: 0; background: var(--bild-karte-ganz) 0 0 / 100% 100% no-repeat; transition: background-image 220ms ease-out; }
+.sw-burgbild[data-burgbild="3og"] { background-image: var(--bild-karte-3og); }
+.sw-burgbild[data-burgbild="2og"] { background-image: var(--bild-karte-2og); }
+.sw-burgbild[data-burgbild="1og"] { background-image: var(--bild-karte-1og); }
+.sw-burgbild[data-burgbild="eg"] { background-image: var(--bild-karte-eg); }
+.sw-burgbild[data-burgbild="1keller"] { background-image: var(--bild-karte-1keller); }
+.sw-burgbild[data-burgbild="2keller"] { background-image: var(--bild-karte-2keller); }
+
+/* ---------- Sachsen-Karte (SVG) ---------- */
+.k-umland { fill: var(--karte-nachbarland, var(--karte-umland)); }
+.k-punkt { fill: var(--karte-punkt); }
+.k-schatten { fill: var(--karte-land-schatten); }
+.k-land { fill: var(--karte-land); }
+.k-kueste { fill: none; stroke: color-mix(in srgb, var(--karte-land) 60%, var(--karte-nachbarland, var(--karte-kueste))); stroke-width: 18; }
+.k-grenze { fill: none; stroke: var(--farbe-tinte); stroke-width: 5; stroke-linejoin: round; }
+.k-fluss-rand { fill: none; stroke: var(--farbe-tinte); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.k-fluss { fill: none; stroke: var(--karte-fluss); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.k-flussname { font: italic 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); fill: var(--farbe-tinte); opacity: .7; letter-spacing: .06em; }
+.k-berg path:first-child { fill: var(--karte-berg); stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
+.k-schnee { fill: var(--karte-schnee); }
+.k-wald circle { fill: var(--karte-wald); stroke: var(--farbe-tinte); stroke-width: 2.5; }
+.k-stadt circle { fill: #fff; stroke: var(--farbe-tinte); stroke-width: 3; }
+.k-stadt text { font: 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); fill: var(--karte-text); paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; stroke-linejoin: round; }
+.k-nachbar { font: 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); letter-spacing: .2em; fill: var(--karte-nachbar); }
+
+/* ---------- Pins: Punkt = Spitze, Größe bleibt beim Zoomen gleich ---------- */
+/* Der Knopf ist die Medaille; ihre Spitze sitzt 16 px unter dem Kreis genau auf dem Punkt (left/top), um ihn wird skaliert */
+.sw-ort, .sw-pin { position: absolute; z-index: 2; width: 58px; height: 58px; margin: -74px 0 0 -29px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--farbe-tinte); transform: scale(calc(var(--k) / var(--s))); transform-origin: 29px 74px; transition: left 260ms ease-out, top 260ms ease-out; }
+.sw-pin { width: 52px; height: 52px; margin: -68px 0 0 -26px; transform-origin: 26px 68px; }
+/* Ausweichen (karte.js ausweichen): Marke rückt um --ax/--ay Bildschirm-px, Führungslinie mit Punkt zeigt auf die echte Lage */
+.sw-ort[data-ausweich] { translate: calc(var(--ax, 0px) / var(--s, 1)) calc(var(--ay, 0px) / var(--s, 1)); }
+.sw-ort[data-ausweich]::after { content: ""; position: absolute; z-index: -1; left: 29px; top: 69px; width: var(--fl, 0px); height: 10px;
+  transform-origin: 0 50%; transform: rotate(var(--fw, 0deg)); pointer-events: none;
+  background: radial-gradient(circle at calc(100% - 5px) 50%, var(--farbe-tinte) 4.5px, transparent 5px),
+    linear-gradient(var(--farbe-tinte), var(--farbe-tinte)) 0 50% / calc(100% - 6px) 3px no-repeat; }
+.sw-ort:focus-visible, .sw-pin:focus-visible { outline: 0; box-shadow: none; }
+.sw-medaille { position: absolute; inset: 0; display: grid; place-items: center; isolation: isolate;
+  border-radius: 50%; background: #fff; border: 3px solid var(--farbe-tinte); box-shadow: 0 4px 0 var(--farbe-tinte), 0 12px 20px rgba(20, 12, 4, .3);
+  transition: transform 180ms ease-out, background-color 180ms ease-out; }
+.sw-medaille::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -12px; width: 18px; height: 18px; margin-left: -9px; background: #fff;
+  border: 3px solid var(--farbe-tinte); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sw-medaille--nr { background: var(--farbe-akzent); }
+.sw-medaille--nr::before { background: var(--farbe-akzent); }
+.sw-medaille--nr b { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 26px; line-height: 1; color: var(--haupt-text); }
+.sw-haken { position: absolute; right: -8px; top: -8px; display: none; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--farbe-gruen); color: #fff; border: 2px solid #fff; }
+.sw-haken svg.i { width: 16px; height: 16px; stroke-width: 3.4; }
+.sw-schild { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 999px; background: var(--hud-flaeche);
+  color: var(--hud-text); border: 2px solid #fff; font-size: 17px; font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .25); }
+.sw-ort[data-seite="links"] .sw-schild, .sw-pin[data-seite="links"] .sw-schild { left: auto; right: calc(100% + 8px); }
+.sw-ort[data-seite="unten"] .sw-schild, .sw-pin[data-seite="unten"] .sw-schild { left: 50%; right: auto; top: calc(100% + 22px); transform: translateX(-50%); }
+.sw-ort[data-seite="aus"] .sw-schild, .sw-pin[data-seite="aus"] .sw-schild { display: none; }
+.sw-ort[data-seite="oben"] .sw-schild, .sw-pin[data-seite="oben"] .sw-schild { left: 50%; right: auto; top: auto; bottom: calc(100% + 6px); transform: translateX(-50%); }
+/* Handy: Schilder der Orte setzt karte.js (unter der Marke, sonst frei daneben, sonst aus); ohne Skript unter der Marke */
+@media (max-width: 767px) { body:not(.sw-js) .sw-ort .sw-schild { left: 50% !important; right: auto !important; top: calc(100% + 22px) !important; transform: translateX(-50%) !important; }
+  .sw-pin:not([aria-pressed="true"]) .sw-schild { display: none; } }
+.sw-ort:hover .sw-medaille, .sw-pin:hover .sw-medaille { transform: translateY(-3px); }
+.sw-ort[aria-pressed="true"], .sw-pin[aria-pressed="true"] { z-index: 3; }
+.sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille { transform: scale(1.14); box-shadow: 0 4px 0 var(--farbe-tinte), 0 0 0 7px var(--hud-aktiv), 0 14px 24px rgba(20, 12, 4, .35); }
+.sw-ort[aria-pressed="true"] .sw-schild, .sw-pin[aria-pressed="true"] .sw-schild { background: var(--farbe-flaeche); color: var(--farbe-tinte); border-color: var(--farbe-tinte); }
+.sw-ort:focus-visible .sw-medaille, .sw-pin:focus-visible .sw-medaille { outline: 3px solid var(--fokus); outline-offset: 4px; }
+.sw-ort .sw-emblem { width: 44px; }
+.sw-ort[data-zustand="gespielt"] .sw-medaille { border-color: var(--farbe-akzent-tief); }
+.sw-ort[data-zustand="fertig"] .sw-haken, .sw-pin[data-zustand="fertig"] .sw-haken { display: grid; }
+.sw-pin[data-zustand="fertig"] .sw-medaille { background: var(--farbe-gruen); }
+.sw-pin[data-zustand="fertig"] .sw-medaille::before { background: var(--farbe-gruen); }
+.sw-pin[data-zustand="fertig"] .sw-medaille b { color: #fff; }
+.sw-pin[hidden] { display: none; }
+
+/* ---------- HUD, Zähler, Ansicht, Zoom ---------- */
+.sw-hud { position: absolute; z-index: 12; left: 10px; right: 10px; top: calc(var(--kopf-u, 58px) + 6px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
+.sw-hud > * { pointer-events: auto; }
+@media (min-width: 768px) { .sw-hud { left: calc(var(--schiene-b) + 24px); right: auto; top: calc(var(--kopf-u, 80px) + 14px); gap: 10px; } }
+.sw-titel { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 20px; letter-spacing: var(--schrift-anzeige-abstand); }
+.sw-zaehler { margin: 0; gap: 8px; }
+.sw-zaehler-zusatz { padding-left: 10px; border-left: 2px solid currentColor; color: var(--hud-leise); font-weight: 700; }
+.sw-eicheln { display: inline-flex; gap: 2px; }
+.sw-eichel { width: 22px !important; height: 22px !important; color: var(--hud-leise) !important; }
+.sw-eichel.ist-voll { color: var(--hud-aktiv) !important; fill: currentColor; }
+.sw-zeit { margin: 0; }
+@media (max-width: 479px) { .sw-zeit { display: none; } .sw-titel { font-size: 18px; } }
+.sw-umschalter { position: absolute; z-index: 12; right: 10px; top: 118px; display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px;
+  background: var(--hud-flaeche); border: var(--hud-rand); }
+.sw-umschalter button { min-height: 44px; min-width: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--hud-text); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: var(--schrift-text-gewicht-stark); font-size: 16px; }
+.sw-umschalter button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
+.sw-umschalter svg.i { width: 22px; height: 22px; }
+@media (max-width: 767px) { .sw-umschalter button { gap: 0; padding: 0 10px; } .sw-umschalter-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.sw-steuer { position: absolute; z-index: 12; right: 10px; top: 178px; display: flex; flex-direction: column; gap: 8px; }
+.sw-steuer .rund { width: 48px; height: 48px; }
+@media (min-width: 768px) { .sw-umschalter { right: 24px; top: calc(var(--kopf-u, 80px) + 14px); } .sw-steuer { right: 24px; top: calc(var(--kopf-u, 80px) + 86px); } }
+[data-sicht="liste"] .sw-steuer, [data-sicht="liste"] .sw-geschosse { visibility: hidden; }
+
+/* ---------- Stockwerke der Burg ---------- */
+.sw-geschosse { position: absolute; z-index: 12; left: 10px; right: 10px; top: 118px; display: flex; gap: 4px; padding: 4px; overflow-x: auto;
+  scrollbar-width: none; border-radius: 16px; background: var(--hud-flaeche); border: var(--hud-rand); }
+.sw-karte--burg .sw-umschalter { top: 172px; }
+.sw-karte--burg .sw-steuer { top: 232px; }
+.sw-geschosse-titel { display: none; }
+.sw-geschosse button { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--hud-text); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); white-space: nowrap; }
+.sw-geschosse button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
+.sw-anzahl { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 13px;
+  background: var(--farbe-akzent); color: var(--haupt-text); }
+@media (min-width: 768px) {
+  .sw-geschosse { right: auto; top: calc(var(--kopf-u, 80px) + 80px); left: calc(var(--schiene-b) + 24px); flex-direction: column; width: 172px; padding: 8px; gap: 3px; overflow: visible; }
+  .sw-geschosse-titel { display: block; padding: 2px 8px 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-leise); font-weight: 700; }
+  .sw-geschosse button { justify-content: space-between; min-height: 46px; font-size: 16px; }
+  .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, 80px) + 14px); }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 80px) + 86px); }
+}
+
+/* ---------- Tafeln: Ort, Station, Liste ---------- */
+.sw-seite { position: absolute; z-index: 14; left: 8px; right: 8px; bottom: calc(var(--leiste-h) + 28px + env(safe-area-inset-bottom)); max-height: 60svh;
+  overflow: auto; overscroll-behavior: contain; border-radius: var(--tafel-radius); }
+.sw-seite .tafel { padding: 14px 16px 16px; }
+.sw-seite h2 { font-size: 26px; line-height: 1.05; margin-top: 4px; }
+.sw-seite .sw-satz { font-size: 17px; }
+.sw-seite .sw-knoepfe { margin-top: 12px; gap: 8px; }
+.sw-seite .sw-knoepfe .haupt { min-height: 60px; font-size: 23px; }
+.sw-zustand { margin: 0; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: var(--schrift-text-gewicht-stark);
+  background: color-mix(in srgb, var(--farbe-flaeche-2) 70%, #fff); }
+.sw-zustand[data-zustand="gespielt"] { background: var(--farbe-akzent-hell); }
+.sw-zustand[data-zustand="fertig"] { background: var(--farbe-gruen); color: #fff; }
+.sw-lohn { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 15px;
+  font-weight: var(--schrift-text-gewicht-stark); background: var(--farbe-tinte); color: #fff; }
+.sw-lohn svg.i { width: 18px; height: 18px; color: var(--farbe-akzent-hell); fill: currentColor; }
+.sw-qr { margin-top: 12px; }
+.sw-qr summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark);
+  text-decoration: underline; text-underline-offset: 4px; }
+.sw-qr summary svg.i { width: 22px; height: 22px; }
+.sw-qr-form { display: grid; gap: 8px; margin-top: 6px; }
+.sw-liste { display: none; }
+[data-sicht="liste"] .sw-liste { display: block; }
+[data-sicht="liste"] .sw-karte-tafel { display: none; }
+[data-sicht="liste"] .sw-seite { top: 118px; max-height: none; }
+.sw-liste-satz { margin-top: 6px; font-size: 17px; }
+.sw-liste ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.sw-liste li { display: grid; grid-template-columns: 56px 1fr; gap: 6px 12px; align-items: start; padding: 12px; border-radius: 16px;
+  background: color-mix(in srgb, var(--farbe-flaeche-2) 50%, #fff); }
+.sw-liste li h3 { font-size: 19px; line-height: 1.2; }
+.sw-liste li p { font-size: 16px; margin-top: 4px; }
+.sw-liste li .sw-zustand { display: inline-block; margin-top: 6px; }
+.sw-emblem--liste { width: 56px; }
+.sw-listen-nr { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--farbe-akzent); border: 3px solid var(--farbe-tinte);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 24px; color: var(--haupt-text); }
+.sw-listen-knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-listen-knoepfe .neben { min-height: 48px; font-size: 16px; }
+@media (min-width: 768px) {
+  .sw-seite { left: auto; right: 24px; bottom: 36px; width: 420px; max-height: calc(100% - 200px); }
+  .sw-seite .tafel { padding: 20px 22px 22px; }
+  .sw-seite h2 { font-size: 30px; }
+  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 80px) + 80px); width: 500px; }
+  .sw-karte--burg[data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 80px) + 80px); }
+}
+/* Tablet hoch: Tafel unten über die ganze Breite, die Karte darüber (Skript: freie Fläche über der Tafel) */
+@media (min-width: 768px) and (orientation: portrait) {
+  .sw-seite { left: calc(var(--schiene-b) + 24px); right: 24px; width: auto; bottom: 40px; max-height: 40vh; }
+  [data-sicht="liste"] .sw-seite { width: auto; max-height: none; }
+}
+/* Handy: wenig HUD in zwei Zeilen, kurze Tafel, die Karte bleibt sichtbar (Ergänzung 1: keine dichten Anzeigen) */
+@media (max-width: 767px) {
+  .sw-karte .sw-hud .sw-titel { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte .sw-hud { top: calc(var(--kopf-u, 58px) + 4px); right: 124px; flex-wrap: nowrap; }
+  .sw-umschalter, .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, 58px) + 4px); }
+  .sw-geschosse { top: calc(var(--kopf-u, 58px) + 58px); }
+  .sw-steuer [data-zoom="rein"], .sw-steuer [data-zoom="raus"] { display: none; }
+  .sw-steuer { top: calc(var(--kopf-u, 58px) + 58px); }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 58px) + 112px); }
+  .sw-seite { bottom: calc(var(--leiste-h) + 26px + env(safe-area-inset-bottom)); max-height: 54svh; }
+  .sw-seite .tafel { padding: 12px 14px 14px; }
+  .sw-seite .kicker { font-size: 13px; }
+  .sw-seite h2 { font-size: 23px; }
+  .sw-seite .sw-satz-zeile { margin-top: 6px; gap: 8px; }
+  .sw-seite .sw-satz { font-size: 16px; line-height: 1.4; }
+  .sw-seite .sw-meta { margin-top: 8px; gap: 6px; }
+  .sw-seite .sw-meta li { min-height: 28px; padding: 0 10px 0 6px; font-size: 14px; }
+  .sw-seite .sw-knoepfe { flex-wrap: nowrap; margin-top: 10px; }
+  .sw-seite .sw-knoepfe .haupt { flex: 1 1 auto; min-height: 56px; padding: 0 12px; font-size: 20px; }
+  .sw-seite .sw-knoepfe .neben { flex: 0 1 auto; min-height: 56px; padding: 0 12px; font-size: 15px; }
+  .sw-lang { display: none; }
+  .sw-qr { margin-top: 4px; }
+  .sw-qr summary { font-size: 15px; }
+  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 58px) + 58px); }
+}
+/* Kleine und flache Handys (320 × 640, 375 × 667): Karte oben, Tafel darunter, die Seite scrollt; so verdeckt die Tafel
+   keinen Pin. In der Liste entfällt die Karte. */
+@media (max-width: 359px), (max-width: 767px) and (max-height: 699px) {
+  .sw-karte .sw-buehne { height: auto; min-height: 100svh; }
+  .sw-karte { --karte-h: max(50svh, 260px); }
+  .sw-karte--burg { --karte-h: max(44svh, 250px); }
+  .sw-karte .sw-flaeche { position: relative; inset: auto; height: calc(var(--kopf-u, 58px) + var(--karte-h)); }
+  .sw-karte .sw-seite { position: relative; inset: auto; top: auto !important; max-height: none; overflow: visible;
+    margin: -24px 8px calc(var(--leiste-h) + 16px + env(safe-area-inset-bottom)); }
+  .sw-karte[data-sicht="liste"] .sw-flaeche { display: none; }
+  .sw-karte[data-sicht="liste"] .sw-seite { margin-top: calc(var(--kopf-u, 58px) + 58px); }
+  body.sw-karte .sw-vermerk { top: calc(var(--kopf-u, 58px) + var(--karte-h) - 30px); bottom: auto; transform: translateY(-100%); }
+  .sw-karte[data-sicht="liste"] .sw-vermerk { display: none; }
+  .sw-seite h2 { font-size: 22px; }
+}
+@media (max-width: 359px) { .sw-seite .sw-knoepfe { flex-wrap: wrap; } .sw-seite { bottom: calc(var(--leiste-h) + 42px); } }
+@media (max-width: 400px) { .sw-zaehler-zusatz { display: none; } }
+@media (max-width: 767px) {
+  /* Liste ersetzt die Karte: Pins unter der Tafel sind weder sichtbar noch per Tab erreichbar */
+  [data-sicht="liste"] .sw-ort, [data-sicht="liste"] .sw-pin { visibility: hidden; }
+  /* Quellenvermerk der Sachsen-Karte hat zwei Zeilen */
+  [data-ebene="sachsen"] .sw-seite { bottom: calc(var(--leiste-h) + 42px + env(safe-area-inset-bottom)); }
+  .sw-karte .sw-vermerk { right: 10px; }
+}
+.sw-hud .rund { flex: none; }
+
+/* ---------- Figur auf der Karte (nur große Bildschirme) ---------- */
+.sw-figur--karte, .sw-figur--burg, .sw-blase--karte, .sw-blase--burg { display: none; }
+@media (min-width: 1024px) {
+  .sw-figur--karte, .sw-figur--burg { display: block; left: calc(var(--schiene-b) + 4px); }
+  .sw-blase--karte, .sw-blase--burg { display: block; left: calc(var(--schiene-b) + var(--fig-h) * .72); bottom: calc(var(--fig-h) * .56); max-width: 300px; font-size: 17px; }
+  .sw-blase--karte::after, .sw-blase--burg::after { left: -13px; bottom: 26px; transform: rotate(135deg); }
+  [data-sicht="liste"] .sw-blase--karte, [data-sicht="liste"] .sw-blase--burg { display: none; }
+}
+
+/* ---------- Lizenz- und Quellenvermerk auf der Karte ---------- */
+.sw-karte .sw-vermerk { bottom: calc(var(--leiste-h) + 4px + env(safe-area-inset-bottom)); left: 10px; }
+@media (min-width: 768px) { .sw-karte .sw-vermerk { left: auto; right: 24px; bottom: 8px; } }
+
+/* ---------- Ohne JavaScript: Karte als Bild, Tafeln und Liste darunter ---------- */
+@media (scripting: none) {
+  .sw-karte .sw-flaeche { position: relative; inset: auto; margin: 150px 10px 0; }
+  .sw-ebene { position: relative; width: 100%; height: auto; aspect-ratio: var(--w) / var(--h); transform: none; }
+  .sw-ort, .sw-pin { transform: none; }
+  .sw-seite { position: relative; inset: auto; width: auto; max-height: none; margin: 12px 10px 120px; }
+  .sw-liste { display: block; margin-top: 12px; }
+  .sw-steuer, .sw-umschalter { display: none; }
+}
+
+/* ---------- Kontrastmodus und Druck ---------- */
+@media (forced-colors: active) {
+  .sw-flaeche--burg::before, .sw-burgbild { forced-color-adjust: none; }
+  .sw-medaille, .sw-schild, .sw-umschalter, .sw-geschosse, .sw-zustand, .sw-lohn, .sw-liste li { border: 2px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille, .sw-umschalter button[aria-pressed="true"], .sw-geschosse button[aria-pressed="true"] { outline: 3px solid Highlight; }
+  .sw-umschalter button, .sw-geschosse button { color: CanvasText; background: Canvas; }
+  .sw-umschalter button[aria-pressed="true"], .sw-geschosse button[aria-pressed="true"] { color: HighlightText; background: Highlight; }
+}
+@media print {
+  .sw-flaeche, .sw-steuer, .sw-umschalter, .sw-geschosse { display: none !important; }
+  .sw-seite { position: static; max-height: none; width: auto; }
+  .sw-liste { display: block; }
+  .sw-karte-tafel[hidden] { display: none; }
+}
+@media (max-width: 767px) { .sw-karte--sachsen .k-nachbar { display: none; } }
+.k-aus { visibility: hidden; }
+/* Tafel am Handy eingeklappt (Titel, Hauptaktion); „Mehr“ klappt Satz, Dauer und Code auf */
+.sw-mehr { display: none; }
+@media (max-width: 767px) {
+  .sw-mehr { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin: -8px -6px -8px auto; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--farbe-tinte); background: var(--farbe-flaeche); color: var(--farbe-tinte); font: inherit; font-size: 15px;
+    font-weight: var(--schrift-text-gewicht-stark); }
+  .sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta, .sw-qr:not([open])) { display: none; }
+}
+/* Burg am Handy: eine Kopfzeile (Zurück, Stationen, Karte/Liste); die Stockwerke hinter einem kleinen Knopf */
+.sw-geschoss-wahl { display: none; }
+.sw-zaehler { white-space: nowrap; }
+@media (max-width: 767px) {
+  .sw-geschoss-wahl { display: inline-flex; position: absolute; z-index: 13; left: 10px; top: calc(var(--kopf-u, 58px) + 58px); align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 12px 0 14px; border-radius: 14px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+    font: inherit; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
+  .sw-geschoss-wahl span { font-weight: 800; }
+  .sw-geschoss-wahl svg.i { width: 18px; height: 18px; rotate: 90deg; }
+  .sw-geschoss-wahl[aria-expanded="true"] svg.i { rotate: -90deg; }
+  .sw-geschosse { display: none; }
+  .sw-geschosse[data-offen] { display: flex; flex-direction: column; left: 10px; right: auto; top: calc(var(--kopf-u, 58px) + 106px); width: 210px; overflow: visible; }
+  .sw-geschosse[data-offen] button { justify-content: space-between; }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 58px) + 58px); }
+  [data-sicht="liste"] .sw-geschoss-wahl { visibility: hidden; }
+}
+@media (max-width: 359px) { .sw-karte--burg .sw-eicheln { display: none; } }
+body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg) { visibility: hidden; }
+.sw-flaeche--burg { background: linear-gradient(#CFE3EE, #E8EEDC 55%, #B9CF9E); }
+.sw-flaeche--burg::before { display: none; }
+/* Gemalte Sachsen-Karte (V\Prototyp\3d\SACHSEN-KARTE-PRUEFUNG.md): Bild trägt Land, Elbe, Grenzen, Wälder und Berge;
+   die Vektorfläche k-land bleibt unsichtbar als Maß für den Startausschnitt */
+.sw-karte--sachsen .sw-flaeche { background: #D3CBB5; }
+.k-umland { fill: #D3CBB5; }
+.k-land { fill: none; stroke: none; }
+.k-gemalt--klein { display: none; }
+@media (max-width: 767px) { .k-gemalt--gross { display: none; } .k-gemalt--klein { display: inline; } }
+@media print { .sw-geschoss-wahl, .sw-mehr { display: none !important; } }
+@media (max-width: 479px) { .sw-hud .sw-eicheln { display: none; } }

@@ -1,0 +1,387 @@
+/* klasseSachsen · Spielwelt (Start, Station, gemeinsame Teile der Quest-Karte). Liest nur Variablen aus
+   stil/erscheinungsbild.css; Bilder nur über die Bild-Variablen. Karte, Pins und Tafeln der Karte: stil/spielwelt-karte.css.
+   Bewegung höchstens 260 ms, bei „Bewegung reduzieren“ keine (rahmen.css). Ohne JavaScript: @media (scripting: none). */
+
+/* Unterkante der Kopfleiste: gemessene Werte als Grundwert, spielwelt/kopfmass.js setzt den genauen Wert */
+body { --kopf-u: 80px; }
+@media (max-width: 1279px) { body { --kopf-u: 140px; } }
+@media (max-width: 767px) { body { --kopf-u: 56px; } }
+@media (max-width: 359px) { body { --kopf-u: 106px; } }
+
+.sw-buehne { height: 100vh; height: 100svh; min-height: 600px; --fig-h: clamp(220px, 50vh, 560px); }
+.sw-buehne [hidden] { display: none !important; }
+
+/* ---------- Figur Ruprecht und Sprechblase ---------- */
+.sw-figur { position: absolute; z-index: 11; bottom: 0; height: var(--fig-h); aspect-ratio: 900 / 1125; pointer-events: none;
+  background: var(--bild-figur) 50% 100% / contain no-repeat; }
+.sw-blase { position: absolute; z-index: 13; padding: 14px 18px; border-radius: 22px; background: #fff; color: var(--farbe-tinte);
+  border: 3px solid var(--farbe-tinte); box-shadow: 0 5px 0 var(--farbe-tinte), 0 14px 26px rgba(20, 12, 4, .28);
+  font-size: 18px; line-height: 1.4; font-weight: var(--schrift-text-gewicht-stark); }
+.sw-blase p { padding-right: 34px; }
+.sw-blase .sw-vorlesen { position: absolute; top: -16px; right: -14px; }
+.sw-blase::after { content: ""; position: absolute; width: 22px; height: 22px; background: #fff; border: 3px solid var(--farbe-tinte);
+  border-width: 0 3px 3px 0; transform: rotate(45deg); }
+
+/* ---------- Vorlesen: Knopf, mitleuchtendes Wort, Leiste mit Tempo ---------- */
+.sw-vorlesen { width: 48px; height: 48px; flex: none; }
+.sw-vorlesen[aria-pressed="true"] { background: var(--farbe-akzent); color: var(--haupt-text); }
+.sw-wort.ist-dran { background: var(--farbe-akzent-hell); color: var(--farbe-tinte); border-radius: 4px; box-shadow: 0 0 0 2px var(--farbe-akzent-hell); }
+.sw-leiste { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--leiste-h) + 12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 16px);
+  padding: 8px 10px 8px 16px; border-radius: 22px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35); font-size: 15px; font-weight: var(--schrift-text-gewicht-stark);
+  max-height: calc(100dvh - var(--leiste-h) - 80px); overflow-y: auto; }
+.sw-leiste[hidden] { display: none; }
+@media (min-width: 768px) { .sw-leiste { bottom: 24px; left: calc(50% + var(--schiene-b) / 2); } }
+.sw-start .sw-leiste { left: 50%; }
+.sw-leiste .sw-tempo { display: inline-flex; gap: 4px; padding: 3px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.sw-leiste button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--hud-text);
+  cursor: pointer; font-weight: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.sw-leiste button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
+.sw-leiste button svg.i { width: 20px; height: 20px; }
+
+/* ---------- Lizenzvermerk (Pflicht bei jedem Burg-Render) und Quellen ---------- */
+.sw-vermerk { position: absolute; z-index: 12; left: 12px; bottom: 8px; margin: 0; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--farbe-tinte); }
+.sw-vermerk p { margin: 0; }
+/* Computer: leise Zeile ohne Fläche, lesbar durch einen hellen Saum */
+.sw-vermerk-text { text-shadow: 0 0 3px var(--farbe-flaeche), 0 0 6px var(--farbe-flaeche), 0 1px 0 var(--farbe-flaeche); }
+.sw-vermerk-i { display: none; }
+/* Handy: runder „i“-Knopf, der Vermerk klappt als Tafel auf */
+@media (max-width: 767px) {
+  .sw-vermerk-text { display: none; }
+  .sw-vermerk-i { display: block; position: relative; }
+  .sw-vermerk-i > summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .sw-vermerk-i > summary::-webkit-details-marker { display: none; }
+  .sw-vermerk-i > summary::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); }
+  .sw-vermerk-i > summary { position: relative; font-family: var(--schrift-anzeige); font-size: 16px; color: var(--farbe-tinte); }
+  .sw-vermerk-i > summary { isolation: isolate; }
+  .sw-vermerk-i > summary::before { z-index: -1; }
+  .sw-vermerk-i[open] > p { position: absolute; left: 0; bottom: 48px; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 12px;
+    border-radius: 10px; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); box-shadow: 0 3px 0 var(--farbe-tinte); }
+  .sw-start .sw-vermerk { left: 2px; right: auto; bottom: auto; top: calc(var(--kopf-u, 58px) + 150px); }
+  .sw-start .sw-vermerk-i[open] > p { left: 0; right: auto; bottom: auto; top: 48px; }
+}
+
+/* ---------- Startansicht ---------- */
+.sw-welt { position: absolute; inset: 0; z-index: 0; background: var(--farbe-buehne) var(--bild-start-quer) var(--bild-start-lage) / cover no-repeat; }
+@media (max-aspect-ratio: 4/5) { .sw-welt { background-image: var(--bild-start-hoch); background-position: var(--bild-start-welt-lage-hoch, var(--bild-start-lage-hoch));
+  background-size: var(--bild-start-welt-groesse-hoch, cover); } }
+.sw-start-main { position: static; }
+.sw-titelblock { position: absolute; z-index: 10; left: 16px; right: 16px; top: calc(var(--kopf-u, 58px) + 12px); text-align: center; }
+.sw-logo { font-size: clamp(44px, 12.2vw, 64px); }
+.sw-unter { margin: 10px auto 0; max-width: 21em; font-size: 17px; line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark);
+  color: var(--start-text); text-shadow: var(--start-text-schatten), 0 0 14px color-mix(in srgb, var(--farbe-flaeche) 80%, transparent); }
+/* Handy: Blase links neben Ruprechts Kopf (über den Häusern, die Burg bleibt frei), Ruprecht steht hinter den Knöpfen */
+.sw-start .sw-buehne { --fig-h: clamp(170px, 27vh, 260px); }
+.sw-figur--start { right: 4px; bottom: 160px; transform: scaleX(-1); }
+/* Handy und Tablet: kurze Blase über Ruprechts Kopf, höchstens zwei Zeilen; Burgfuß und Ruprecht bleiben frei */
+.sw-blase--start { left: auto; right: 8px; bottom: calc(160px + var(--fig-h) - 4px); width: min(212px, calc(100vw - 24px)); font-size: 16px; padding: 10px 12px; }
+.sw-blase--start::after { right: 34%; left: auto; top: auto; bottom: -13px; transform: rotate(45deg); }
+.sw-blase-kurz { display: none; }
+/* Handy, Thema Burgberg (Bild v7: Burg kleiner und rechts): Blase links neben Ruprecht statt über seinem Kopf, damit der Hauptbau frei bleibt */
+@media (max-width: 767px) {
+  html:not([data-thema="thema2"]) .sw-blase--start { right: auto; left: 10px; bottom: calc(160px + var(--fig-h) * .36);
+    width: min(230px, calc(100vw - var(--fig-h) * .8 - 28px)); }
+  html:not([data-thema="thema2"]) .sw-blase--start p { padding-right: 14px; }
+  html:not([data-thema="thema2"]) .sw-blase--start::after { left: auto; right: -14px; bottom: auto; top: calc(50% - 11px); transform: rotate(-45deg); }
+}
+@media (max-width: 1023px) {
+  .sw-blase--kurz .sw-blase-lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-blase--kurz .sw-blase-kurz { display: block; margin: 0; }
+}
+@media (max-width: 359px) {
+  .sw-blase--start { font-size: 15px; padding: 8px 10px; }
+  .sw-start .sw-start-unten { bottom: 50px; }
+}
+@media (max-height: 700px) and (max-width: 1023px) { .sw-start .sw-buehne { --fig-h: 150px; } .sw-titelblock { top: calc(var(--kopf-u, 58px) + 4px); } .sw-logo { font-size: 42px; } .sw-unter { font-size: 16px; margin-top: 6px; } }
+.sw-start-unten { position: absolute; z-index: 12; left: 12px; right: 12px; bottom: 32px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.sw-start-unten .wahl { align-self: center; }
+.sw-los { min-height: 72px; font-size: 28px; }
+@media (min-width: 1024px) {
+  .sw-start .sw-buehne { --fig-h: clamp(300px, 50vh, 560px); }
+  .sw-titelblock { left: auto; right: clamp(32px, 5vw, 96px); top: clamp(96px, 12vh, 150px); max-width: 48vw; text-align: right; }
+  .sw-logo { font-size: clamp(64px, 5.8vw, 132px); }
+  .sw-unter { margin: 16px 0 0 auto; font-size: clamp(20px, 1.55vw, 28px); max-width: 19em; }
+  .sw-figur--start { right: clamp(16px, 3vw, 64px); bottom: 0; }
+  .sw-blase--start { left: auto; right: clamp(16px, 3vw, 64px); bottom: calc(var(--fig-h) + 14px); width: min(380px, 28vw); font-size: 19px; padding: 16px 20px; }
+  .sw-blase--start::after { right: auto; top: auto; left: 34%; bottom: -13px; transform: rotate(45deg); }
+  .sw-start-unten { left: clamp(32px, 5vw, 96px); right: auto; bottom: clamp(40px, 7vh, 72px); align-items: flex-start; gap: 14px; }
+  .sw-start-unten .wahl { align-self: flex-start; }
+  .sw-los { min-width: 372px; min-height: 84px; font-size: 34px; }
+}
+
+/* Schritt „Los geht’s“: Code ohne Konto, drei Schritte. Ohne JavaScript steht die Tafel unter dem ersten Bildschirm. */
+.sw-los-tafel { display: none; position: absolute; z-index: 30; left: 8px; right: 8px; top: calc(var(--kopf-u, 58px) + 4px); bottom: 8px; overflow: auto; overscroll-behavior: contain; }
+[data-schritt="los"] .sw-los-tafel { display: block; }
+[data-schritt="los"] .sw-start-unten, [data-schritt="los"] .sw-titelblock, [data-schritt="los"] .sw-blase--start, [data-schritt="los"] .sw-figur--start { visibility: hidden; }
+@media (min-width: 1024px) {
+  .sw-los-tafel { left: clamp(32px, 5vw, 96px); right: auto; top: 96px; bottom: 32px; width: min(600px, 46vw); padding: 30px 32px; }
+  [data-schritt="los"] .sw-titelblock, [data-schritt="los"] .sw-blase--start, [data-schritt="los"] .sw-figur--start { visibility: visible; }
+}
+.sw-los-tafel h2 { font-size: clamp(30px, 3vw, 42px); line-height: 1.05; }
+.sw-code { margin-top: 18px; display: grid; gap: 8px; }
+.sw-code label, .sw-qr-form label { font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
+.sw-code-hilfe { font-size: 16px; color: var(--farbe-tinte-leise); }
+.sw-code-zeile { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw-code-zeile input { flex: 1 1 180px; min-width: 0; min-height: 60px; padding: 0 16px; border: 3px solid var(--farbe-tinte); border-radius: 14px;
+  background: #fff; color: var(--farbe-tinte); font: 700 24px/1 var(--schrift-text); letter-spacing: .08em; text-transform: uppercase; }
+.sw-code-zeile input::placeholder { color: color-mix(in srgb, var(--farbe-tinte) 45%, #fff); }
+.sw-code-zeile .neben { min-height: 60px; }
+.sw-code-meldung { min-height: 1.4em; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); }
+.sw-code-meldung[data-art="fehler"] { color: var(--farbe-kicker); }
+/* Fehler am Feld: roter Rand am Feld, Meldung mit Zeichen direkt darunter */
+.sw-code-zeile input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 2px var(--farbe-kicker); }
+.sw-code-meldung[data-art="fehler"]::before { content: "!"; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 6px;
+  border-radius: 50%; background: var(--farbe-kicker); color: #fff; font-size: .85em; vertical-align: .05em; }
+.sw-code-meldung[data-art="gut"] { color: var(--farbe-gruen); }
+.sw-textlink { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: var(--schrift-text-gewicht-stark);
+  color: var(--farbe-tinte); text-underline-offset: 4px; }
+.sw-familie { margin-top: 16px; font-size: 18px; }
+.sw-name { margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
+.sw-name legend { padding: 0; font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
+.sw-name-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sw-name-knopf { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--farbe-tinte); background: var(--farbe-flaeche);
+  color: var(--farbe-tinte); font: inherit; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
+.sw-name-knopf[aria-pressed="true"] { background: var(--farbe-akzent); box-shadow: 0 3px 0 var(--farbe-tinte); }
+.sw-name-mehr { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 4px; border: 0; background: none;
+  color: var(--farbe-tinte); font: inherit; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); text-decoration: underline; cursor: pointer; }
+.sw-name-mehr svg.i { width: 18px; height: 18px; rotate: 180deg; transform: scaleX(-1); }
+.sw-name label { display: block; margin-top: 10px; font-weight: var(--schrift-text-gewicht-stark); font-size: 17px; }
+.sw-name input { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--farbe-tinte); border-radius: 12px; font: inherit; font-size: 18px;
+  background: #fff; color: var(--farbe-tinte); }
+.sw-name input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 2px var(--farbe-kicker); }
+@media (forced-colors: active) { .sw-name-knopf[aria-pressed="true"] { outline: 3px solid Highlight; } }
+.sw-so-titel { margin-top: 18px; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 22px; }
+.sw-schritte { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.sw-schritte li { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--farbe-flaeche-2) 55%, #fff); }
+.sw-schritt-bild { grid-row: span 2; position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--farbe-tinte); color: var(--farbe-akzent-hell); }
+.sw-schritt-bild b { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--farbe-akzent); color: var(--haupt-text); font-size: 14px; border: 2px solid var(--farbe-tinte); }
+.sw-schritt-titel { font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
+.sw-schritt-text { font-size: 16px; color: var(--farbe-tinte-leise); }
+.sw-los-knoepfe { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.sw-los-knoepfe .haupt { flex: 1 1 240px; min-height: 64px; font-size: 24px; }
+@media (min-width: 1024px) { .sw-los-knoepfe .haupt { flex: 0 1 auto; min-width: 280px; } }
+
+/* ---------- Station ---------- */
+/* kein zweiter Ausschnitt neben dem Spiel. Die Seite ist eine feste Spielfläche zwischen Kopf und Leiste:
+   oben eine knappe Aufgabenzeile, darunter das Spielfeld über die ganze Breite (quer: Spielfeld links, Aufgabe rechts im Spiel).
+   Die Hauptaktion des Spiels liegt so im ersten Bildschirm, nichts liegt unter der Leiste. */
+.sw-station { --spiel-min: 340px; }
+.sw-station .sw-buehne { height: 100vh; height: 100svh; min-height: 0; background: var(--farbe-buehne); }
+/* Spieltisch statt Dunkelblau: die Station liegt auf
+   demselben Holztisch wie die Minispiele (spiele/minispiele.css .ms --spiel-tisch), je Thema eigener Ton */
+.sw-station { --spiel-tisch: #C99B63; --spiel-tisch-maser: rgba(92, 52, 18, .10); }
+[data-thema="thema2"] .sw-station { --spiel-tisch: #BBA587; --spiel-tisch-maser: rgba(60, 46, 30, .10); }
+.sw-station .sw-buehne { background:
+  radial-gradient(130% 100% at 50% 40%, transparent 50%, rgba(60, 30, 8, .26) 100%),
+  repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 2px, transparent 2px 19px, var(--spiel-tisch-maser) 19px 20px, transparent 20px 47px),
+  var(--spiel-tisch); }
+.sw-station .sw-hud--station { position: relative; top: auto; left: auto; right: auto; flex: none; margin: 6px 10px 0; }
+.sw-hud--station .sw-titel { font-size: 18px; }
+.sw-station-main { position: relative; z-index: 10; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 8px;
+  overflow: auto; overscroll-behavior: contain; }
+.sw-station .sw-aufgabe { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.sw-aufgabe-kopf { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; padding: 10px 14px; }
+.sw-aufgabe h1 { font-size: 26px; line-height: 1.05; }
+.sw-aufgabe .sw-tafel-kopf .kicker { font-size: 14px; }
+.sw-modus { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-gruen); }
+.sw-modus svg.i { width: 20px; height: 20px; }
+.sw-aufgabe .sw-satz-zeile { margin-top: 0; align-items: center; }
+.sw-satz--aufgabe { font-size: 17px; line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark); }
+/* Die Frage steht einmal: im Spiel; der Aufgabensatz bleibt für Vorlesen und Screenreader */
+.sw-aufgabe-kopf { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.sw-aufgabe .sw-satz-zeile { display: contents; }
+.sw-satz--aufgabe { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-spiel { margin-top: 16px; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--farbe-flaeche-2) 50%, #fff);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+/* In der Station füllt das Spiel den Rest der Höhe; --ms-hoehe: 100 % der Fläche (minispiele.css) */
+.sw-station .sw-spiel[data-minispiel] { flex: 1 1 auto; min-height: var(--spiel-min); display: flex; flex-direction: column; margin: 0; padding: 0;
+  background: none; box-shadow: none; border-radius: 0; }
+.sw-station .sw-spiel-flaeche { flex: 1 1 auto; min-height: 0; margin: 0; --ms-hoehe: 100%; }
+.sw-station .sw-spiel-flaeche .ms { min-height: var(--spiel-min); }
+.sw-station .sw-spiel-art { display: none; }
+.sw-spiel-art { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-tinte-leise); }
+.sw-spiel-art svg.i { width: 20px; height: 20px; }
+.sw-spiel-flaeche:empty { display: none; }
+.sw-spiel-flaeche { margin-top: 10px; }
+.sw-spiel-meldung { margin-top: 10px; font-size: 17px; }
+.sw-spiel-meldung:empty { display: none; }
+/* Meldung (nur „lädt gerade nicht“) als helle Plakette auf dem Tisch, nie Grau auf Dunkel */
+.sw-station .sw-spiel-meldung { align-self: flex-start; margin: 0; padding: 8px 14px; border-radius: 12px; background: var(--tafel-flaeche); color: var(--farbe-tinte);
+  border: 2px solid var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
+.sw-spiel .neben { margin-top: 10px; }
+.sw-belohnung { flex: none; margin-top: 16px; padding: 18px; border-radius: 18px; background: var(--farbe-tinte); color: #fff; text-align: center; }
+.sw-belohnung .kicker { color: var(--farbe-akzent-hell); }
+.sw-belohnung h2 { font-size: 32px; line-height: 1.05; margin-top: 4px; }
+.sw-belohnung p { font-size: 18px; margin-top: 8px; }
+.sw-belohnung .sw-knoepfe { justify-content: center; }
+/* Handy: eine Zeile für Ort und Zurück, die Aufgabe als Titel mit Vorlesen; der Aufgabensatz steht im Spiel selbst noch einmal
+   (Frage und Anleitung) und bleibt für das Vorlesen und Screenreader erhalten */
+@media (max-width: 767px) {
+  .sw-hud--station .sw-zaehler { display: none; }
+  .sw-hud--station { flex-wrap: nowrap; }
+  .sw-hud--station .sw-titel { min-width: 0; font-size: 16px; }
+  .sw-hud--station .sw-titel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-aufgabe h1 { font-size: 24px; }
+}
+/* Handy: das Spiel nimmt die ganze Höhe zwischen Ortszeile und Leiste (sonst klappt die Welt über
+   der Aufgabenkarte zusammen); der Stationskopf steht darunter, die Seite rollt */
+@media (max-width: 767px) {
+  /* Stationskopf (Station n von m, „Schon gespielt“ / Ort-Zustand) steht über dem Spiel;
+     das Spiel nimmt die Höhe darunter bis zur Leiste */
+  .sw-station { --spiel-min: max(460px, calc(100svh - var(--kopf-u, 58px) - 66px - 118px - var(--leiste-h, 64px) - env(safe-area-inset-bottom) - 14px)); }
+  .sw-station .sw-aufgabe-kopf { order: 0; }
+  .sw-station .sw-spiel[data-minispiel] { order: 1; }
+  .sw-station .sw-belohnung { order: 3; }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .sw-aufgabe h1 { font-size: 22px; }
+  .sw-station { --spiel-min: 560px; }
+}
+@media (min-width: 768px) { .sw-station .sw-hud--station { margin: 14px 24px 0; } .sw-station-main { padding: 10px 24px 20px; } }
+@media (min-width: 1024px) {
+  .sw-station { --spiel-min: 480px; }
+  .sw-aufgabe-kopf { padding: 12px 16px 12px 20px; }
+  .sw-aufgabe h1 { font-size: 32px; }
+}
+
+/* ---------- Wahrzeichen der Orte ---------- */
+.sw-emblem { display: block; width: 42px; height: auto; overflow: visible; }
+.sw-emblem path { stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
+.sw-emblem .e-berg { fill: var(--emblem-berg); } .sw-emblem .e-wand { fill: var(--emblem-wand); } .sw-emblem .e-dach { fill: var(--emblem-dach); }
+.sw-emblem .e-dach2 { fill: var(--emblem-dach2); } .sw-emblem .e-dunkel { fill: var(--emblem-dunkel); } .sw-emblem .e-basalt { fill: var(--emblem-basalt); }
+.sw-emblem .e-wasser { fill: var(--emblem-wasser); } .sw-emblem .e-fenster { fill: var(--emblem-fenster); stroke: none; } .sw-emblem .e-boot { fill: var(--emblem-dach); }
+.sw-emblem--gross path { stroke-width: 2.4; }
+
+/* ---------- Gemeinsame Tafel-Bausteine ---------- */
+.sw-tafel-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.sw-tafel-kopf .kicker { margin: 0; }
+.sw-satz-zeile { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.sw-satz { flex: 1; font-size: 18px; line-height: 1.45; }
+.sw-meta { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-meta li { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 16px;
+  font-weight: var(--schrift-text-gewicht-stark); background: color-mix(in srgb, var(--farbe-flaeche-2) 65%, #fff); }
+.sw-meta svg.i { width: 20px; height: 20px; color: var(--farbe-kicker); }
+.sw-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+.sw-knoepfe .haupt { flex: 1 1 220px; min-height: 64px; font-size: 24px; }
+.sw-knoepfe .neben { flex: 1 1 auto; }
+
+/* ---------- Ohne JavaScript: alles untereinander lesbar ---------- */
+@media (scripting: none) {
+  .sw-buehne { height: auto !important; }
+  .sw-start .sw-los-tafel { display: block; position: relative; inset: auto; width: auto; margin: calc(100svh - 40px) 12px 24px; }
+  .sw-vorlesen { display: none; }
+}
+
+/* ---------- Kontrastmodus und Druck ---------- */
+@media (forced-colors: active) {
+  .sw-welt, .sw-figur, .sw-ortsbild { display: none; }
+  .sw-blase, .sw-leiste, .sw-schritte li, .sw-spiel, .sw-belohnung, .sw-meta li, .sw-vermerk { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+  .sw-blase::after { display: none; }
+  .sw-wort.ist-dran { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .sw-vorlesen[aria-pressed="true"], .sw-leiste button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .sw-code-zeile input { border-color: CanvasText; }
+}
+.sw-ohne-skript { margin-top: 10px; font-size: 17px; }
+@media (scripting: none) { .sw-spiel-meldung { display: none; } }
+@media print {
+  .sw-welt, .sw-figur, .sw-blase, .sw-leiste, .sw-vorlesen, .sw-ortsbild, .sw-start-unten { display: none !important; }
+  .sw-buehne { height: auto !important; }
+  .sw-titelblock, .sw-los-tafel, .sw-station-main { position: static !important; display: block !important; width: auto !important; overflow: visible !important; }
+  .sw-vermerk { position: static; background: none; }
+  .sw-code, .sw-code-zeile, .sw-los-knoepfe { display: none !important; }
+  .sw-station .sw-buehne::before { display: none; }
+  .sw-station-main { padding: 0 !important; }
+  /* Gedruckt wird kein Render und keine Karte: Stationsleiste und Lizenzvermerk entfallen mit ihnen */
+  .sw-hud, .sw-geschosse, .sw-station .sw-vermerk, .sw-start .sw-vermerk, body.sw-karte .sw-vermerk { display: none !important; }
+}
+
+/* ---------- Bewegung: kurze Auftritte, nie über 300 ms, nie endlos; bei reduzierter Bewegung ruhig ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-einst-bewegung="ruhig"]) .sw-figur { animation: sw-figur-auftritt 280ms cubic-bezier(.2, .9, .3, 1.2) both; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-blase { animation: sw-blase-auftritt 220ms ease-out 120ms both; }
+  html:not([data-einst-bewegung="ruhig"]) [data-schritt="los"] .sw-los-tafel { animation: sw-tafel-auftritt 200ms ease-out both; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-pin { animation: sw-blase-auftritt 150ms ease-out both; }
+}
+@keyframes sw-figur-auftritt { from { translate: 0 24px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes sw-blase-auftritt { from { scale: .9; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes sw-tafel-auftritt { from { translate: 0 12px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.haupt:hover { filter: brightness(1.06); }
+/* Übergang zwischen den Spielansichten (Burg → Station, Karte → Burg): Überblendung 300 ms statt hartem Seitenwechsel */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; } }
+
+/* ---------- Ortsbestätigung und Ersatzvariante (Grobkonzept 2.1: „ein QR-Code bestätigt den Ort“) ---------- */
+/* Vor der Ortsbestätigung: Bild des Orts und Code-Formular füllen die Fläche unter dem Stationskopf;
+   Handy: Stationskopf, dann Bild als Band, dann Formular; ab 768 px Bild links in voller Höhe, Formular rechts */
+.sw-ortpruefung { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; }
+.sw-ortpruefung-bild { margin: 0; min-height: 0; border-bottom: var(--tafel-rand); }
+.sw-ortpruefung-bild img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: 28svh; object-fit: cover; object-position: 50% 55%; }
+.sw-ortpruefung-inhalt { display: grid; gap: 10px; align-content: center; padding: 16px 16px 14px; min-width: 0; }
+.sw-ortpruefung-inhalt > * { min-width: 0; }
+@media (max-width: 767px) { .sw-station .sw-ortpruefung { order: 3; } }
+@media (min-width: 768px) {
+  .sw-station .sw-ortpruefung { flex: 1 1 auto; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); }
+  .sw-ortpruefung-bild { border-bottom: 0; border-right: var(--tafel-rand); }
+  .sw-ortpruefung-bild img { aspect-ratio: auto; max-height: none; min-height: 320px; }
+  .sw-ortpruefung-inhalt { gap: 14px; padding: 28px 32px; }
+}
+.sw-ortpruefung { gap: 0; }
+.sw-ortpruefung[hidden], .sw-ersatz[hidden] { display: none; }
+.sw-ortpruefung .kicker { display: inline-flex; align-items: center; gap: 8px; }
+.sw-ortpruefung .kicker svg.i { width: 20px; height: 20px; }
+.sw-ortpruefung h2 { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(24px, 3vw, 32px); line-height: 1.1; margin: 0; }
+.sw-ortpruefung-satz { font-size: 18px; line-height: 1.45; margin: 0; max-width: 60ch; }
+.sw-ortpruefung .sw-code-zeile input { text-transform: uppercase; }
+.sw-ortpruefung-ersatz { font-size: 16px; margin: 0; }
+.sw-textlink { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--schrift-text-gewicht-stark); color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.sw-textlink svg.i { width: 20px; height: 20px; }
+.sw-modus[data-von="offen"] { color: var(--farbe-kicker); }
+.sw-modus[data-von="klassenzimmer"], .sw-modus[data-von="zuhause"] { color: var(--farbe-tinte); }
+.sw-ersatz { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 14px; align-items: center; padding: 12px; margin: 0; }
+.sw-ersatz img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.sw-ersatz figcaption { display: grid; gap: 4px; font-size: 16px; line-height: 1.4; }
+.sw-ersatz figcaption b { font-size: 18px; }
+@media (max-width: 479px) { .sw-ersatz { grid-template-columns: 96px 1fr; gap: 10px; padding: 10px; } .sw-ersatz figcaption { font-size: 15px; } }
+.sw-weitere { margin: 0; }
+@media (max-width: 767px) { .sw-weitere { display: none; } }
+.sw-los-weiter[aria-disabled="true"] { opacity: .5; filter: grayscale(.6); cursor: not-allowed; box-shadow: none; }
+.sw-spiel[hidden], .sw-zeit[hidden] { display: none !important; }
+/* 320 px: Eingabe darf schrumpfen (Mindestbreite sonst aus size=20, Tafel lief 29 px über) */
+.sw-code-zeile input { width: 0; } .sw-code, .sw-code-zeile, .sw-ortpruefung > *, .sw-ortpruefung-inhalt > * { min-width: 0; }
+@media (max-width: 479px) { .sw-code-zeile input { flex-basis: 100%; } }
+.sw-textlink .sw-lang { margin-left: -6px; }
+/* Handy: Code-Formular samt „Code prüfen“ im ersten Bildschirm (Hauptaktion, Regel 1i): Ortsbild als flaches Band, Feld und Knopf in einer Zeile */
+@media (max-width: 767px) {
+  .sw-ortpruefung-bild img { aspect-ratio: auto; height: clamp(72px, 13svh, 130px); max-height: none; object-position: 50% 60%; }
+  .sw-ortpruefung-inhalt { gap: 8px; padding: 12px 14px 10px; }
+  .sw-ortpruefung-inhalt > .kicker { display: none; }
+  .sw-ortpruefung h2 { font-size: 22px; }
+  .sw-ortpruefung-satz { font-size: 16px; line-height: 1.4; }
+  .sw-ortpruefung .sw-code-zeile { flex-wrap: nowrap; }
+  .sw-ortpruefung .sw-code-zeile input { flex: 1 1 0; }
+  .sw-ortpruefung .sw-code-zeile .haupt { flex: none; padding-inline: 14px; font-size: 19px; }
+  .sw-ortpruefung-ersatz { font-size: 15px; }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .sw-ortpruefung-bild img { height: 56px; }
+  .sw-ortpruefung-inhalt { gap: 6px; padding-top: 10px; }
+  .sw-ortpruefung h2 { font-size: 20px; }
+  .sw-ortpruefung-satz { font-size: 15px; line-height: 1.35; }
+  .sw-ortpruefung .sw-code-zeile input, .sw-ortpruefung .sw-code-zeile .haupt { min-height: 54px; }
+}
+/* 320–379 px: Feld breit genug für „XXX-0“, Knopf ohne Haken */
+@media (max-width: 379px) {
+  .sw-ortpruefung .sw-code-zeile input { min-width: 118px; padding: 0 12px; }
+  .sw-ortpruefung .sw-code-zeile .haupt { padding-inline: 12px; font-size: 18px; }
+  .sw-ortpruefung .sw-code-zeile .haupt svg.i { display: none; }
+}
+/* Belohnung der letzten Station der finalen Quest: der Bildbeitrag öffnet sich sichtbar (LV Z. 711) */
+.sw-finale-auf { margin-top: 14px; padding: 14px; border-radius: 14px; border: 2px solid var(--farbe-akzent-hell); }
+.sw-finale-auf p { margin-top: 0; }
+.sw-finale-auf .haupt { margin-top: 12px; }
+.sw-finale-rest { font-size: 16px !important; opacity: .9; }

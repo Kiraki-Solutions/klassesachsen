@@ -1,0 +1,34 @@
+/* klasseSachsen · Wirkung der Einstellungen (A21) in jeder Ansicht, die diese Datei lädt.
+   Attribute setzt bildbeitrag/einstellungen.js an <html>. Ohne Skript gilt die Grundeinstellung. */
+
+/* Einfache Sprache: zwei Fassungen je Text */
+[data-fassung="einfach"] { display: none; }
+html[data-einst-sprache="einfach"] [data-fassung="einfach"] { display: inline; }
+html[data-einst-sprache="einfach"] [data-fassung="normal"] { display: none; }
+
+/* Vorlesen aus: jeder Vorlese-Knopf der Gruppe (Bild bauen, Sammlung, Station, Karte, Minispiele, Hilfe) und die Vorleseleiste
+  . Die Vorlese-Probe der Redaktion bleibt. */
+html[data-einst-vorlesen="aus"] [data-vorlesen-knopf], html[data-einst-vorlesen="aus"] .sw-vorlesen,
+html[data-einst-vorlesen="aus"] .ms-vorlesen, html[data-einst-vorlesen="aus"] .sw-leiste { display: none !important; }
+
+/* Spieltempo: Bewegungen der Minispiele folgen dem Faktor (ruhig 1,5, normal 1, flott 0,75; bildbeitrag/einstellungen.js).
+   Die Wartezeiten im Spiel liest spiele/gemeinsam.js (DAUER) aus derselben Einstellung. */
+html[data-einst-tempo] .ms { --ms-dauer: calc(280ms * var(--einst-tempo, 1)); }
+
+/* Schriftgröße: der Inhalt wächst als Ganzes, damit nichts überläuft (WCAG 1.4.4, 1.4.10) */
+html[data-einst-schrift="gross"] main { zoom: 1.125; }
+html[data-einst-schrift="sehr-gross"] main { zoom: 1.25; }
+
+/* Starker Kontrast: Tafeln weiß, Schrift schwarz, Welt tritt zurück */
+html[data-einst-kontrast="hoch"] {
+  --farbe-tinte: #000; --farbe-tinte-leise: #111; --farbe-flaeche: #fff; --farbe-flaeche-2: #f2f2f2; --farbe-kicker: #000;
+  --tafel-flaeche: #fff; --tafel-muster: none; --tafel-rand: 3px solid #000; --bild-gedimmt: rgba(0, 0, 0, .82);
+  --hud-flaeche: #000; --hud-text: #fff; --hud-aktiv: #FFE45C; --neben-flaeche: #fff; --neben-text: #000; --neben-rand: 3px solid #000;
+}
+html[data-einst-kontrast="hoch"] .tafel { box-shadow: none; }
+html[data-einst-kontrast="hoch"] .welt { filter: grayscale(1) blur(6px); }
+
+/* Weniger Bewegung: wie „Bewegung reduzieren“ des Geräts */
+html[data-einst-bewegung="ruhig"] *, html[data-einst-bewegung="ruhig"] *::before, html[data-einst-bewegung="ruhig"] *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important;
+}

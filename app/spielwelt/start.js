@@ -1,0 +1,188 @@
+/* klasseSachsen · Startansicht: Wahl Schulklasse oder Familie, Schritt „Los geht’s“ (Gruppen-Code ohne Konto, drei Schritte).
+   Der Schritt steht in der Adresse (?schritt=los), die Zurück-Taste schließt ihn wieder. Ohne JavaScript steht die Tafel
+   unter dem ersten Bildschirm (stil/spielwelt.css, scripting: none). */
+(function () {
+  'use strict';
+  var body = document.body;
+  var stand = window.klasseSachsenSpielstand;
+  var tafel = document.querySelector('[data-los-tafel]');
+  var kicker = document.querySelector('[data-los-kicker]');
+  var form = document.querySelector('[data-code-form]');
+  var familie = document.querySelector('[data-familie]');
+  var feld = document.getElementById('gruppen-code');
+  var meldung = document.getElementById('code-meldung');
+  var art = 'schulklasse';
+  var MUSTER = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  var CODES = form ? (form.getAttribute('data-codes') || '').split(' ') : [];
+
+  function wahl(neu) {
+    art = neu;
+    document.querySelectorAll('[data-art]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-art') === art ? 'true' : 'false'); });
+    if (kicker) kicker.textContent = art === 'familie' ? 'Familie' : 'Schulklasse';
+    if (form) form.hidden = art === 'familie';
+    if (familie) familie.hidden = art !== 'familie';
+    weiterFrei(art === 'familie' || codeGeprueft);
+  }
+  /* „Zur Karte“ erst nach „Code prüfen“ (Schulklasse); Familien brauchen keinen Code */
+  var codeGeprueft = false;
+  function weiterFrei(an) {
+    var k = document.querySelector('[data-los-weiter]');
+    if (!k) return;
+    if (an) k.removeAttribute('aria-disabled'); else k.setAttribute('aria-disabled', 'true');
+  }
+  document.querySelectorAll('[data-art]').forEach(function (b) {
+    b.addEventListener('click', function () { wahl(b.getAttribute('data-art')); });
+  });
+
+  function schritt(neu, push) {
+    body.setAttribute('data-schritt', neu);
+    var los = document.querySelector('[data-los]');
+    var weiterKnopf = document.querySelector('[data-los-weiter]');
+    if (los && weiterKnopf) {
+      if (neu === 'los') { los.removeAttribute('data-hauptaktion'); weiterKnopf.setAttribute('data-hauptaktion', ''); }
+      else { weiterKnopf.removeAttribute('data-hauptaktion'); los.setAttribute('data-hauptaktion', ''); }
+    }
+    if (push) {
+      var url = window.location.pathname + (neu === 'los' ? '?schritt=los' : '');
+      history.pushState({ schritt: neu }, '', url);
+    }
+    if (neu === 'los' && tafel) tafel.focus();
+  }
+  document.querySelectorAll('[data-los]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      schritt('los', true);
+    });
+  });
+  window.addEventListener('popstate', function () {
+    schritt(new URLSearchParams(window.location.search).get('schritt') === 'los' ? 'los' : 'start', false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && body.getAttribute('data-schritt') === 'los') history.back();
+  });
+
+  /* Code der Lehrkraft: 8 Zeichen, Großbuchstaben, Strich nach dem vierten (wie auf der Gruppenkarte, z. B. C4X6-QSVK) */
+  function ordnen(wert) {
+    var roh = wert.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    return roh.length > 4 ? roh.slice(0, 4) + '-' + roh.slice(4) : roh;
+  }
+  if (feld) {
+    feld.addEventListener('input', function () {
+      var ende = feld.selectionStart === feld.value.length;
+      var neu = ordnen(feld.value);
+      if (neu !== feld.value && ende) feld.value = neu;
+      meldung.textContent = '';
+      meldung.removeAttribute('data-art');
+      feld.removeAttribute('aria-invalid');
+    });
+  }
+  function weiter(ziel) {
+    window.setTimeout(function () { window.location.href = ziel; }, 900);
+  }
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = ordnen(feld.value);
+      feld.value = code;
+      if (!MUSTER.test(code)) {
+        meldung.setAttribute('data-art', 'fehler');
+        feld.setAttribute('aria-invalid', 'true');
+        meldung.textContent = code ? 'Der Code hat 8 Zeichen. Er steht auf eurer Gruppenkarte.'
+          : 'Tippt den Code von eurer Lehrkraft ein.';
+        feld.focus();
+        return;
+      }
+      if (CODES.length && CODES.indexOf(code) < 0) {
+        meldung.setAttribute('data-art', 'fehler');
+        feld.setAttribute('aria-invalid', 'true');
+        meldung.textContent = 'Diesen Code gibt es nicht. Schaut noch mal genau auf eure Gruppenkarte.';
+        feld.focus();
+        return;
+      }
+      feld.removeAttribute('aria-invalid');
+      var gruppe = stand ? stand.gruppeSetzen('schulklasse', code) : null;
+      codeGeprueft = true;
+      weiterFrei(true);
+      meldung.setAttribute('data-art', 'gut');
+      meldung.textContent = 'Geschafft! Ihr seid die Gruppe ' + (gruppe && gruppe.name ? gruppe.name : code) + '.';
+      weiter(form.getAttribute('action'));
+    });
+  }
+  /* Teamname der Familie: Vorschläge aus der Wortliste antippen, „Andere Vorschläge“ blättert, eigener Name
+     wird geprüft (Länge, Zeichen, keine echten Namen, keine Schimpfwörter); Fehler steht am Feld */
+  var namenFeld = document.querySelector('.sw-name');
+  var namen = namenFeld ? namenFeld.getAttribute('data-namen').split('|') : [];
+  var wahlBox = document.querySelector('[data-name-wahl]');
+  var eigen = document.getElementById('team-name');
+  var nameMeldung = document.getElementById('name-meldung');
+  var versatz = 0;
+  var gewaehlterName = '';
+  var VORNAMEN = ['anna', 'ben', 'emil', 'emma', 'finn', 'hannah', 'jonas', 'leon', 'lea', 'lena', 'lina', 'luca', 'luis', 'mia', 'max',
+    'noah', 'paul', 'sophie', 'marie', 'felix', 'elias', 'ella', 'clara', 'tim', 'tom', 'lukas', 'laura', 'julia', 'jan', 'nina'];
+  var SCHIMPF = ['doof', 'blöd', 'idiot', 'arsch', 'scheiß', 'scheiss', 'kacke', 'depp', 'opfer', 'dumm', 'hure', 'fick', 'nazi'];
+  function vorschlaege() {
+    if (!wahlBox) return;
+    wahlBox.textContent = '';
+    for (var i = 0; i < 4; i++) {
+      var n = namen[(versatz + i) % namen.length];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sw-name-knopf';
+      b.textContent = n;
+      b.setAttribute('aria-pressed', n === gewaehlterName ? 'true' : 'false');
+      b.addEventListener('click', (function (wert) { return function () { gewaehlterName = wert; eigen.value = ''; nameFehler(''); vorschlaege(); }; })(n));
+      wahlBox.appendChild(b);
+    }
+  }
+  function namePruefen(wert) {
+    var w = wert.replace(/\s+/g, ' ').trim();
+    var klein = w.toLowerCase();
+    if (w.length < 3 || w.length > 20) return 'Der Name braucht 3 bis 20 Zeichen.';
+    if (!/^[A-Za-zÄÖÜäöüß0-9 -]+$/.test(w)) return 'Bitte nur Buchstaben, Zahlen und Leerzeichen.';
+    if (SCHIMPF.some(function (s) { return klein.indexOf(s) > -1; })) return 'Dieser Name geht nicht. Sucht euch einen netten Namen aus.';
+    if (klein.split(/[ -]/).some(function (teil) { return VORNAMEN.indexOf(teil) > -1; })) return 'Bitte keine echten Namen. Nehmt lieber einen Fantasienamen.';
+    return '';
+  }
+  function nameFehler(text) {
+    if (!nameMeldung) return;
+    nameMeldung.textContent = text;
+    if (text) { nameMeldung.setAttribute('data-art', 'fehler'); eigen.setAttribute('aria-invalid', 'true'); }
+    else { nameMeldung.removeAttribute('data-art'); eigen.removeAttribute('aria-invalid'); }
+  }
+  if (namen.length && wahlBox) {
+    gewaehlterName = namen[0];
+    vorschlaege();
+    document.querySelector('[data-name-mehr]').addEventListener('click', function () { versatz = (versatz + 4) % namen.length; vorschlaege(); });
+    eigen.addEventListener('input', function () {
+      nameFehler('');
+      if (eigen.value.trim()) { gewaehlterName = ''; vorschlaege(); }
+    });
+  }
+  document.querySelectorAll('[data-ohne-code], [data-los-weiter]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        if (meldung) { meldung.setAttribute('data-art', 'fehler'); meldung.textContent = 'Prüft zuerst euren Code. Dann geht es zur Karte.'; }
+        if (feld) feld.focus();
+        return;
+      }
+      if (!stand) return;
+      if (art === 'familie' && namen.length) {
+        var eigenerName = eigen.value.replace(/\s+/g, ' ').trim();
+        if (eigenerName) {
+          var fehler = namePruefen(eigenerName);
+          if (fehler) { e.preventDefault(); nameFehler(fehler); eigen.focus(); return; }
+        }
+        stand.gruppeSetzen('familie', null, eigenerName || gewaehlterName || namen[0]);
+        return;
+      }
+      if (!(stand.gruppe() && stand.gruppe().code)) stand.gruppeSetzen(art, null);
+    });
+  });
+
+  var p = new URLSearchParams(window.location.search);
+  if (p.get('art') === 'familie') wahl('familie'); else wahl('schulklasse');
+  if (p.get('schritt') === 'los' || p.get('code')) schritt('los', false);
+  /* QR-Code der Gruppenkarte: index.html?code=… trägt den Code schon ein */
+  if (p.get('code') && feld) feld.value = ordnen(p.get('code'));
+})();

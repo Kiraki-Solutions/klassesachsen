@@ -1,0 +1,49 @@
+/* klasseSachsen · Robustheit: Hinweis ohne JavaScript, Geräteprüfung, neue Fassung, Offline-Seite des Service Workers.
+   Eingefügt in jede Ansicht von _quelle/robust.mjs; Skript stil/geraet.js. Nur Tokens aus stil/erscheinungsbild.css. */
+
+/* Ohne JavaScript: Band über der Seite, lesbar auf der gemalten Welt */
+.ohne-js { position: relative; z-index: 60; margin: 0; padding: 14px 20px; background: var(--farbe-flaeche); color: var(--farbe-tinte);
+  border-bottom: 3px solid var(--farbe-akzent); font-size: 17px; line-height: 1.45; }
+.ohne-js p { margin: 0 auto; max-width: 70ch; }
+
+/* Gerät zu alt */
+.geraet-hinweis { position: relative; z-index: 60; padding: 18px 20px 20px; background: var(--farbe-flaeche); color: var(--farbe-tinte);
+  border-bottom: 3px solid var(--farbe-akzent); font-size: 17px; line-height: 1.45; }
+.geraet-hinweis > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+.geraet-hinweis h2 { margin-top: 0; margin-bottom: 6px; font-size: 22px; line-height: 1.2; }
+.geraet-hinweis p { margin-top: 0; margin-bottom: 8px; }
+.geraet-hinweis ul { margin-top: 0; margin-bottom: 12px; padding-left: 1.2em; }
+.geraet-hinweis .neben { display: flex; width: max-content; margin-left: max(0px, calc((100% - 720px) / 2)); }
+
+/* Neue Fassung: ruhiger Hinweis über der Spielnavigation, ein Knopf */
+.fassung-hinweis { position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(var(--leiste-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 18px;
+  background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand); box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  max-height: calc(100dvh - 24px); overflow-y: auto; }
+.fassung-hinweis p { margin: 0; font-weight: var(--schrift-text-gewicht-stark); font-size: 16px; }
+.fassung-hinweis .haupt { min-height: 48px; flex: none; }
+@media (min-width: 768px) { .fassung-hinweis { left: auto; right: 24px; bottom: 24px; width: 420px; } }
+
+/* Offline-Seite aus sw.js: Seite war noch nicht gespeichert */
+.offline-seite { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: var(--farbe-flaeche-2); color: var(--farbe-tinte); }
+.offline-tafel { width: min(560px, 100%); padding: 28px; border-radius: var(--tafel-radius, 20px); background: var(--tafel-flaeche, var(--farbe-flaeche));
+  border: var(--tafel-rand, 0); font-size: 18px; line-height: 1.45; }
+.offline-tafel h1 { margin: 4px 0 12px; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; }
+.offline-tafel p { margin: 0 0 10px; }
+.offline-wege { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px !important; }
+
+@media (forced-colors: active) {
+  .ohne-js, .geraet-hinweis, .fassung-hinweis, .offline-tafel { border: 2px solid CanvasText; }
+}
+@media print { .fassung-hinweis, .geraet-hinweis { display: none; } }
+
+/* Vorlesen: Ton fehlt, sichtbar neben dem Knopf */
+.bb-vorlesen-fehler { display: block; flex-basis: 100%; margin-top: 6px; font-size: 15px; line-height: 1.35; color: var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
+
+/* Freigabe: Übertragung mit Warteliste und „Jetzt übertragen“; Grundstil .bb-uebertragung in stil/bildbeitrag.css */
+.bb-uebertragung[data-uebertragung] { display: block; margin-top: 10px; }
+.bb-uebertragung-zeile { display: flex; align-items: center; gap: 8px; margin: 0; }
+.bb-uebertragung[data-wartet="ja"] { padding: 12px 14px; border-radius: 14px; border: 2px dashed var(--farbe-akzent); color: var(--farbe-tinte);
+  background: color-mix(in srgb, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); }
+.bb-warte-liste { margin: 8px 0 10px; padding-left: 30px; font-size: 16px; }
+.bb-jetzt { display: inline-flex; }

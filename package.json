@@ -1,0 +1,17 @@
+{
+  "name": "klassesachsen-demonstrator",
+  "version": "0.1.0",
+  "description": "Demonstrator einer Web-App für Schulklassen zu Orten der Staatlichen Schlösser, Burgen und Gärten Sachsen",
+  "license": "EUPL-1.2",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "python -m http.server 3377",
+    "bauen": "node _quelle/bauen.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "qrcode": "1.5.4"
+  },
+  "allowScripts": {}
+}

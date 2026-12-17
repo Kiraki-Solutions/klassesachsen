@@ -1,0 +1,157 @@
+// klasseSachsen · Nachlauf A23 nach _quelle/bauen.mjs (idempotent): Inhalt (main) von Hilfe, Einsatz von KI, Datenschutz und
+// Erklärung zur Barrierefreiheit. Jeder Absatz mit Vorlese-Knopf (spielwelt/vorlesen.js, Gerätestimme), Hilfe in zwei Fassungen
+// (einfache Sprache), Meldeformular ohne Versand (stil/hilfe.js speichert auf dem Gerät), Kontakt ohne erfundene Telefonnummer.
+// Inhalte zum Datenschutz nach dem Grobkonzept
+// („Zugang und Betrieb“: Klassencode, Teamname, Spielstand, freigegebene Bildbeiträge; 12 Wochen nach der Quest gelöscht).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const APP = fileURLToPath(new URL('../app/', import.meta.url));
+const MAIL = 'support@kirakisolutions.com';
+const SYMBOLE = {
+  laut: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  stopp: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  senden: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
+  post: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+  telefon: '<path d="M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+};
+
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const icon = (n) => `<svg class="i" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+const sprite = () => `<svg class="sr" id="hilfe-sprite" aria-hidden="true" focusable="false">${Object.entries(SYMBOLE)
+  .map(([n, p]) => `<symbol id="i-${n}" viewBox="0 0 24 24">${p}</symbol>`).join('')}</svg>`;
+
+/** Absatz mit Vorlese-Knopf; fassung: normal | einfach | undefined (gilt für beide). Der Text bleibt ohne Links, weil das
+ *  Vorlesen ihn in Wörter legt. */
+function zeile(id, titel, text, fassung) {
+  return `<div class="hilfe-zeile"${fassung ? ` data-fassung="${fassung}"` : ''}><p id="${id}">${esc(text)}</p>`
+    + `<button type="button" class="rund sw-vorlesen" data-vorlesen="${id}" aria-label="${esc(titel)} vorlesen">${icon('laut')}</button></div>`;
+}
+function frage(id, titel, normal, einfach) {
+  return `<section class="hilfe-frage" aria-labelledby="${id}-t"><h2 id="${id}-t">${esc(titel)}</h2>
+${einfach ? zeile(`${id}-n`, titel, normal, 'normal') + '\n' + zeile(`${id}-e`, titel, einfach, 'einfach') : zeile(id, titel, normal)}
+</section>`;
+}
+// Kopf mit Ruprecht, der Begleitfigur des Spiels: dieselbe Figur wie auf Start und Karte, damit die Hilfe zur Spielwelt gehört
+const kopfTafel = (kicker, titel, satz) => `<div class="hilfe-kopf"><div class="hilfe-kopf-text"><p class="kicker">${esc(kicker)}</p>
+<h1 id="titel">${esc(titel)}</h1>
+${satz ? `<p class="satz">${esc(satz)}</p>` : ''}</div>
+<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Ruprecht, das Eichhörnchen, hilft euch weiter" decoding="async"></div>`;
+const verweise = (liste) => `<nav class="verweise" aria-label="Weitere Hilfe">${liste.map(([t, h]) => `<a class="neben" href="${h}">${esc(t)}</a>`).join('\n')}</nav>`;
+
+const FRAGEN = [
+  ['h-spielen', 'Wie spielen wir?',
+    'Wählt auf der Karte einen Ort. Geht hin, tippt „Wir sind da“ und scannt das Schild am Eingang oder tippt seinen Code ein. Dann startet das Minispiel. Jedes Spiel bringt euch ein Fundstück.',
+    'Wählt einen Ort auf der Karte. Tippt auf „Wir sind da“. Scannt das Schild am Eingang. Dann beginnt das Spiel.'],
+  ['h-vorlesen', 'Wie geht das Vorlesen?',
+    'Tippt auf den Lautsprecher neben einem Text. Dann wird er vorgelesen. In den Einstellungen wählt ihr langsam, normal oder schnell. Dort schaltet ihr das Vorlesen auch aus.',
+    'Tippt auf den Lautsprecher. Dann hört ihr den Text. Langsam oder schnell stellt ihr in den Einstellungen ein.'],
+  ['h-netz', 'Was passiert ohne Netz?',
+    'Steht oben „Bereit ohne Netz“, geht das Spiel auch ohne Internet weiter. Alles wird auf dem Gerät gespeichert. Euer Bild geht an die Ausstellung, sobald wieder Netz da ist.',
+    'Kein Internet? Spielt einfach weiter. Alles bleibt auf dem Gerät gespeichert.'],
+  ['h-einstellen', 'Wie wird es leichter?',
+    'Oben rechts schaltet ihr die einfache Sprache ein. Schriftgröße, starken Kontrast, Spieltempo und weniger Bewegung stellt ihr in den Einstellungen ein.',
+    'Oben rechts gibt es einfache Sprache. Alles andere stellt ihr in den Einstellungen ein.'],
+];
+const PROBLEME = ['Die Karte', 'Ein Minispiel', 'Das Vorlesen', 'Bild bauen', 'Etwas anderes'];
+
+function hilfeInhalt() {
+  return `<section class="tafel hilfe" aria-labelledby="titel">
+${kopfTafel('Fragen zum Spiel', 'Hilfe', 'Antworten zum Spielen, Vorlesen und ohne Netz. Und so erreicht ihr uns, wenn etwas nicht geht.')}
+<div class="hilfe-fragen">
+${FRAGEN.map((f) => frage(...f)).join('\n')}
+</div>
+<section class="hilfe-melden" aria-labelledby="melden-t">
+<h2 id="melden-t">Etwas geht nicht?</h2>
+<p class="hilfe-leise">Sagt es eurer Lehrkraft. Und meldet es hier, dann können wir es beheben.</p>
+<form class="hilfe-form" data-melde-form novalidate>
+<fieldset class="hilfe-wahl" aria-describedby="melden-fehler" data-melde-wahl><legend>Was geht nicht?</legend>
+${PROBLEME.map((p) => `<label><input type="radio" name="was" value="${esc(p)}"><span>${esc(p)}</span></label>`).join('\n')}
+</fieldset>
+<p class="hilfe-fehler" id="melden-fehler" data-melde-fehler hidden></p>
+<label class="hilfe-label" for="melden-text">Was ist passiert? <span class="hilfe-leise">(freiwillig, ohne Namen)</span></label>
+<textarea id="melden-text" name="text" rows="3" maxlength="300" aria-describedby="melden-hinweis"></textarea>
+<p class="hilfe-leise" id="melden-hinweis">Zum Beispiel: Das Puzzle im Schlosshof lässt sich nicht legen.</p>
+<button type="submit" class="haupt" data-hauptaktion>${icon('senden')}Meldung abschicken</button>
+<p class="hilfe-erfolg" data-melde-erfolg role="status" hidden></p>
+</form>
+</section>
+<section class="hilfe-kontakt" aria-labelledby="kontakt-t">
+<h2 id="kontakt-t">So erreicht ihr uns</h2>
+<ul class="hilfe-wege">
+<li>${icon('post')}<span><b>E-Mail</b> <a href="mailto:${MAIL}">${MAIL}</a></span></li>
+<li>${icon('senden')}<span><b>Meldung</b> <a href="#melden-t">Formular oben auf dieser Seite</a></span></li>
+</ul>
+</section>
+${verweise([['Einsatz von KI', 'ki.html'], ['Datenschutz', 'datenschutz.html'], ['Erklärung zur Barrierefreiheit', 'barrierefreiheit.html']])}
+</section>`;
+}
+
+function kiInhalt() {
+  return `<section class="tafel hilfe" aria-labelledby="titel">
+${kopfTafel('Hilfe', 'Einsatz von KI', 'Wo in klasseSachsen ein KI-Programm mitgeholfen hat und wo nicht.')}
+<div class="hilfe-fragen">
+${frage('k-bilder', 'Die Bilder von Meißen', 'Die Bilder von Meißen kommen aus einem 3D-Modell. Das Land Sachsen hat die Häuser dafür vermessen. Darum stimmen Lage und Form der Häuser. Ein Computer hat die Bilder aus dem Modell gerechnet. Dafür brauchte es kein KI-Programm.')}
+${frage('k-ruprecht', 'Ruprecht, Karte und Fundstücke', 'Ruprecht, die Sachsen-Karte und eure Fundstücke hat ein KI-Programm gemalt. Es heißt Nano Banana Pro. Die Bilder sind einmal vorab entstanden. Daten von euch hat das Programm nie bekommen. In den Bildern steht, dass eine KI sie gemalt hat. Ein Computer kann das dort lesen.')}
+${frage('k-stimme', 'Wer liest vor?', 'In der App liest das Programm Piper mit der Stimme „Thorsten“ vor. Es läuft auf einem eigenen Server in der EU. Eure Daten gehen dabei an keinen KI-Dienst.')}
+<p class="hilfe-leise">Nur in dieser Vorschau: Auf Start, Karte, Stationen und in der Hilfe liest die Stimme eures Geräts vor. In Sammlung, Bild und Freigabe hört ihr eine Stimme, die einmal vorab mit ElevenLabs vertont wurde. Die fertige App nutzt dafür Piper.</p>
+${frage('k-bild', 'Euer Bild', 'Euer Bild baut ihr selbst aus euren Fundstücken. Dafür nutzt die App kein KI-Programm.')}
+${frage('k-daten', 'Woher die Messdaten kommen', 'Die Messdaten kommen vom Staatsbetrieb Geobasisinformation und Vermessung Sachsen, kurz GeoSN. Lizenz: Datenlizenz Deutschland, Namensnennung 2.0.')}
+</div>
+${verweise([['Zur Hilfe', 'hilfe.html'], ['Datenschutz', 'datenschutz.html']])}
+</section>`;
+}
+
+function datenschutzInhalt() {
+  return `<section class="tafel hilfe" aria-labelledby="titel">
+${kopfTafel('Hilfe', 'Datenschutz', 'Was klasseSachsen speichert, wo es liegt und wann es gelöscht wird.')}
+<div class="hilfe-fragen">
+${frage('d-geraet', 'Was auf eurem Gerät bleibt', 'Euren Spielstand, eure Fundstücke und eure Einstellungen speichert euer Browser auf diesem Gerät. Löscht ihr die Daten des Browsers, sind sie weg.')}
+${frage('d-gruppe', 'Was wir von eurer Gruppe speichern', 'Wir speichern nur den Klassencode, euren Teamnamen, euren Spielstand und euer freigegebenes Bild. Wir speichern keine Namen, keine Konten, keinen Standort und keine Gerätenummer. Die Daten liegen in einem Rechenzentrum in Deutschland.')}
+${frage('d-bild', 'Euer Bild', 'Euer Bild entsteht aus Fundstücken. Es zeigt keine Namen, keine Gesichter und keinen Text. Eure Lehrkraft sieht es an und gibt es frei. Familien geben ihr Bild selbst frei. In der Ausstellung hängt es ohne Namen.')}
+${frage('d-loeschen', 'Wann gelöscht wird', 'Klassencode, Teamname und Spielstand eurer Gruppe werden 12 Wochen nach eurer Quest gelöscht, spätestens zum Ende des Schuljahrs. Eure Lehrkraft kann sie auch sofort löschen. Euer freigegebenes Bild bleibt ohne Namen im Archiv der Ausstellung.',
+  'Nach 12 Wochen werden die Daten eurer Gruppe gelöscht. Eure Lehrkraft kann sie auch sofort löschen. Euer freigegebenes Bild bleibt ohne Namen in der Ausstellung.')}
+${frage('d-wer', 'Wer verantwortlich ist', 'Verantwortlich für eure Daten ist die Staatliche Schlösser, Burgen und Gärten Sachsen gGmbH. Sie gibt klasseSachsen heraus. Die Kiraki Solutions UG betreibt die App in ihrem Auftrag, nach Artikel 28 der Datenschutz-Grundverordnung. Eure Rechte, zum Beispiel auf Auskunft oder Löschen, habt ihr bei der Staatlichen Schlösser, Burgen und Gärten Sachsen gGmbH.',
+  'Für eure Daten sind die Staatlichen Schlösser, Burgen und Gärten Sachsen verantwortlich. Die Firma Kiraki betreibt die App für sie. Wollt ihr wissen, was gespeichert ist, oder soll etwas gelöscht werden? Dann fragt dort.')}
+${frage('d-zaehlen', 'Besuche zählen', 'Besuche zählen wir mit Matomo auf eigenem Server, ohne Cookies und mit gekürzter IP-Adresse. Ein gesetztes „Do Not Track“ wird beachtet.')}
+</div>
+<p class="hilfe-leise hilfe-verantwortlich">Diese Vorschau-Website betreibt die Kiraki Solutions UG (haftungsbeschränkt); für sie gilt die <a href="https://kirakisolutions.com/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung der Kiraki Solutions UG<span class="sr"> (öffnet in neuem Tab)</span></a>.</p>
+${verweise([['Zur Hilfe', 'hilfe.html'], ['Einsatz von KI', 'ki.html']])}
+</section>`;
+}
+
+function barrierefreiheitInhalt() {
+  return `<section class="tafel hilfe" aria-labelledby="titel">
+${kopfTafel('Hilfe', 'Erklärung zur Barrierefreiheit', 'klasseSachsen soll für alle Kinder, Lehrkräfte und Familien gut nutzbar sein.')}
+<div class="hilfe-fragen">
+${frage('b-massstab', 'Woran wir uns halten', 'Maßstab sind die Richtlinien für barrierefreie Webinhalte WCAG 2.1 in der Stufe AA.')}
+${frage('b-da', 'Was es gibt', 'Die Texte der Spielansichten lassen sich vorlesen. Es gibt einfache Sprache, große Schrift, starken Kontrast, ein ruhiges Spieltempo und weniger Bewegung. Alles lässt sich auch mit der Tastatur bedienen.')}
+${frage('b-stand', 'Stand der Prüfung', 'Diese Erklärung hat den Stand vom 16. Dezember 2026. Wir prüfen die App selbst, mit Werkzeugen und von Hand. Vor dem Start prüft eine unabhängige Stelle. Ihr Ergebnis tragen wir hier ein, auch was dann noch nicht barrierefrei ist.')}
+${frage('b-melden', 'Etwas ist schwer zu nutzen?', 'Meldet es über das Formular in der Hilfe. Möchtet ihr eine Antwort, schreibt eine E-Mail.')}
+</div>
+<p class="hilfe-leise">E-Mail: <a href="mailto:${MAIL}">${MAIL}</a></p>
+${verweise([['Zur Hilfe und zum Formular', 'hilfe.html#melden-t'], ['Datenschutz', 'datenschutz.html']])}
+</section>`;
+}
+
+const SEITEN = { 'hilfe.html': hilfeInhalt, 'ki.html': kiInhalt, 'datenschutz.html': datenschutzInhalt, 'barrierefreiheit.html': barrierefreiheitInhalt };
+
+function seiteBauen(datei, inhalt) {
+  const pfad = join(APP, datei);
+  let html = readFileSync(pfad, 'utf8');
+  html = html.replace(/\n<link rel="stylesheet" href="stil\/(?:spielwelt|hilfe)\.css">/g, '')
+    .replace(/\n<script src="(?:spielwelt\/vorlesen|stil\/hilfe)\.js" defer><\/script>/g, '')
+    .replace(/<svg class="sr" id="hilfe-sprite"[\s\S]*?<\/svg>\n/, '');
+  html = html.replace(/<link rel="stylesheet" href="stil\/rahmen\.css">/,
+    '$&\n<link rel="stylesheet" href="stil/spielwelt.css">\n<link rel="stylesheet" href="stil/hilfe.css">');
+  const skripte = ['spielwelt/vorlesen', ...(datei === 'hilfe.html' ? ['stil/hilfe'] : [])].map((n) => `<script src="${n}.js" defer></script>`).join('\n');
+  html = html.replace(/<\/head>/, `${skripte}\n</head>`);
+  html = html.replace(/<div class="buehne">/, `${sprite()}\n$&`);
+  const neu = html.replace(/(<main id="inhalt"[^>]*>)[\s\S]*?(<\/main>)/, `$1\n${inhalt()}\n$2`);
+  if (neu === html) throw new Error(`${datei}: <main> nicht gefunden`);
+  writeFileSync(pfad, neu);
+}
+
+for (const [datei, inhalt] of Object.entries(SEITEN)) seiteBauen(datei, inhalt);
+console.log('Hilfe gebaut:', Object.keys(SEITEN).join(', '));

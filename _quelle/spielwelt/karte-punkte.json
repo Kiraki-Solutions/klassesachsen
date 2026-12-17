@@ -1,0 +1,314 @@
+{
+ "karte-tablet": {
+  "ganz": {
+   "grubenschacht": [
+    0.3303,
+    0.3459
+   ],
+   "wendelstein": [
+    0.4275,
+    0.3176
+   ],
+   "hofstube": [
+    0.6089,
+    0.3836
+   ],
+   "wappensaal": [
+    0.5831,
+    0.5055
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "2keller": {
+   "grubenschacht": [
+    0.3303,
+    0.6124
+   ],
+   "wendelstein": [
+    0.4275,
+    0.5841
+   ],
+   "hofstube": [
+    0.6089,
+    0.6502
+   ],
+   "wappensaal": [
+    0.5831,
+    0.7721
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "1keller": {
+   "grubenschacht": [
+    0.3303,
+    0.5654
+   ],
+   "wendelstein": [
+    0.4275,
+    0.5371
+   ],
+   "hofstube": [
+    0.6089,
+    0.6032
+   ],
+   "wappensaal": [
+    0.5831,
+    0.7251
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "eg": {
+   "grubenschacht": [
+    0.3303,
+    0.5184
+   ],
+   "wendelstein": [
+    0.4275,
+    0.4901
+   ],
+   "hofstube": [
+    0.6089,
+    0.5562
+   ],
+   "wappensaal": [
+    0.5831,
+    0.6781
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "1og": {
+   "grubenschacht": [
+    0.3303,
+    0.4781
+   ],
+   "wendelstein": [
+    0.4275,
+    0.4498
+   ],
+   "hofstube": [
+    0.6089,
+    0.5159
+   ],
+   "wappensaal": [
+    0.5831,
+    0.6378
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "2og": {
+   "grubenschacht": [
+    0.3303,
+    0.4379
+   ],
+   "wendelstein": [
+    0.4275,
+    0.4095
+   ],
+   "hofstube": [
+    0.6089,
+    0.4756
+   ],
+   "wappensaal": [
+    0.5831,
+    0.5975
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  },
+  "3og": {
+   "grubenschacht": [
+    0.3303,
+    0.3976
+   ],
+   "wendelstein": [
+    0.4275,
+    0.3693
+   ],
+   "hofstube": [
+    0.6089,
+    0.4353
+   ],
+   "wappensaal": [
+    0.5831,
+    0.5572
+   ],
+   "schlosshof": [
+    0.6891,
+    0.3083
+   ]
+  }
+ },
+ "karte-handy": {
+  "ganz": {
+   "grubenschacht": [
+    0.3666,
+    0.4024
+   ],
+   "wendelstein": [
+    0.5606,
+    0.3843
+   ],
+   "hofstube": [
+    0.9227,
+    0.4265
+   ],
+   "wappensaal": [
+    0.8712,
+    0.5046
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "2keller": {
+   "grubenschacht": [
+    0.3666,
+    0.573
+   ],
+   "wendelstein": [
+    0.5606,
+    0.5549
+   ],
+   "hofstube": [
+    0.9227,
+    0.5971
+   ],
+   "wappensaal": [
+    0.8712,
+    0.6752
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "1keller": {
+   "grubenschacht": [
+    0.3666,
+    0.5429
+   ],
+   "wendelstein": [
+    0.5606,
+    0.5248
+   ],
+   "hofstube": [
+    0.9227,
+    0.5671
+   ],
+   "wappensaal": [
+    0.8712,
+    0.6451
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "eg": {
+   "grubenschacht": [
+    0.3666,
+    0.5128
+   ],
+   "wendelstein": [
+    0.5606,
+    0.4947
+   ],
+   "hofstube": [
+    0.9227,
+    0.537
+   ],
+   "wappensaal": [
+    0.8712,
+    0.615
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "1og": {
+   "grubenschacht": [
+    0.3666,
+    0.487
+   ],
+   "wendelstein": [
+    0.5606,
+    0.4689
+   ],
+   "hofstube": [
+    0.9227,
+    0.5112
+   ],
+   "wappensaal": [
+    0.8712,
+    0.5892
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "2og": {
+   "grubenschacht": [
+    0.3666,
+    0.4612
+   ],
+   "wendelstein": [
+    0.5606,
+    0.4431
+   ],
+   "hofstube": [
+    0.9227,
+    0.4854
+   ],
+   "wappensaal": [
+    0.8712,
+    0.5634
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  },
+  "3og": {
+   "grubenschacht": [
+    0.3666,
+    0.4355
+   ],
+   "wendelstein": [
+    0.5606,
+    0.4173
+   ],
+   "hofstube": [
+    0.9227,
+    0.4596
+   ],
+   "wappensaal": [
+    0.8712,
+    0.5377
+   ],
+   "schlosshof": [
+    1.0828,
+    0.3783
+   ]
+  }
+ }
+}

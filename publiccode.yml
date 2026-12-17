@@ -1,0 +1,55 @@
+# publiccode.yml – Metadaten nach dem Standard publiccode.yml 0.4 (https://yml.publiccode.tools)
+publiccodeYmlVersion: "0.4"
+
+name: klasseSachsen – Demonstrator
+url: "https://github.com/Kiraki-Solutions/klassesachsen"
+softwareVersion: "0.1.0"
+releaseDate: "2026-12-22"
+platforms:
+  - web
+
+categories:
+  - learning-management-system
+
+developmentStatus: development
+softwareType: "standalone/web"
+
+description:
+  de:
+    shortDescription: >-
+      Demonstrator einer Web-App für Schulklassen zu Orten der Staatlichen Schlösser,
+      Burgen und Gärten Sachsen: Quest-Karte, Minispiele, Sammlung, Bildbeitrag.
+    longDescription: >-
+      Lauffähiger Demonstrator einer Web-App für Schulklassen (10 bis 13 Jahre) und Familien.
+      Die Spielwelt führt über eine Quest-Karte zu Stationen an drei Beispielorten; an jeder
+      Station löst die Gruppe ein Minispiel (Schätzfrage, Puzzle, Dilemma) und sammelt
+      Fundstücke, aus denen sie zum Abschluss gemeinsam einen Bildbeitrag (Collage) gestaltet.
+      Texte lassen sich vorlesen und in einfacher Sprache anzeigen. Lehrkräfte legen Gruppen an
+      und geben Bildbeiträge frei; die Redaktion pflegt Orte, Fundstücke, Gestaltung und Betrieb.
+      Der Demonstrator besteht aus statischen Seiten (HTML, CSS, JavaScript) ohne Server-Logik
+      und ohne Build-Schritt, läuft ohne Netz weiter (Service Worker) und speichert nur im
+      Browser. Alle Daten sind Beispieldaten.
+    features:
+      - Quest-Karte mit Stationen und Ortsbestätigung per Code oder QR-Code
+      - Drei Minispiel-Arten für die ganze Gruppe
+      - Sammlung und gemeinsamer Bildbeitrag (Collage)
+      - Vorlesen und einfache Sprache
+      - Lehrkraft-Ansichten (Gruppen, Freigabe)
+      - Redaktion (Orte, Fundstücke, Bildbeiträge, Gestaltung, Import, Betrieb, Rollen, Auswertung)
+      - Nutzung ohne Netz
+
+legal:
+  license: EUPL-1.2
+  mainCopyrightOwner: Kiraki Solutions UG (haftungsbeschränkt)
+  repoOwner: Kiraki Solutions UG (haftungsbeschränkt)
+
+maintenance:
+  type: internal
+  contacts:
+    - name: Kiraki Solutions UG (haftungsbeschränkt)
+      email: support@kirakisolutions.com
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - de

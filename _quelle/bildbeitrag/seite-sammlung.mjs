@@ -1,0 +1,67 @@
+// A15 Sammlung: Album je Ort mit Stickern, Silhouetten für Fehlendes, Zähler gesamt und je Ort (BK-4.8).
+import { BEISPIEL_GESAMMELT, ITEMS, ORTE } from './daten.mjs';
+import { bb, bildVon, esc, feld, fassung, icon, stickerPfad, vorleseKnopf } from './hilfen.mjs';
+
+const gesammelt = new Set(BEISPIEL_GESAMMELT.map(([id]) => id));
+
+function ring(n, von, gross = false) {
+  const r = gross ? 34 : 15, u = 2 * Math.PI * r, s = gross ? 8 : 5, d = (r + s) * 2;
+  return `<svg class="bb-ring" viewBox="0 0 ${d} ${d}" width="${d}" height="${d}" aria-hidden="true" focusable="false">`
+    + `<circle cx="${d / 2}" cy="${d / 2}" r="${r}" class="bb-ring-grund" stroke-width="${s}"/>`
+    + `<circle cx="${d / 2}" cy="${d / 2}" r="${r}" class="bb-ring-wert" stroke-width="${s}" stroke-dasharray="${u.toFixed(2)}" `
+    + `stroke-dashoffset="${(u * (1 - n / von)).toFixed(2)}" data-ring-umfang="${u.toFixed(2)}" transform="rotate(-90 ${d / 2} ${d / 2})"/></svg>`;
+}
+
+function sticker(it) {
+  const da = gesammelt.has(it.id), f = feld(it.feld);
+  const bild = stickerPfad(bildVon(it));
+  return `<li><button type="button" class="bb-sticker" data-item="${it.id}" data-gefunden="${da ? 'ja' : 'nein'}" aria-haspopup="dialog">`
+    + `<span class="bb-sticker-bild"><img src="${bild}" width="768" height="768" alt="" loading="lazy" decoding="async"></span>`
+    + `<span class="bb-sticker-name"><span class="bb-wenn-da">${esc(it.name)}</span><span class="bb-wenn-fehlt">Noch offen</span></span>`
+    + `<span class="bb-sticker-info"><span class="bb-wenn-da">${bb(f.id)}${esc(f.name)}${it.wende ? ` · ${bb('wende')}zwei Seiten` : ''}</span>`
+    + `<span class="bb-wenn-fehlt">${esc(it.herkunft)}</span></span>`
+    + `<span class="sr bb-wenn-da">, gefunden. Details öffnen</span><span class="sr bb-wenn-fehlt">, ${esc(it.name)} ist noch nicht gefunden.</span></button></li>`;
+}
+
+function ortAbschnitt(id) {
+  const o = ORTE[id], liste = ITEMS.filter((i) => i.ort === id), n = liste.filter((i) => gesammelt.has(i.id)).length;
+  return `<section class="bb-ort" aria-labelledby="ort-${id}" data-ort="${id}">
+<div class="bb-ort-kopf"><div class="bb-ort-titel"><h2 id="ort-${id}">${icon('ort')}${esc(o.name)}</h2></div>
+<p class="bb-ort-zahl">${ring(n, liste.length)}<span><b data-zahl-ort="${id}">${n}</b> von ${liste.length}</span></p></div>
+<ul class="bb-sticker-raster" role="list">${liste.map(sticker).join('')}</ul>
+</section>`;
+}
+
+export function sammlungInhalt() {
+  const n = ITEMS.filter((i) => gesammelt.has(i.id)).length;
+  return `<div class="bb-album-buehne">
+<section class="tafel bb-album" aria-labelledby="titel">
+<header class="bb-album-kopf">
+<div class="bb-album-titel"><p class="kicker">Unterwegs gefunden</p><h1 id="titel">Eure Sammlung</h1>
+<p class="satz">${fassung({ normal: 'Jedes Spiel bringt euch ein Fundstück. Damit baut ihr euer Bild von Sachsen.',
+    einfach: 'Für jedes Spiel gibt es ein Fundstück. Damit baut ihr ein Bild.' })}</p>
+<div class="bb-album-knoepfe"><a class="haupt" href="collage.html" data-hauptaktion data-finale-zeigen>${bb('gestalten')}Bild bauen</a>
+<a class="haupt" href="albrechtsburg.html?station=grubenschacht" data-hauptaktion data-finale-sperre data-finale-weg>${icon('karte')}<span>Zur Station <span data-finale-ziel>Grubenschacht</span></span></a>
+<a class="neben" href="karte.html">${icon('karte')}Zur Karte</a></div>
+<p class="bb-album-sperre" data-finale-sperre>${icon('schloss')}<span>Das Bild baut ihr nach der letzten Quest. Erst alle Stationen der Albrechtsburg spielen, <b data-finale-rest>noch 1: Grubenschacht</b>.</span></p></div>
+<div class="bb-gesamt" aria-label="${n} von ${ITEMS.length} Fundstücken gefunden">${ring(n, ITEMS.length, true)}
+<p><b data-zahl-gesamt>${n}</b><span>von ${ITEMS.length}</span></p><span class="bb-gesamt-text">Fundstücke</span></div>
+</header>
+${Object.keys(ORTE).map(ortAbschnitt).join('\n')}
+<p class="bb-album-fuss">${bb('wende')}<span>${fassung({ normal: 'Manche Fundstücke haben zwei Seiten. Ihr wählt später, welche Seite ins Bild kommt.',
+    einfach: 'Manche Fundstücke haben zwei Seiten. Ihr wählt später eine Seite.' })}</span></p>
+</section>
+</div>
+<dialog class="bb-dialog bb-detail" id="bb-detail" aria-labelledby="bb-detail-titel">
+<div class="bb-dialog-innen">
+<button type="button" class="rund bb-dialog-zu" data-dialog-zu aria-label="Schließen">${bb('schliessen')}</button>
+<div class="bb-detail-bild"><img src="${stickerPfad('geteilte-karte')}" width="768" height="768" alt="" data-detail-bild></div>
+<div class="bb-detail-text"><p class="kicker" data-detail-ort>Albrechtsburg Meißen</p>
+<h2 id="bb-detail-titel" data-detail-name>Die geteilte Karte</h2>
+<p class="bb-detail-feld" data-detail-feld>${bb('macht')}Feld Macht</p>
+<div class="bb-vorlese" data-vorlese-rahmen><p class="bb-detail-satz" data-detail-satz></p>${vorleseKnopf('item-geteilte-karte')}</div>
+<div class="bb-detail-wende" data-detail-wende hidden></div>
+<p class="bb-detail-herkunft" data-detail-herkunft></p></div>
+</div>
+</dialog>`;
+}

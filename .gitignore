@@ -1,0 +1,8 @@
+__pycache__/
+node_modules/
+.env
+.env.*
+fal-key.txt
+_quelle/**/_roh/
+shots/
+texte/
