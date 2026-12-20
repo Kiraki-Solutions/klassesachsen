@@ -1,6 +1,6 @@
 // L02 / A18: Freigabe am Gerät der Gruppe, Ausstellungsstück im Rahmen, Zustände, Herunterladen, Galeriewand.
-import { FREIGABE_CODE_HINWEIS, GALERIE, TEXTE } from './daten.mjs';
-import { bb, esc, fassung, finaleSperre, icon, vorleseKnopf } from './hilfen.mjs';
+import { FREIGABE_CODE_HINWEIS, GALERIE, MINDERHEIT, TEXTE } from './daten.mjs';
+import { antwortenAbschnitt, bb, esc, fassung, finaleSperre, icon, vorleseKnopf } from './hilfen.mjs';
 
 const ZURUECK = ['Ein Feld passt nicht zur Frage', 'Bitte noch einmal abstimmen', 'Im Bild ist etwas Persönliches'];
 
@@ -22,8 +22,9 @@ export function freigabeInhalt() {
 <section class="bb-werk" aria-labelledby="werk-titel">
 <figure class="bb-ausstellungsstueck">
 <div class="bb-bilderrahmen"><div class="bb-passepartout"><img class="bb-werk-bild" src="bildbeitrag/galerie/beitrag.webp" width="1024" height="1024" alt="Euer Bild: ein Wappen mit sechs Feldern und einem Fundstück in der Mitte" data-werk-bild><canvas class="bb-canvas" width="1024" height="1024" aria-hidden="true" data-werk-canvas hidden></canvas></div></div>
-<figcaption class="bb-schild"><span class="bb-schild-art">Bild aus Fundstücken</span><strong id="werk-titel">Unser Bild von Sachsen</strong>
-<span class="bb-schild-ort">Albrechtsburg Meißen · <span data-werk-datum>heute</span></span></figcaption>
+<figcaption class="bb-werk-unter"><span class="bb-schild"><span class="bb-schild-art">Bild aus Fundstücken</span><strong id="werk-titel">Unser Bild von Sachsen</strong>
+<span class="bb-schild-ort">Albrechtsburg Meißen · <span data-werk-datum>heute</span></span></span>
+<span class="bb-minderheit-zeile" data-werk-mitte-zeile hidden>${bb('minderheit')}<span><b>${esc(MINDERHEIT.satz)}</b> <span data-werk-mitte></span></span></span></figcaption>
 </figure>
 </section>
 <section class="tafel bb-pruefung" aria-labelledby="titel">
@@ -53,26 +54,29 @@ ${ZURUECK.map((z, i) => `<label class="bb-zurueck-wahl"><input type="radio" name
 <p>Dann gebt ihr euer Bild selbst frei. Es hängt ohne Namen in der Ausstellung.</p>
 <button type="button" class="neben" data-selbst>${icon('haken')}Selbst freigeben</button></details>
 <div class="bb-ergebnis" data-nur-zustand="freigegeben" hidden>
-<p class="bb-ergebnis-satz">${fassung({ normal: 'Geschafft! Euer Bild hängt jetzt in der Ausstellung. Ihr findet es dort ohne Namen.',
-    einfach: 'Geschafft! Euer Bild hängt jetzt in der Ausstellung.' })}</p>
+<p class="bb-ergebnis-satz bb-ergebnis-satz--frei">${icon('haken')}<span>${fassung({ normal: 'Geschafft! In der App kommt euer Bild jetzt in die Ausstellung, dort hängt es ohne Namen.',
+    einfach: 'Geschafft! In der App kommt euer Bild jetzt in die Ausstellung.' })}</span></p>
 <div class="bb-uebertragung" data-uebertragung data-wartet="nein">
 <p class="bb-uebertragung-zeile">${icon('wlan')}<span data-uebertragung-text>An die Ausstellung übertragen.</span></p>
 <ul class="bb-warte-liste" data-warte-liste hidden></ul>
 <button type="button" class="neben bb-jetzt" data-jetzt-uebertragen hidden>${icon('wlan')}Jetzt übertragen</button>
 </div>
-<div class="bb-laden"><button type="button" class="haupt bb-laden-haupt" data-laden="png">${bb('laden')}Bild speichern</button>
-<button type="button" class="neben" data-laden="webp">${bb('laden')}Vorschau speichern</button>
-<button type="button" class="neben" data-laden="json">${bb('laden')}Angaben speichern</button></div>
-<p class="bb-laden-info">Bild: PNG, 2048 × 2048 Pixel. Vorschau: WebP, 1024 Pixel. Angaben: Kennung, Zeitpunkt, Art und Fundstücke.</p></div>
+<div class="bb-laden"><a class="haupt bb-laden-haupt" href="#galerie-titel" data-zur-ausstellung>${icon('pfeil')}In der Ausstellung ansehen</a>
+<button type="button" class="neben" data-laden="png">${bb('laden')}Bild speichern</button></div>
+<details class="bb-mehr"><summary>${bb('laden')}Weitere Dateien</summary>
+<p class="bb-laden-info">Bild: PNG, 2048 × 2048 Pixel. Vorschau: WebP, 1024 Pixel. Angaben: Kennung, Zeitpunkt, Art und Fundstücke.</p>
+<div class="bb-laden"><button type="button" class="neben" data-laden="webp">${bb('laden')}Vorschau speichern</button>
+<button type="button" class="neben" data-laden="json">${bb('laden')}Angaben speichern</button></div></details></div>
 <div class="bb-ergebnis" data-nur-zustand="zurueck" hidden>
-<p class="bb-ergebnis-satz">Eure Lehrkraft hat das Bild zurückgegeben.</p>
+<p class="bb-ergebnis-satz">Eure Lehrkraft schreibt euch:</p>
 <p class="bb-hinweis-text" data-hinweis-text>Ein Feld passt nicht zur Frage.</p>
 <a class="haupt" href="collage.html">${icon('zurueck')}Bild ändern</a></div>
-<p class="bb-offline">${icon('wlan')}<span>Ohne Netz speichert das Tablet die Freigabe. Sie geht raus, sobald es wieder Netz hat.</span></p>
+<p class="bb-offline" data-nur-zustand="wartet">${icon('wlan')}<span>Ohne Netz speichert das Tablet die Freigabe. Sie geht raus, sobald es wieder Netz hat.</span></p>
 </section>
 </div>
+<div data-finale-zeigen>${antwortenAbschnitt('werk')}</div>
 <section class="bb-galerie" aria-labelledby="galerie-titel" data-galerie>
-<div class="bb-galerie-kopf"><p class="kicker">Ausstellung</p><h2 id="galerie-titel">So hängt euer Bild in der Ausstellung</h2>
+<div class="bb-galerie-kopf"><p class="kicker">Ausstellung</p><h2 id="galerie-titel" tabindex="-1">So hängt euer Bild in der Ausstellung</h2>
 <p>Jede Gruppe bringt ein Bild mit. Zusammen zeigen sie, was Sachsen für euch ist.</p></div>
 <div class="bb-wand" data-wand tabindex="0" role="region" aria-label="Bilderwand, seitlich verschiebbar"><div class="bb-wand-reihe" role="list">${wand()}</div></div>
 <p class="bb-galerie-fuss">Bilder anderer Gruppen: Beispiele, ohne Namen.</p>

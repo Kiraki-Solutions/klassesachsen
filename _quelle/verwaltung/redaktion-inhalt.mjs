@@ -4,11 +4,13 @@ import {
   esc, icon, kopfzeile, haupt, hauptLink, neben, knopf, feld, fehlerliste, abschnitt, dialog, sticker, ortBild, zustand, item, AMPEL,
 } from './bausteine.mjs';
 import { ORTE, MINISPIELE, ITEMS, FORMATE, AUSWERTUNG, ZUSTAENDE } from './daten.mjs';
-import { seite } from './rahmen.mjs';
+import { NAV, seite } from './rahmen.mjs';
+import { LEITFRAGE, ORTE as BB_ORTE } from '../bildbeitrag/daten.mjs';
 
 const ortVon = (id) => ORTE.find((o) => o.id === id);
 const spieleVon = (ortId) => MINISPIELE.filter((m) => m.ort === ortId);
 const editor = (o) => `redaktion-ort-${o.id}.html`;
+const titelVon = (id) => esc(MINISPIELE.find((m) => m.id === id).titel);
 
 /** Texte eines Orts mit Zielwert, für Ampel-Zählung und Aufgaben */
 function texteVon(o) {
@@ -32,7 +34,7 @@ function aufgabenListe() {
     { symbol: 'hoch', art: 'Import', titel: 'Paket „Pillnitz Stationen“: 2 Fehler', satz: 'Bild ohne Alternativtext, Minispiel ohne Item', href: 'redaktion-import.html', knopf: 'Fehler ansehen' },
     { symbol: 'puls', art: 'KI-Dienst', titel: 'KI-Dienst bei 82 % des Höchstbetrags', satz: 'Hinweis ab 80 %. Der Dienst läuft weiter.', href: 'redaktion-betrieb.html', knopf: 'Betrieb ansehen' },
   ];
-  return { zahl: zeilen.length, html: `<ol class="vw-aufgaben">${zeilen.map((z) => `<li class="vw-aufgabe">
+  return { zahl: zeilen.length, erste: zeilen[0].href, html: `<ol class="vw-aufgaben">${zeilen.map((z) => `<li class="vw-aufgabe">
 <span class="vw-aufgabe-bild">${z.bild || `<span class="vw-symbol vw-symbol--gross">${icon(z.symbol)}</span>`}</span>
 <div class="vw-aufgabe-text"><p class="vw-marke">${esc(z.art)}</p><p class="vw-aufgabe-titel">${esc(z.titel)}</p><p class="vw-leise">${esc(z.satz)}</p></div>
 <a class="vw-knopf" href="${z.href}"><span>${esc(z.knopf)}</span>${icon('pfeil')}</a></li>`).join('\n')}</ol>` };
@@ -41,8 +43,8 @@ function aufgabenListe() {
 function ortKarte(o) {
   const sp = spieleVon(o.id), t = texteVon(o);
   const rot = t.filter((x) => x.stufe === 'rot').length, gelb = t.filter((x) => x.stufe === 'gelb').length;
-  const ampel = rot ? `<span class="vw-licht" data-stufe="rot" aria-hidden="true"></span>${rot} Text zu schwer` : gelb
-    ? `<span class="vw-licht" data-stufe="gelb" aria-hidden="true"></span>${gelb} Text prüfen` : `<span class="vw-licht" data-stufe="gruen" aria-hidden="true"></span>Alle Texte leicht lesbar`;
+  const ampel = rot ? `<span class="vw-licht" data-stufe="rot" aria-hidden="true"></span>${rot} ${rot === 1 ? 'Text' : 'Texte'} zu schwer` : gelb
+    ? `<span class="vw-licht" data-stufe="gelb" aria-hidden="true"></span>${gelb} ${gelb === 1 ? 'Text' : 'Texte'} prüfen` : `<span class="vw-licht" data-stufe="gruen" aria-hidden="true"></span>Alle Texte leicht lesbar`;
   return `<li class="vw-karte vw-ort">${ortBild(o, true, o.alt, 'vw-ort-bild')}
 <div class="vw-ort-text"><div class="vw-ort-kopf"><p class="vw-marke">${esc(o.rolle)}</p>${zustand(o.zustand)}</div><h3>${esc(o.name)}</h3>
 <ul class="vw-zahlen"><li><b>${zaehle(sp, 'live')}</b> live</li><li><b>${zaehle(sp, 'pruefung')}</b> in Prüfung</li><li><b>${zaehle(sp, 'entwurf')}</b> Entwurf</li></ul>
@@ -55,7 +57,7 @@ function uebersicht() {
   const live = zaehle(MINISPIELE, 'live'), gespielt = AUSWERTUNG.reduce((s, x) => s + x.gestartet, 0);
   const inhalt = `${kopfzeile({
     kicker: 'Redaktion', titel: 'Übersicht', satz: 'Was heute ansteht, danach der Stand aller Orte.',
-    aktionen: hauptLink('Nächste Aufgabe prüfen', `${editor(ortVon('albrechtsburg'))}#spiel-porzellan`, 'pfeil'),
+    aktionen: hauptLink('Nächste Aufgabe prüfen', a.erste, 'pfeil'),
   })}
 <section class="vw-abschnitt" aria-labelledby="aufgaben-titel">
 <div class="vw-abschnitt-kopf"><div><h2 id="aufgaben-titel">Aufgaben <span class="vw-anzahl">${a.zahl} offen</span></h2><p class="vw-leise">Älteste zuerst. Erledigtes verschwindet von selbst.</p></div></div>
@@ -69,9 +71,9 @@ function uebersicht() {
 </section>
 ${abschnitt('orte-titel', 'Stand der Orte', 'Gruppen sehen nur, was live ist.', `<ul class="vw-raster vw-raster--3 vw-orte">${ORTE.map(ortKarte).join('\n')}</ul>`)}
 ${abschnitt('verlauf-titel', 'Zuletzt geändert', '', `<div class="vw-karte vw-karte--liste"><ol class="vw-verlauf">
-<li><span class="vw-zeit">heute, 09:14</span><span><b>Redaktion</b> gibt „Warum gerade hier?“ zur Prüfung (Albrechtsburg Meißen)</span></li>
-<li><span class="vw-zeit">gestern, 16:40</span><span><b>Redaktion</b> gibt „Der Coselturm“ zur Prüfung (Burg Stolpen)</span></li>
-<li><span class="vw-zeit">gestern, 15:02</span><span><b>Redaktion</b> legt den Entwurf „Feuer im Winter“ an (Schloss &amp; Park Pillnitz)</span></li>
+<li><span class="vw-zeit">heute, 09:14</span><span><b>Redaktion</b> veröffentlicht „${titelVon('porzellan')}“ (Albrechtsburg Meißen)</span></li>
+<li><span class="vw-zeit">gestern, 16:40</span><span><b>Redaktion</b> veröffentlicht „${titelVon('coselturm')}“ (Burg Stolpen)</span></li>
+<li><span class="vw-zeit">gestern, 15:02</span><span><b>Redaktion</b> legt den Entwurf „${titelVon('feuer')}“ an (Schloss und Park Pillnitz)</span></li>
 <li><span class="vw-zeit">gestern, 11:30</span><span><b>Administration</b> spielt Paket „Albrechtsburg Stationen“ ein, Version 7</span></li></ol></div>`)}`;
   return seite({ datei: 'redaktion.html', bereich: 'redaktion', aktiv: 'uebersicht', titel: 'Übersicht', inhalt });
 }
@@ -141,17 +143,21 @@ ${anlegen}`;
 
 /* ---------- R03 Ort bearbeiten ---------- */
 
+// Auswahl wie im Konzept, darüber je Spielart ein Satz: Name im Spiel der Gruppe (zeigt auch die Gerätevorschau, verwaltung-ort.js)
+// oder was die Demo noch nicht zeigt
+const inDemo = (name) => MINISPIELE.some((m) => m.format === name && m.zustand === 'live');
+const formatHinweise = Object.fromEntries(FORMATE.map((f) => [f.name, f.app ? `Im Spiel: „${f.app}“.` : f.zusatz && !inDemo(f.name) ? f.zusatz : 'In dieser Demo spielbar.']));
 const itemOptionen = (wert) => [{ wert: '', text: 'Noch keins gewählt' }, ...ITEMS.map((i) => ({ wert: i.id, text: `${i.name} (${i.feld === 'macht' ? 'Macht' : i.feld[0].toUpperCase() + i.feld.slice(1)})` }))];
 
 function spielFeldsatz(m, offen) {
   const p = `s-${m.id}`;
-  return `<details class="vw-spiel" id="spiel-${m.id}" data-spiel="${m.id}"${offen ? ' open' : ''}>
+  return `<details class="vw-spiel" id="spiel-${m.id}" data-spiel="${m.id}"${m.zustand === 'live' ? '' : ' data-entwurf'}${offen ? ' open' : ''}>
 <summary><span class="vw-spiel-bild">${m.item ? sticker(m.item, 48, '') : '<span class="vw-umriss vw-umriss--klein" aria-hidden="true"></span>'}</span>
-<span class="vw-spiel-name"><b data-v-anzeige="titel">${esc(m.titel)}</b><span class="vw-leise">${esc(m.format)} · ${esc(m.station)} · ${m.dauer} Min.</span></span>
+<span class="vw-spiel-name"><b data-v-anzeige="titel">${esc(m.titel)}</b><span class="vw-leise" data-v-anzeige="zeile" data-station="${esc(m.station)}">${esc(m.format)} · ${esc(m.station)} · ${m.dauer} Min.</span></span>
 ${zustand(m.zustand)}<span class="vw-spiel-pfeil" aria-hidden="true">${icon('pfeil')}</span></summary>
 <div class="vw-spiel-felder">
 ${feld({ id: `${p}-titel`, label: 'Titel', wert: m.titel, attrs: 'maxlength="48" data-v="titel" data-pflicht="Titel fehlt."' })}
-<div class="vw-feldreihe">${feld({ id: `${p}-format`, label: 'Format', optionen: FORMATE, wert: m.format, attrs: 'data-v="format"', breite: 'mittel' })}
+<div class="vw-feldreihe">${feld({ id: `${p}-format`, label: 'Spielart', hinweis: formatHinweise[m.format], optionen: FORMATE.map((f) => f.name), wert: m.format, attrs: `data-v="format" data-hinweise="${esc(JSON.stringify(formatHinweise))}"`, breite: 'mittel' })}
 ${feld({ id: `${p}-dauer`, label: 'Dauer in Minuten', hinweis: '5 bis 10 Minuten.', wert: String(m.dauer), attrs: 'inputmode="numeric" data-pflicht="Dauer fehlt." data-min="5" data-max="10" data-bereich="Ein Minispiel dauert 5 bis 10 Minuten." data-v="dauer"', breite: 'kurz' })}</div>
 ${feld({ id: `${p}-aufgabe`, label: 'Aufgabe', hinweis: 'Ein Satz, was die Gruppe tut. Ansprache „ihr“.', wert: m.aufgabe, zeilen: 2, zaehler: 160, ampel: 'spiel', attrs: 'data-v="aufgabe" data-pflicht="Aufgabe fehlt."' })}
 ${feld({ id: `${p}-einfach`, label: 'Aufgabe in einfacher Sprache', hinweis: 'Kurze Sätze, eine Aussage je Satz.', wert: m.einfach, zeilen: 2, zaehler: 120, ampel: 'einfach', attrs: 'data-v="einfach" data-pflicht="Fassung in einfacher Sprache fehlt."' })}
@@ -172,7 +178,7 @@ function editorSeite(o, qr) {
 <p class="vw-vt-info">${icon('uhr')}<span data-vorschau-text="ort-zeit">${o.zeit}</span> Min. · ${sp.filter((m) => m.zustand === 'live').length} Minispiele</p>
 <span class="vw-vt-knopf" aria-hidden="true">Zur Station</span></div></div>
 <div data-vorschau-panel="spiel" hidden><div class="vw-vt vw-vt--spiel"><p class="vw-vt-marke" data-vorschau-spiel="format"></p><p class="vw-vt-titel" data-vorschau-spiel="titel"></p>
-<p class="vw-vt-satz" data-vorschau-spiel="aufgabe"></p><div class="vw-vt-item"><img src="" width="96" height="96" alt="" data-vorschau-spiel="item-bild" hidden><p class="vw-leise" data-vorschau-spiel="item"></p></div>
+<p class="vw-vt-satz" data-vorschau-spiel="aufgabe"></p><div class="vw-vt-item"><img width="96" height="96" alt="" data-vorschau-spiel="item-bild" hidden><p class="vw-leise" data-vorschau-spiel="item"></p></div>
 <p class="vw-vt-loesung"><span class="vw-leise">Auflösung</span><span data-vorschau-spiel="aufloesung"></span></p>
 <span class="vw-vt-knopf" aria-hidden="true">Minispiel starten</span></div></div>
 </div></div>
@@ -181,12 +187,16 @@ function editorSeite(o, qr) {
 <p class="vw-leise vw-vorschau-satz">Zeigt live, was die Gruppe sieht. Feld antippen: Vorschau springt mit.</p>`;
 
   const felder = `<form id="ort-editor" class="vw-formular vw-editor-felder" novalidate data-pruefen data-aktion="veroeffentlichen" data-ort="${o.id}" data-ort-name="${esc(o.name)}"
- data-erfolg="Veröffentlicht: ${esc(o.name)}. Gruppen sehen die neue Fassung ab sofort.">
+ data-erfolg="Veröffentlicht: ${esc(o.name)}. Karte, Sammlung und Finale zeigen die neue Fassung, in dieser Demo nur in diesem Browser.">
 ${fehlerliste('editor-fehler')}
+<p class="vw-editor-stand" data-editor-stand hidden><span data-editor-stand-text></span><button type="button" class="vw-knopf vw-knopf--klein" data-editor-zuruecksetzen>${icon('rueck')}<span>Ausgangsfassung laden</span></button></p>
 <fieldset class="vw-karte vw-gruppe-felder" data-vorschau-gruppe="ort"><legend class="vw-h3">${icon('ort')}Stationskarte</legend>
 ${feld({ id: 'ort-name', label: 'Name des Orts', wert: o.name, attrs: 'maxlength="60" data-vorschau="ort-name" data-pflicht="Name des Orts fehlt."' })}
 ${feld({ id: 'ort-satz', label: 'Satz auf der Karte', hinweis: 'Ein bis zwei Sätze, Ansprache „ihr“ oder neutral.', wert: o.satz, zeilen: 3, zaehler: 180, ampel: 'spiel', attrs: 'data-vorschau="ort-satz" data-pflicht="Satz auf der Karte fehlt."' })}
 ${feld({ id: 'ort-einfach', label: 'Satz in einfacher Sprache', hinweis: 'Gleicher Inhalt, kurze Sätze.', wert: o.einfach, zeilen: 2, zaehler: 140, ampel: 'einfach', attrs: 'data-vorschau="ort-einfach" data-pflicht="Fassung in einfacher Sprache fehlt."' })}
+${feld({ id: 'ort-antwort', label: `Antwort auf „${LEITFRAGE}“`, hinweis: 'Höchstens fünf Wörter. Steht in der Sammlung und im Finale.', wert: BB_ORTE[o.id].antwort, attrs: 'maxlength="40" data-max-woerter="5" data-pflicht="Antwort auf die Leitfrage fehlt."' })}
+${feld({ id: 'ort-warum', label: 'Begründung der Antwort', hinweis: 'Ein bis zwei Sätze, die zu allen Fundstücken des Orts passen.', wert: BB_ORTE[o.id].warum.normal, zeilen: 5, zaehler: 180, ampel: 'spiel', attrs: 'data-pflicht="Begründung fehlt."' })}
+${feld({ id: 'ort-warum-einfach', label: 'Begründung in einfacher Sprache', hinweis: 'Gleicher Inhalt, kurze Sätze.', wert: BB_ORTE[o.id].warum.einfach, zeilen: 2, zaehler: 140, ampel: 'einfach', attrs: 'data-pflicht="Fassung in einfacher Sprache fehlt."' })}
 <div class="vw-feld vw-bildfeld" data-feld><p class="vw-label" id="ort-bild-label">Bild</p><p class="vw-hinweis" id="ort-bild-hinweis">JPG, PNG oder WebP im Querformat, höchstens 8 MB.</p>
 <p class="vw-fehlertext" id="ort-bild-fehler">${icon('warnung')}<span></span></p>
 <div class="vw-bild-zeile">${ortBild(o, true, o.alt, 'vw-bild-jetzt')}
@@ -199,6 +209,7 @@ ${feld({ id: 'ort-lage', label: 'Lage', hinweis: 'Breite, Länge', wert: o.lage,
 <div class="vw-feld vw-codefeld"><p class="vw-label">Stationscode</p><div class="vw-code-zeile"><p class="vw-code">${o.code}</p>${qr[o.code]}</div></div></div>
 </fieldset>
 <fieldset class="vw-karte vw-gruppe-felder"><legend class="vw-h3">${icon('spiel')}${sp.length} Minispiele</legend>
+<p class="vw-leise">In dieser Demo wirken Änderungen an Minispielen und am Bild nur in der Vorschau.</p>
 <div class="vw-spiele">${sp.map((m) => spielFeldsatz(m, m === ziel)).join('\n')}</div>
 </fieldset>
 </form>`;
@@ -213,9 +224,18 @@ ${feld({ id: 'ort-lage', label: 'Lage', hinweis: 'Breite, Länge', wert: o.lage,
 <div class="vw-editor" data-editor>
 ${felder}
 <section class="vw-editor-vorschau" aria-labelledby="vorschau-titel"><h2 id="vorschau-titel" class="vw-h3">Vorschau am Gerät</h2>${v}</section>
-</div>`;
+</div>
+<script src="stil/verwaltung-ort.js" defer></script>`;
   return seite({ datei: editor(o), bereich: 'redaktion', aktiv: 'orte', titel: `${o.name} bearbeiten`, inhalt });
 }
+
+/** Zahlen in der Leiste aus denselben Daten wie Aufgabenliste und Zustände */
+function leisteZaehlen() {
+  const punkt = (id) => NAV.redaktion.punkte.find((p) => p.id === id);
+  punkt('uebersicht').zahl[0] = aufgabenListe().zahl;
+  punkt('orte').zahl[0] = zaehle(MINISPIELE, 'entwurf') + zaehle(MINISPIELE, 'pruefung');
+}
+leisteZaehlen();
 
 export function redaktionInhaltBauen(qr) {
   return [uebersicht(), orteSeite(qr), ...ORTE.map((o) => editorSeite(o, qr))];

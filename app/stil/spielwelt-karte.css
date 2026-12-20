@@ -5,24 +5,30 @@
 @property --s { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --k { syntax: "<number>"; inherits: true; initial-value: 1; }
 
-.sw-karte .sw-buehne { --fig-h: clamp(200px, 30vh, 290px); }
+.sw-karte .sw-buehne { --fig-h: clamp(calc(200*var(--e,1px)), 30vh, calc(290*var(--e,1px))); }
 .sw-main { position: static; }
 
 /* ---------- Fläche ---------- */
 .sw-flaeche { position: absolute; z-index: 1; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
   background: var(--karte-nachbarland, var(--karte-umland)); }
-.sw-flaeche:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--fokus-hof); }
+.sw-flaeche:focus-visible { outline-offset: calc(-6*var(--e,1px)); box-shadow: inset 0 0 0 calc(9*var(--e,1px)) var(--fokus-hof); }
 @media (min-width: 768px) { .sw-flaeche { left: var(--schiene-b); } }
 @media (max-width: 767px) { .sw-flaeche { bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom)); } }
 .sw-ebene { position: absolute; left: 0; top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform-origin: 0 0;
   transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--s)); }
 .sw-ebene.gleitet { transition: transform 260ms ease-out, --s 260ms ease-out, --k 260ms ease-out; }
+/* Beim Laden kein Sprung: die Karte erscheint
+   erst, wenn karte-auswahl.js sie eingepasst hat (data-bereit); ohne Skript sofort sichtbar */
+@media (scripting: enabled) { .sw-ebene:not([data-bereit]) { opacity: 0; } }
+.sw-ebene[data-bereit] { animation: sw-ebene-auf 180ms ease-out; }
+@keyframes sw-ebene-auf { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sw-ebene[data-bereit] { animation: none; } }
 .sw-sachsen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
-/* Albrechtsburg: Render je Stockwerk, Ränder mit unscharfer Fortsetzung des Bildes */
+/* Albrechtsburg: gezeichneter Überblick, je Stockwerk dieselbe Zeichnung mit aufgeschnittener Burg */
 .sw-flaeche--burg { background: var(--farbe-buehne); }
-.sw-flaeche--burg::before { content: ""; position: absolute; inset: -60px; background: var(--bild-karte-ganz) 50% 50% / cover no-repeat;
-  filter: blur(28px) saturate(.85) brightness(.9); }
+.sw-flaeche--burg::before { content: ""; position: absolute; inset: calc(-60*var(--e,1px)); background: var(--bild-karte-ganz) 50% 50% / cover no-repeat;
+  filter: blur(calc(28*var(--e,1px))) saturate(.85) brightness(.9); }
 .sw-burgbild { position: absolute; inset: 0; background: var(--bild-karte-ganz) 0 0 / 100% 100% no-repeat; transition: background-image 220ms ease-out; }
 .sw-burgbild[data-burgbild="3og"] { background-image: var(--bild-karte-3og); }
 .sw-burgbild[data-burgbild="2og"] { background-image: var(--bild-karte-2og); }
@@ -45,225 +51,251 @@
 .k-schnee { fill: var(--karte-schnee); }
 .k-wald circle { fill: var(--karte-wald); stroke: var(--farbe-tinte); stroke-width: 2.5; }
 .k-stadt circle { fill: #fff; stroke: var(--farbe-tinte); stroke-width: 3; }
-.k-stadt text { font: 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); fill: var(--karte-text); paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; stroke-linejoin: round; }
+.k-stadt text { font: 700 max(22px, calc(15px / var(--s, 1))) var(--schrift-text); fill: var(--karte-text); paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; stroke-linejoin: round; }
 .k-nachbar { font: 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); letter-spacing: .2em; fill: var(--karte-nachbar); }
 
 /* ---------- Pins: Punkt = Spitze, Größe bleibt beim Zoomen gleich ---------- */
 /* Der Knopf ist die Medaille; ihre Spitze sitzt 16 px unter dem Kreis genau auf dem Punkt (left/top), um ihn wird skaliert */
-.sw-ort, .sw-pin { position: absolute; z-index: 2; width: 58px; height: 58px; margin: -74px 0 0 -29px; padding: 0; border: 0; background: none; cursor: pointer;
-  color: var(--farbe-tinte); transform: scale(calc(var(--k) / var(--s))); transform-origin: 29px 74px; transition: left 260ms ease-out, top 260ms ease-out; }
-.sw-pin { width: 52px; height: 52px; margin: -68px 0 0 -26px; transform-origin: 26px 68px; }
+.sw-ort, .sw-pin { position: absolute; z-index: 2; width: calc(58*var(--e,1px)); height: calc(58*var(--e,1px)); margin: calc(-74*var(--e,1px)) 0 0 calc(-29*var(--e,1px)); padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--farbe-tinte); transform: scale(calc(var(--k) / var(--s))); transform-origin: calc(29*var(--e,1px)) calc(74*var(--e,1px)); transition: left 260ms ease-out, top 260ms ease-out; }
+.sw-pin { width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); margin: calc(-68*var(--e,1px)) 0 0 calc(-26*var(--e,1px)); transform-origin: calc(26*var(--e,1px)) calc(68*var(--e,1px)); }
 /* Ausweichen (karte.js ausweichen): Marke rückt um --ax/--ay Bildschirm-px, Führungslinie mit Punkt zeigt auf die echte Lage */
 .sw-ort[data-ausweich] { translate: calc(var(--ax, 0px) / var(--s, 1)) calc(var(--ay, 0px) / var(--s, 1)); }
-.sw-ort[data-ausweich]::after { content: ""; position: absolute; z-index: -1; left: 29px; top: 69px; width: var(--fl, 0px); height: 10px;
+.sw-ort[data-ausweich]::after { content: ""; position: absolute; z-index: -1; left: calc(29*var(--e,1px)); top: calc(69*var(--e,1px)); width: var(--fl, 0px); height: calc(10*var(--e,1px));
   transform-origin: 0 50%; transform: rotate(var(--fw, 0deg)); pointer-events: none;
-  background: radial-gradient(circle at calc(100% - 5px) 50%, var(--farbe-tinte) 4.5px, transparent 5px),
-    linear-gradient(var(--farbe-tinte), var(--farbe-tinte)) 0 50% / calc(100% - 6px) 3px no-repeat; }
+  background: radial-gradient(circle at calc(100% - calc(5*var(--e,1px))) 50%, var(--farbe-tinte) calc(4.5*var(--e,1px)), transparent calc(5*var(--e,1px))),
+    linear-gradient(var(--farbe-tinte), var(--farbe-tinte)) 0 50% / calc(100% - calc(6*var(--e,1px))) calc(3*var(--e,1px)) no-repeat; }
 .sw-ort:focus-visible, .sw-pin:focus-visible { outline: 0; box-shadow: none; }
 .sw-medaille { position: absolute; inset: 0; display: grid; place-items: center; isolation: isolate;
-  border-radius: 50%; background: #fff; border: 3px solid var(--farbe-tinte); box-shadow: 0 4px 0 var(--farbe-tinte), 0 12px 20px rgba(20, 12, 4, .3);
+  border-radius: 50%; background: #fff; border: calc(3*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(12*var(--e,1px)) calc(20*var(--e,1px)) rgba(20, 12, 4, .3);
   transition: transform 180ms ease-out, background-color 180ms ease-out; }
-.sw-medaille::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -12px; width: 18px; height: 18px; margin-left: -9px; background: #fff;
-  border: 3px solid var(--farbe-tinte); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sw-medaille::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-12*var(--e,1px)); width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); margin-left: calc(-9*var(--e,1px)); background: #fff;
+  border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-width: 0 calc(3*var(--e,1px)) calc(3*var(--e,1px)) 0; transform: rotate(45deg); }
 .sw-medaille--nr { background: var(--farbe-akzent); }
 .sw-medaille--nr::before { background: var(--farbe-akzent); }
-.sw-medaille--nr b { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 26px; line-height: 1; color: var(--haupt-text); }
-.sw-haken { position: absolute; right: -8px; top: -8px; display: none; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: var(--farbe-gruen); color: #fff; border: 2px solid #fff; }
-.sw-haken svg.i { width: 16px; height: 16px; stroke-width: 3.4; }
-.sw-schild { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 999px; background: var(--hud-flaeche);
-  color: var(--hud-text); border: 2px solid #fff; font-size: 17px; font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, .25); }
-.sw-ort[data-seite="links"] .sw-schild, .sw-pin[data-seite="links"] .sw-schild { left: auto; right: calc(100% + 8px); }
-.sw-ort[data-seite="unten"] .sw-schild, .sw-pin[data-seite="unten"] .sw-schild { left: 50%; right: auto; top: calc(100% + 22px); transform: translateX(-50%); }
+.sw-medaille--nr b { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(26*var(--e,1px)); line-height: 1; color: var(--haupt-text); }
+.sw-haken { position: absolute; right: calc(-8*var(--e,1px)); top: calc(-8*var(--e,1px)); display: none; place-items: center; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); border-radius: 50%;
+  background: var(--farbe-gruen); color: #fff; border: calc(2*var(--e,1px)) solid #fff; }
+.sw-haken svg.i { width: calc(16*var(--e,1px)); height: calc(16*var(--e,1px)); stroke-width: 3.4; }
+.sw-schild { position: absolute; left: calc(100% + calc(8*var(--e,1px))); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(999*var(--e,1px)); background: var(--hud-flaeche);
+  color: var(--hud-text); border: calc(2*var(--e,1px)) solid #fff; font-size: calc(17*var(--e,1px)); font-size: max(calc(17*var(--e,1px)), calc(calc(16*var(--e,1px)) / var(--k, 1))); /* nach dem Verkleinern der Marke nie unter 16 px (Ortsnamen zu klein) */ font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25;
+  box-shadow: 0 calc(6*var(--e,1px)) calc(14*var(--e,1px)) rgba(0, 0, 0, .25); }
+.sw-ort[data-seite="links"] .sw-schild, .sw-pin[data-seite="links"] .sw-schild { left: auto; right: calc(100% + calc(8*var(--e,1px))); }
+.sw-ort[data-seite="unten"] .sw-schild, .sw-pin[data-seite="unten"] .sw-schild { left: 50%; right: auto; top: calc(100% + calc(22*var(--e,1px))); transform: translateX(-50%); }
 .sw-ort[data-seite="aus"] .sw-schild, .sw-pin[data-seite="aus"] .sw-schild { display: none; }
-.sw-ort[data-seite="oben"] .sw-schild, .sw-pin[data-seite="oben"] .sw-schild { left: 50%; right: auto; top: auto; bottom: calc(100% + 6px); transform: translateX(-50%); }
+.sw-ort[data-seite="oben"] .sw-schild, .sw-pin[data-seite="oben"] .sw-schild { left: 50%; right: auto; top: auto; bottom: calc(100% + calc(6*var(--e,1px))); transform: translateX(-50%); }
 /* Handy: Schilder der Orte setzt karte.js (unter der Marke, sonst frei daneben, sonst aus); ohne Skript unter der Marke */
-@media (max-width: 767px) { body:not(.sw-js) .sw-ort .sw-schild { left: 50% !important; right: auto !important; top: calc(100% + 22px) !important; transform: translateX(-50%) !important; }
+@media (max-width: 767px) { body:not(.sw-js) .sw-ort .sw-schild { left: 50% !important; right: auto !important; top: calc(100% + calc(22*var(--e,1px))) !important; transform: translateX(-50%) !important; }
   .sw-pin:not([aria-pressed="true"]) .sw-schild { display: none; } }
-.sw-ort:hover .sw-medaille, .sw-pin:hover .sw-medaille { transform: translateY(-3px); }
+.sw-ort:hover .sw-medaille, .sw-pin:hover .sw-medaille { transform: translateY(calc(-3*var(--e,1px))); }
 .sw-ort[aria-pressed="true"], .sw-pin[aria-pressed="true"] { z-index: 3; }
-.sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille { transform: scale(1.14); box-shadow: 0 4px 0 var(--farbe-tinte), 0 0 0 7px var(--hud-aktiv), 0 14px 24px rgba(20, 12, 4, .35); }
+.sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille { transform: scale(1.14); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte), 0 0 0 calc(7*var(--e,1px)) var(--hud-aktiv), 0 calc(14*var(--e,1px)) calc(24*var(--e,1px)) rgba(20, 12, 4, .35); }
 .sw-ort[aria-pressed="true"] .sw-schild, .sw-pin[aria-pressed="true"] .sw-schild { background: var(--farbe-flaeche); color: var(--farbe-tinte); border-color: var(--farbe-tinte); }
-.sw-ort:focus-visible .sw-medaille, .sw-pin:focus-visible .sw-medaille { outline: 3px solid var(--fokus); outline-offset: 4px; }
-.sw-ort .sw-emblem { width: 44px; }
+.sw-ort:focus-visible .sw-medaille, .sw-pin:focus-visible .sw-medaille { outline: calc(3*var(--e,1px)) solid var(--fokus); outline-offset: calc(4*var(--e,1px)); }
+.sw-ort .sw-emblem { width: calc(44*var(--e,1px)); }
 .sw-ort[data-zustand="gespielt"] .sw-medaille { border-color: var(--farbe-akzent-tief); }
-.sw-ort[data-zustand="fertig"] .sw-haken, .sw-pin[data-zustand="fertig"] .sw-haken { display: grid; }
-.sw-pin[data-zustand="fertig"] .sw-medaille { background: var(--farbe-gruen); }
-.sw-pin[data-zustand="fertig"] .sw-medaille::before { background: var(--farbe-gruen); }
-.sw-pin[data-zustand="fertig"] .sw-medaille b { color: #fff; }
+.sw-ort[data-zustand="fertig"] .sw-haken { display: grid; }
 .sw-pin[hidden] { display: none; }
+/* Burg: die gewählte Station steht als gelbe Marke mit Namen. Die übrigen Stationen des gewählten Stockwerks stehen nur als kleiner, leiser
+   Punkt ohne Namen, Haken
+   oder Nummer; ein Klick auf den Punkt wählt sie.
+   Der Punkt sitzt genau auf der Lage der Station (Spitze der großen Marke). */
+.sw-pin:not([aria-pressed="true"]) .sw-schild, .sw-pin:not([aria-pressed="true"]) .sw-medaille::before { display: none; }
+.sw-pin:not([aria-pressed="true"]) .sw-medaille { inset: auto; left: calc(16*var(--e,1px)); top: calc(58*var(--e,1px)); width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px));
+  background: rgba(255, 255, 255, .82); border-width: calc(2*var(--e,1px)); box-shadow: 0 calc(2*var(--e,1px)) calc(6*var(--e,1px)) rgba(20, 12, 4, .35); }
+.sw-pin:not([aria-pressed="true"]) .sw-medaille::after { width: calc(6*var(--e,1px)); height: calc(6*var(--e,1px)); }
+.sw-pin:not([aria-pressed="true"]):hover .sw-medaille { transform: scale(1.25); }
+/* Trefferfläche genau um den Punkt, Maße je Seite aus karte.js trefferSetzen (nie über der Fläche einer anderen Station) */
+.sw-pin[data-treffer]:not([aria-pressed="true"]) { width: calc(var(--zl) + var(--zr)); height: calc(var(--zt) + var(--zu)); margin: calc(-1 * var(--zt)) 0 0 calc(-1 * var(--zl)); transform-origin: var(--zl) var(--zt); }
+.sw-pin[data-treffer]:not([aria-pressed="true"]) .sw-medaille { left: calc(var(--zl) - 10*var(--e,1px)); top: calc(var(--zt) - 10*var(--e,1px)); }
+.sw-medaille--nr, .sw-medaille--nr::before { background: var(--farbe-akzent); }
+.sw-medaille--nr::after { content: ""; width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); border-radius: 50%; background: var(--farbe-tinte); }
 
 /* ---------- HUD, Zähler, Ansicht, Zoom ---------- */
-.sw-hud { position: absolute; z-index: 12; left: 10px; right: 10px; top: calc(var(--kopf-u, 58px) + 6px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
+.sw-hud { position: absolute; z-index: 12; left: calc(10*var(--e,1px)); right: calc(10*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(6*var(--e,1px))); display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)); pointer-events: none; }
 .sw-hud > * { pointer-events: auto; }
-@media (min-width: 768px) { .sw-hud { left: calc(var(--schiene-b) + 24px); right: auto; top: calc(var(--kopf-u, 80px) + 14px); gap: 10px; } }
-.sw-titel { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 20px; letter-spacing: var(--schrift-anzeige-abstand); }
-.sw-zaehler { margin: 0; gap: 8px; }
-.sw-zaehler-zusatz { padding-left: 10px; border-left: 2px solid currentColor; color: var(--hud-leise); font-weight: 700; }
-.sw-eicheln { display: inline-flex; gap: 2px; }
-.sw-eichel { width: 22px !important; height: 22px !important; color: var(--hud-leise) !important; }
+@media (min-width: 768px) { .sw-hud { left: calc(var(--schiene-b) + calc(24*var(--e,1px))); right: auto; top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(14*var(--e,1px))); gap: calc(10*var(--e,1px)); } }
+.sw-titel { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(20*var(--e,1px)); letter-spacing: var(--schrift-anzeige-abstand); }
+.sw-zaehler { margin: 0; gap: calc(8*var(--e,1px)); }
+.sw-zaehler-zusatz { padding-left: calc(10*var(--e,1px)); border-left: calc(2*var(--e,1px)) solid currentColor; color: var(--hud-leise); font-weight: 700; }
+.sw-eicheln { display: inline-flex; gap: calc(2*var(--e,1px)); }
+.sw-eichel { width: calc(22*var(--e,1px)) !important; height: calc(22*var(--e,1px)) !important; color: var(--hud-leise) !important; }
 .sw-eichel.ist-voll { color: var(--hud-aktiv) !important; fill: currentColor; }
 .sw-zeit { margin: 0; }
-@media (max-width: 479px) { .sw-zeit { display: none; } .sw-titel { font-size: 18px; } }
-.sw-umschalter { position: absolute; z-index: 12; right: 10px; top: 118px; display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px;
+@media (max-width: 479px) { .sw-zeit { display: none; } .sw-titel { font-size: calc(18*var(--e,1px)); } }
+.sw-umschalter { position: absolute; z-index: 12; right: calc(10*var(--e,1px)); top: calc(118*var(--e,1px)); display: inline-flex; gap: calc(3*var(--e,1px)); padding: calc(4*var(--e,1px)); border-radius: calc(16*var(--e,1px));
   background: var(--hud-flaeche); border: var(--hud-rand); }
-.sw-umschalter button { min-height: 44px; min-width: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--hud-text); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: var(--schrift-text-gewicht-stark); font-size: 16px; }
+.sw-umschalter button { min-height: calc(44*var(--e,1px)); min-width: calc(48*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); border: 0; border-radius: calc(12*var(--e,1px)); background: none; color: var(--hud-text); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: calc(6*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); }
 .sw-umschalter button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
-.sw-umschalter svg.i { width: 22px; height: 22px; }
-@media (max-width: 767px) { .sw-umschalter button { gap: 0; padding: 0 10px; } .sw-umschalter-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-.sw-steuer { position: absolute; z-index: 12; right: 10px; top: 178px; display: flex; flex-direction: column; gap: 8px; }
-.sw-steuer .rund { width: 48px; height: 48px; }
-@media (min-width: 768px) { .sw-umschalter { right: 24px; top: calc(var(--kopf-u, 80px) + 14px); } .sw-steuer { right: 24px; top: calc(var(--kopf-u, 80px) + 86px); } }
+.sw-umschalter svg.i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+@media (max-width: 767px) { .sw-umschalter button { gap: 0; padding: 0 calc(10*var(--e,1px)); } .sw-umschalter-text { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.sw-steuer { position: absolute; z-index: 12; right: calc(10*var(--e,1px)); top: calc(178*var(--e,1px)); display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); }
+.sw-steuer .rund { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); }
+@media (min-width: 768px) { .sw-umschalter { right: calc(24*var(--e,1px)); top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(14*var(--e,1px))); } .sw-steuer { right: calc(24*var(--e,1px)); top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(86*var(--e,1px))); } }
 [data-sicht="liste"] .sw-steuer, [data-sicht="liste"] .sw-geschosse { visibility: hidden; }
 
 /* ---------- Stockwerke der Burg ---------- */
-.sw-geschosse { position: absolute; z-index: 12; left: 10px; right: 10px; top: 118px; display: flex; gap: 4px; padding: 4px; overflow-x: auto;
-  scrollbar-width: none; border-radius: 16px; background: var(--hud-flaeche); border: var(--hud-rand); }
-.sw-karte--burg .sw-umschalter { top: 172px; }
-.sw-karte--burg .sw-steuer { top: 232px; }
+.sw-geschosse { position: absolute; z-index: 12; left: calc(10*var(--e,1px)); right: calc(10*var(--e,1px)); top: calc(118*var(--e,1px)); display: flex; gap: calc(4*var(--e,1px)); padding: calc(4*var(--e,1px)); overflow-x: auto;
+  scrollbar-width: none; border-radius: calc(16*var(--e,1px)); background: var(--hud-flaeche); border: var(--hud-rand); }
+.sw-karte--burg .sw-umschalter { top: calc(172*var(--e,1px)); }
+.sw-karte--burg .sw-steuer { top: calc(232*var(--e,1px)); }
 .sw-geschosse-titel { display: none; }
-.sw-geschosse button { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--hud-text); cursor: pointer;
-  display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); white-space: nowrap; }
+.sw-geschosse button { flex: none; min-height: calc(44*var(--e,1px)); padding: 0 calc(10*var(--e,1px)); border: 0; border-radius: calc(12*var(--e,1px)); background: none; color: var(--hud-text); cursor: pointer;
+  display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); white-space: nowrap; }
 .sw-geschosse button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
-.sw-anzahl { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 13px;
+.sw-anzahl { display: inline-grid; place-items: center; min-width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); padding: 0 calc(5*var(--e,1px)); border-radius: calc(11*var(--e,1px)); font-size: calc(13*var(--e,1px));
   background: var(--farbe-akzent); color: var(--haupt-text); }
 @media (min-width: 768px) {
-  .sw-geschosse { right: auto; top: calc(var(--kopf-u, 80px) + 80px); left: calc(var(--schiene-b) + 24px); flex-direction: column; width: 172px; padding: 8px; gap: 3px; overflow: visible; }
-  .sw-geschosse-titel { display: block; padding: 2px 8px 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-leise); font-weight: 700; }
-  .sw-geschosse button { justify-content: space-between; min-height: 46px; font-size: 16px; }
-  .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, 80px) + 14px); }
-  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 80px) + 86px); }
+  .sw-geschosse { right: auto; top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))); left: calc(var(--schiene-b) + calc(24*var(--e,1px))); flex-direction: column; width: calc(172*var(--e,1px)); padding: calc(8*var(--e,1px)); gap: calc(3*var(--e,1px)); overflow: visible; }
+  .sw-geschosse-titel { display: block; padding: calc(2*var(--e,1px)) calc(8*var(--e,1px)) calc(6*var(--e,1px)); font-size: calc(13*var(--e,1px)); letter-spacing: .08em; text-transform: uppercase; color: var(--hud-leise); font-weight: 700; }
+  .sw-geschosse button { justify-content: space-between; min-height: calc(46*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+  .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(14*var(--e,1px))); }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(86*var(--e,1px))); }
+}
+/* Tablet und kleiner Computer (768–1439 px), Sachsen-Karte und Burg: die Anzeigen oben verdichtet und nie unter „Karte/Liste“
+   (1024 px: Chip „weitere Orte“ lag unter dem Umschalter); bricht die Leiste um, beginnt die zweite Zeile links. Burg: Stockwerk-Kasten darunter (--hud-u aus kopfmass.js). Eicheln, „Fundstücke“, Ablaufname und Rahmen der Zeit bleiben
+   für Vorleseprogramme; Zahl und Restzeit stehen sichtbar */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .sw-karte .sw-hud { right: calc(236*var(--e,1px)); }
+  .sw-karte--burg .sw-hud .sw-eicheln { display: none; }
+  .sw-karte .sw-hud .sw-funde-wort,
+  .sw-karte--burg .sw-zeit-lang { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte--burg .sw-geschosse { top: max(calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))), calc(var(--hud-u, 0px) + calc(12*var(--e,1px)))); }
 }
 
 /* ---------- Tafeln: Ort, Station, Liste ---------- */
-.sw-seite { position: absolute; z-index: 14; left: 8px; right: 8px; bottom: calc(var(--leiste-h) + 28px + env(safe-area-inset-bottom)); max-height: 60svh;
+.sw-seite { position: absolute; z-index: 14; left: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); bottom: calc(var(--leiste-h) + calc(28*var(--e,1px)) + env(safe-area-inset-bottom)); max-height: 60svh;
   overflow: auto; overscroll-behavior: contain; border-radius: var(--tafel-radius); }
-.sw-seite .tafel { padding: 14px 16px 16px; }
-.sw-seite h2 { font-size: 26px; line-height: 1.05; margin-top: 4px; }
-.sw-seite .sw-satz { font-size: 17px; }
-.sw-seite .sw-knoepfe { margin-top: 12px; gap: 8px; }
-.sw-seite .sw-knoepfe .haupt { min-height: 60px; font-size: 23px; }
-.sw-zustand { margin: 0; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: var(--schrift-text-gewicht-stark);
+.sw-seite .tafel { padding: calc(14*var(--e,1px)) calc(16*var(--e,1px)) calc(16*var(--e,1px)); }
+.sw-seite h2 { font-size: calc(26*var(--e,1px)); line-height: 1.05; margin-top: calc(4*var(--e,1px)); }
+.sw-seite .sw-satz { font-size: calc(17*var(--e,1px)); }
+.sw-seite .sw-knoepfe { margin-top: calc(12*var(--e,1px)); gap: calc(8*var(--e,1px)); }
+.sw-seite .sw-knoepfe .haupt { min-height: calc(60*var(--e,1px)); font-size: calc(23*var(--e,1px)); }
+.sw-zustand { margin: 0; padding: calc(2*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px)); font-size: calc(14*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
   background: color-mix(in srgb, var(--farbe-flaeche-2) 70%, #fff); }
 .sw-zustand[data-zustand="gespielt"] { background: var(--farbe-akzent-hell); }
 .sw-zustand[data-zustand="fertig"] { background: var(--farbe-gruen); color: #fff; }
-.sw-lohn { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 15px;
+.sw-lohn { display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); margin: 0; padding: calc(2*var(--e,1px)) calc(12*var(--e,1px)) calc(2*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(999*var(--e,1px)); font-size: calc(15*var(--e,1px));
   font-weight: var(--schrift-text-gewicht-stark); background: var(--farbe-tinte); color: #fff; }
-.sw-lohn svg.i { width: 18px; height: 18px; color: var(--farbe-akzent-hell); fill: currentColor; }
-.sw-qr { margin-top: 12px; }
-.sw-qr summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark);
-  text-decoration: underline; text-underline-offset: 4px; }
-.sw-qr summary svg.i { width: 22px; height: 22px; }
-.sw-qr-form { display: grid; gap: 8px; margin-top: 6px; }
+.sw-lohn svg.i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); color: var(--farbe-akzent-hell); fill: currentColor; }
+.sw-qr { margin-top: calc(12*var(--e,1px)); }
+.sw-qr summary { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(44*var(--e,1px)); cursor: pointer; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
+  text-decoration: underline; text-underline-offset: calc(4*var(--e,1px)); }
+.sw-qr summary svg.i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+.sw-qr-form { display: grid; gap: calc(8*var(--e,1px)); margin-top: calc(6*var(--e,1px)); }
 .sw-liste { display: none; }
 [data-sicht="liste"] .sw-liste { display: block; }
 [data-sicht="liste"] .sw-karte-tafel { display: none; }
-[data-sicht="liste"] .sw-seite { top: 118px; max-height: none; }
-.sw-liste-satz { margin-top: 6px; font-size: 17px; }
-.sw-liste ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.sw-liste li { display: grid; grid-template-columns: 56px 1fr; gap: 6px 12px; align-items: start; padding: 12px; border-radius: 16px;
+[data-sicht="liste"] .sw-seite { top: calc(118*var(--e,1px)); max-height: none; }
+.sw-liste-satz { margin-top: calc(6*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
+.sw-liste ul { list-style: none; margin: calc(12*var(--e,1px)) 0 0; padding: 0; display: grid; gap: calc(10*var(--e,1px)); }
+.sw-liste li { display: grid; grid-template-columns: calc(56*var(--e,1px)) 1fr; gap: calc(6*var(--e,1px)) calc(12*var(--e,1px)); align-items: start; padding: calc(12*var(--e,1px)); border-radius: calc(16*var(--e,1px));
   background: color-mix(in srgb, var(--farbe-flaeche-2) 50%, #fff); }
-.sw-liste li h3 { font-size: 19px; line-height: 1.2; }
-.sw-liste li p { font-size: 16px; margin-top: 4px; }
-.sw-liste li .sw-zustand { display: inline-block; margin-top: 6px; }
-.sw-emblem--liste { width: 56px; }
-.sw-listen-nr { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--farbe-akzent); border: 3px solid var(--farbe-tinte);
-  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 24px; color: var(--haupt-text); }
-.sw-listen-knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
-.sw-listen-knoepfe .neben { min-height: 48px; font-size: 16px; }
+.sw-liste li h3 { font-size: calc(19*var(--e,1px)); line-height: 1.2; }
+.sw-liste li p { font-size: calc(16*var(--e,1px)); margin-top: calc(4*var(--e,1px)); }
+.sw-liste li .sw-zustand { display: inline-block; margin-top: calc(6*var(--e,1px)); }
+.sw-emblem--liste { width: calc(56*var(--e,1px)); }
+.sw-listen-nr { display: grid; place-items: center; width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); border-radius: 50%; background: var(--farbe-akzent); border: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(24*var(--e,1px)); color: var(--haupt-text); }
+.sw-listen-knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(8*var(--e,1px)); }
+.sw-listen-knoepfe .neben { min-height: calc(48*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
 @media (min-width: 768px) {
-  .sw-seite { left: auto; right: 24px; bottom: 36px; width: 420px; max-height: calc(100% - 200px); }
-  .sw-seite .tafel { padding: 20px 22px 22px; }
-  .sw-seite h2 { font-size: 30px; }
-  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 80px) + 80px); width: 500px; }
-  .sw-karte--burg[data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 80px) + 80px); }
+  .sw-seite { left: auto; right: calc(24*var(--e,1px)); bottom: calc(36*var(--e,1px)); width: calc(420*var(--e,1px)); max-height: calc(100% - calc(200*var(--e,1px))); }
+  .sw-seite .tafel { padding: calc(20*var(--e,1px)) calc(22*var(--e,1px)) calc(22*var(--e,1px)); }
+  .sw-seite h2 { font-size: calc(30*var(--e,1px)); }
+  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))); width: calc(500*var(--e,1px)); }
+  .sw-karte--burg[data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))); }
 }
 /* Tablet hoch: Tafel unten über die ganze Breite, die Karte darüber (Skript: freie Fläche über der Tafel) */
 @media (min-width: 768px) and (orientation: portrait) {
-  .sw-seite { left: calc(var(--schiene-b) + 24px); right: 24px; width: auto; bottom: 40px; max-height: 40vh; }
+  .sw-seite { left: calc(var(--schiene-b) + calc(24*var(--e,1px))); right: calc(24*var(--e,1px)); width: auto; bottom: calc(40*var(--e,1px)); max-height: 40vh; }
   [data-sicht="liste"] .sw-seite { width: auto; max-height: none; }
 }
 /* Handy: wenig HUD in zwei Zeilen, kurze Tafel, die Karte bleibt sichtbar (Ergänzung 1: keine dichten Anzeigen) */
 @media (max-width: 767px) {
-  .sw-karte .sw-hud .sw-titel { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .sw-karte .sw-hud { top: calc(var(--kopf-u, 58px) + 4px); right: 124px; flex-wrap: nowrap; }
-  .sw-umschalter, .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, 58px) + 4px); }
-  .sw-geschosse { top: calc(var(--kopf-u, 58px) + 58px); }
-  .sw-steuer [data-zoom="rein"], .sw-steuer [data-zoom="raus"] { display: none; }
-  .sw-steuer { top: calc(var(--kopf-u, 58px) + 58px); }
-  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 58px) + 112px); }
-  .sw-seite { bottom: calc(var(--leiste-h) + 26px + env(safe-area-inset-bottom)); max-height: 54svh; }
-  .sw-seite .tafel { padding: 12px 14px 14px; }
-  .sw-seite .kicker { font-size: 13px; }
-  .sw-seite h2 { font-size: 23px; }
-  .sw-seite .sw-satz-zeile { margin-top: 6px; gap: 8px; }
-  .sw-seite .sw-satz { font-size: 16px; line-height: 1.4; }
-  .sw-seite .sw-meta { margin-top: 8px; gap: 6px; }
-  .sw-seite .sw-meta li { min-height: 28px; padding: 0 10px 0 6px; font-size: 14px; }
-  .sw-seite .sw-knoepfe { flex-wrap: nowrap; margin-top: 10px; }
-  .sw-seite .sw-knoepfe .haupt { flex: 1 1 auto; min-height: 56px; padding: 0 12px; font-size: 20px; }
-  .sw-seite .sw-knoepfe .neben { flex: 0 1 auto; min-height: 56px; padding: 0 12px; font-size: 15px; }
+  .sw-karte .sw-hud .sw-titel { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte .sw-hud { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); right: calc(124*var(--e,1px)); flex-wrap: nowrap; }
+  .sw-umschalter, .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); }
+  .sw-geschosse { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
+  /* Plus und Minus auch am Handy: Zoomen ohne zwei Finger (WCAG 2.5.7 Alternative zu Gesten), 48 px */
+  .sw-steuer { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(112*var(--e,1px))); }
+  .sw-seite { bottom: calc(var(--leiste-h) + calc(26*var(--e,1px)) + env(safe-area-inset-bottom)); max-height: 54svh; }
+  .sw-seite .tafel { padding: calc(12*var(--e,1px)) calc(14*var(--e,1px)) calc(14*var(--e,1px)); }
+  .sw-seite .kicker { font-size: calc(13*var(--e,1px)); }
+  .sw-seite h2 { font-size: calc(23*var(--e,1px)); }
+  .sw-seite .sw-satz-zeile { margin-top: calc(6*var(--e,1px)); gap: calc(8*var(--e,1px)); }
+  .sw-seite .sw-satz { font-size: calc(16*var(--e,1px)); line-height: 1.4; }
+  .sw-seite .sw-meta { margin-top: calc(8*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .sw-seite .sw-meta li { min-height: calc(28*var(--e,1px)); padding: 0 calc(10*var(--e,1px)) 0 calc(6*var(--e,1px)); font-size: calc(14*var(--e,1px)); }
+  .sw-seite .sw-knoepfe { flex-wrap: nowrap; margin-top: calc(10*var(--e,1px)); }
+  .sw-seite .sw-knoepfe .haupt { flex: 1 1 auto; min-height: calc(56*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); font-size: calc(20*var(--e,1px)); }
+  .sw-seite .sw-knoepfe .neben { flex: 0 1 auto; min-height: calc(56*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); font-size: calc(15*var(--e,1px)); }
   .sw-lang { display: none; }
-  .sw-qr { margin-top: 4px; }
-  .sw-qr summary { font-size: 15px; }
-  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, 58px) + 58px); }
+  .sw-qr { margin-top: calc(4*var(--e,1px)); }
+  .sw-qr summary { font-size: calc(15*var(--e,1px)); }
+  [data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
 }
 /* Kleine und flache Handys (320 × 640, 375 × 667): Karte oben, Tafel darunter, die Seite scrollt; so verdeckt die Tafel
    keinen Pin. In der Liste entfällt die Karte. */
 @media (max-width: 359px), (max-width: 767px) and (max-height: 699px) {
   .sw-karte .sw-buehne { height: auto; min-height: 100svh; }
-  .sw-karte { --karte-h: max(50svh, 260px); }
-  .sw-karte--burg { --karte-h: max(44svh, 250px); }
-  .sw-karte .sw-flaeche { position: relative; inset: auto; height: calc(var(--kopf-u, 58px) + var(--karte-h)); }
+  .sw-karte { --karte-h: max(50svh, calc(260*var(--e,1px))); }
+  .sw-karte--burg { --karte-h: max(44svh, calc(250*var(--e,1px))); }
+  .sw-karte .sw-flaeche { position: relative; inset: auto; height: calc(var(--kopf-u, calc(58*var(--e,1px))) + var(--karte-h)); }
   .sw-karte .sw-seite { position: relative; inset: auto; top: auto !important; max-height: none; overflow: visible;
-    margin: -24px 8px calc(var(--leiste-h) + 16px + env(safe-area-inset-bottom)); }
+    margin: calc(-24*var(--e,1px)) calc(8*var(--e,1px)) calc(var(--leiste-h) + calc(16*var(--e,1px)) + env(safe-area-inset-bottom)); }
   .sw-karte[data-sicht="liste"] .sw-flaeche { display: none; }
-  .sw-karte[data-sicht="liste"] .sw-seite { margin-top: calc(var(--kopf-u, 58px) + 58px); }
-  body.sw-karte .sw-vermerk { top: calc(var(--kopf-u, 58px) + var(--karte-h) - 30px); bottom: auto; transform: translateY(-100%); }
+  .sw-karte[data-sicht="liste"] .sw-seite { margin-top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
+  body.sw-karte .sw-vermerk { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + var(--karte-h) - calc(30*var(--e,1px))); bottom: auto; transform: translateY(-100%); }
   .sw-karte[data-sicht="liste"] .sw-vermerk { display: none; }
-  .sw-seite h2 { font-size: 22px; }
+  .sw-seite h2 { font-size: calc(22*var(--e,1px)); }
 }
-@media (max-width: 359px) { .sw-seite .sw-knoepfe { flex-wrap: wrap; } .sw-seite { bottom: calc(var(--leiste-h) + 42px); } }
+/* Sehr schmale Handys: Karte höher, damit Zähler und Zoom-Spalte keine Ortsmarke und keinen Ortsnamen verdecken */
+@media (max-width: 359px) { .sw-karte { --karte-h: max(calc(50svh + calc(64*var(--e,1px))), calc(300*var(--e,1px))); } }
+@media (max-width: 359px) { .sw-seite .sw-knoepfe { flex-wrap: wrap; } .sw-seite { bottom: calc(var(--leiste-h) + calc(42*var(--e,1px))); } }
 @media (max-width: 400px) { .sw-zaehler-zusatz { display: none; } }
 @media (max-width: 767px) {
   /* Liste ersetzt die Karte: Pins unter der Tafel sind weder sichtbar noch per Tab erreichbar */
   [data-sicht="liste"] .sw-ort, [data-sicht="liste"] .sw-pin { visibility: hidden; }
   /* Quellenvermerk der Sachsen-Karte hat zwei Zeilen */
-  [data-ebene="sachsen"] .sw-seite { bottom: calc(var(--leiste-h) + 42px + env(safe-area-inset-bottom)); }
-  .sw-karte .sw-vermerk { right: 10px; }
+  [data-ebene="sachsen"] .sw-seite { bottom: calc(var(--leiste-h) + calc(42*var(--e,1px)) + env(safe-area-inset-bottom)); }
+  .sw-karte .sw-vermerk { right: calc(10*var(--e,1px)); }
 }
 .sw-hud .rund { flex: none; }
 
 /* ---------- Figur auf der Karte (nur große Bildschirme) ---------- */
 .sw-figur--karte, .sw-figur--burg, .sw-blase--karte, .sw-blase--burg { display: none; }
-@media (min-width: 1024px) {
-  .sw-figur--karte, .sw-figur--burg { display: block; left: calc(var(--schiene-b) + 4px); }
-  .sw-blase--karte, .sw-blase--burg { display: block; left: calc(var(--schiene-b) + var(--fig-h) * .72); bottom: calc(var(--fig-h) * .56); max-width: 300px; font-size: 17px; }
-  .sw-blase--karte::after, .sw-blase--burg::after { left: -13px; bottom: 26px; transform: rotate(135deg); }
+/* nur im Querformat: hochkant (iPad 1024 × 1366) steht unten die Ortskarte, dahinter ragten sonst Blase und Schwanz hervor */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .sw-figur--karte, .sw-figur--burg { display: block; left: calc(var(--schiene-b) + calc(4*var(--e,1px))); }
+  .sw-blase--karte, .sw-blase--burg { display: block; left: calc(var(--schiene-b) + var(--fig-h) * .72); bottom: calc(var(--fig-h) * .56); max-width: calc(300*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
+  .sw-blase--karte::after, .sw-blase--burg::after { left: calc(-13*var(--e,1px)); bottom: calc(26*var(--e,1px)); transform: rotate(135deg); }
   [data-sicht="liste"] .sw-blase--karte, [data-sicht="liste"] .sw-blase--burg { display: none; }
 }
 
 /* ---------- Lizenz- und Quellenvermerk auf der Karte ---------- */
-.sw-karte .sw-vermerk { bottom: calc(var(--leiste-h) + 4px + env(safe-area-inset-bottom)); left: 10px; }
-@media (min-width: 768px) { .sw-karte .sw-vermerk { left: auto; right: 24px; bottom: 8px; } }
+.sw-karte .sw-vermerk { bottom: calc(var(--leiste-h) + calc(4*var(--e,1px)) + env(safe-area-inset-bottom)); left: calc(10*var(--e,1px)); }
+/* Burg am Handy hochkant: der Quellen-Knopf „i“ lag halb unter der Stationskarte; er steht jetzt in ihrer freien Ecke unten links */
+@media (max-width: 767px) { .sw-karte--burg .sw-vermerk { z-index: 16; left: calc(14*var(--e,1px)); bottom: calc(var(--leiste-h) + calc(32*var(--e,1px)) + env(safe-area-inset-bottom)); } }
+@media (min-width: 768px) { .sw-karte .sw-vermerk { left: auto; right: calc(24*var(--e,1px)); bottom: calc(8*var(--e,1px)); } }
 
 /* ---------- Ohne JavaScript: Karte als Bild, Tafeln und Liste darunter ---------- */
 @media (scripting: none) {
-  .sw-karte .sw-flaeche { position: relative; inset: auto; margin: 150px 10px 0; }
+  .sw-karte .sw-flaeche { position: relative; inset: auto; margin: calc(150*var(--e,1px)) calc(10*var(--e,1px)) 0; }
   .sw-ebene { position: relative; width: 100%; height: auto; aspect-ratio: var(--w) / var(--h); transform: none; }
   .sw-ort, .sw-pin { transform: none; }
-  .sw-seite { position: relative; inset: auto; width: auto; max-height: none; margin: 12px 10px 120px; }
-  .sw-liste { display: block; margin-top: 12px; }
+  .sw-seite { position: relative; inset: auto; width: auto; max-height: none; margin: calc(12*var(--e,1px)) calc(10*var(--e,1px)) calc(120*var(--e,1px)); }
+  .sw-liste { display: block; margin-top: calc(12*var(--e,1px)); }
   .sw-steuer, .sw-umschalter { display: none; }
 }
 
 /* ---------- Kontrastmodus und Druck ---------- */
 @media (forced-colors: active) {
   .sw-flaeche--burg::before, .sw-burgbild { forced-color-adjust: none; }
-  .sw-medaille, .sw-schild, .sw-umschalter, .sw-geschosse, .sw-zustand, .sw-lohn, .sw-liste li { border: 2px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
-  .sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille, .sw-umschalter button[aria-pressed="true"], .sw-geschosse button[aria-pressed="true"] { outline: 3px solid Highlight; }
+  .sw-medaille, .sw-schild, .sw-umschalter, .sw-geschosse, .sw-zustand, .sw-lohn, .sw-liste li { border: calc(2*var(--e,1px)) solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .sw-ort[aria-pressed="true"] .sw-medaille, .sw-pin[aria-pressed="true"] .sw-medaille, .sw-umschalter button[aria-pressed="true"], .sw-geschosse button[aria-pressed="true"] { outline: calc(3*var(--e,1px)) solid Highlight; }
   .sw-umschalter button, .sw-geschosse button { color: CanvasText; background: Canvas; }
   .sw-umschalter button[aria-pressed="true"], .sw-geschosse button[aria-pressed="true"] { color: HighlightText; background: Highlight; }
 }
@@ -276,39 +308,161 @@
 @media (max-width: 767px) { .sw-karte--sachsen .k-nachbar { display: none; } }
 .k-aus { visibility: hidden; }
 /* Tafel am Handy eingeklappt (Titel, Hauptaktion); „Mehr“ klappt Satz, Dauer und Code auf */
-.sw-mehr { display: none; }
+/* Auf jeder Breite höchstens 7 Bedienziele im ersten Bildschirm;
+   „Im Klassenzimmer“, Vorlesen und Code vom Schild stehen hinter „Mehr“, nichts fällt weg */
+.sw-mehr { display: inline-flex; align-items: center; min-height: calc(44*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); margin: calc(-8*var(--e,1px)) calc(-6*var(--e,1px)) calc(-8*var(--e,1px)) auto; border-radius: calc(999*var(--e,1px)); cursor: pointer;
+  border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche); color: var(--farbe-tinte); font: inherit; font-size: calc(15*var(--e,1px));
+  font-weight: var(--schrift-text-gewicht-stark); }
+.sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta, .sw-qr:not([open]), .sw-knoepfe [data-ersatz]) { display: none; }
+/* Kopf der Tafel bleibt eine Zeile, auch mit „Weniger“ und Bildlaufleiste: die Zeile über dem Titel bricht in sich um */
+.sw-karte-tafel .sw-tafel-kopf { flex-wrap: nowrap; }
+.sw-karte-tafel .sw-tafel-kopf .kicker { flex: 1 1 auto; min-width: 0; }
+.sw-karte-tafel .sw-tafel-kopf :is(.sw-lohn, .sw-zustand, .sw-mehr) { flex: none; }
+/* Handy: langer Fundstückname („Felsen der drei Herren“) bricht im Schild um, statt „Station 1“ zu verdecken (20.12.2026) */
 @media (max-width: 767px) {
-  .sw-mehr { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin: -8px -6px -8px auto; border-radius: 999px; cursor: pointer;
-    border: 2px solid var(--farbe-tinte); background: var(--farbe-flaeche); color: var(--farbe-tinte); font: inherit; font-size: 15px;
-    font-weight: var(--schrift-text-gewicht-stark); }
-  .sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta, .sw-qr:not([open])) { display: none; }
+  .sw-karte-tafel .sw-tafel-kopf .kicker { flex: none; }
+  .sw-karte-tafel .sw-tafel-kopf .sw-lohn { flex: 0 1 auto; min-width: 0; margin-left: auto; line-height: 1.15; border-radius: calc(14*var(--e,1px)); }
+  .sw-karte-tafel .sw-tafel-kopf .sw-mehr { margin-left: 0; }
+  .sw-karte-tafel .sw-tafel-kopf .sw-lohn svg.i { flex: none; }
 }
 /* Burg am Handy: eine Kopfzeile (Zurück, Stationen, Karte/Liste); die Stockwerke hinter einem kleinen Knopf */
 .sw-geschoss-wahl { display: none; }
 .sw-zaehler { white-space: nowrap; }
 @media (max-width: 767px) {
-  .sw-geschoss-wahl { display: inline-flex; position: absolute; z-index: 13; left: 10px; top: calc(var(--kopf-u, 58px) + 58px); align-items: center; gap: 6px;
-    min-height: 44px; padding: 0 12px 0 14px; border-radius: 14px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
-    font: inherit; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
+  .sw-geschoss-wahl { display: inline-flex; position: absolute; z-index: 13; left: calc(10*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); align-items: center; gap: calc(6*var(--e,1px));
+    min-height: calc(44*var(--e,1px)); padding: 0 calc(12*var(--e,1px)) 0 calc(14*var(--e,1px)); border-radius: calc(14*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+    font: inherit; font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
   .sw-geschoss-wahl span { font-weight: 800; }
-  .sw-geschoss-wahl svg.i { width: 18px; height: 18px; rotate: 90deg; }
+  .sw-geschoss-wahl svg.i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); rotate: 90deg; }
   .sw-geschoss-wahl[aria-expanded="true"] svg.i { rotate: -90deg; }
   .sw-geschosse { display: none; }
-  .sw-geschosse[data-offen] { display: flex; flex-direction: column; left: 10px; right: auto; top: calc(var(--kopf-u, 58px) + 106px); width: 210px; overflow: visible; }
+  .sw-geschosse[data-offen] { display: flex; flex-direction: column; left: calc(10*var(--e,1px)); right: auto; top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(106*var(--e,1px))); width: calc(210*var(--e,1px)); overflow: visible; }
   .sw-geschosse[data-offen] button { justify-content: space-between; }
-  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, 58px) + 58px); }
+  .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
   [data-sicht="liste"] .sw-geschoss-wahl { visibility: hidden; }
 }
 @media (max-width: 359px) { .sw-karte--burg .sw-eicheln { display: none; } }
-body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg) { visibility: hidden; }
+body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg, .sw-burgbild, .sw-wir) { visibility: hidden; }
+/* Burgbild und Figur erst mit dem fertig geladenen Bild: vorher zeigte der Seitenwechsel Karte → Burg ein halb gezeichnetes Bild und die
+   Figur über leerer Fläche (Seitenwechsel „lädt erst irgendeine andere Seite“) */
 .sw-flaeche--burg { background: linear-gradient(#CFE3EE, #E8EEDC 55%, #B9CF9E); }
 .sw-flaeche--burg::before { display: none; }
-/* Gemalte Sachsen-Karte (V\Prototyp\3d\SACHSEN-KARTE-PRUEFUNG.md): Bild trägt Land, Elbe, Grenzen, Wälder und Berge;
+/* Gemalte Sachsen-Karte: Bild trägt Land, Elbe, Grenzen, Wälder und Berge;
    die Vektorfläche k-land bleibt unsichtbar als Maß für den Startausschnitt */
 .sw-karte--sachsen .sw-flaeche { background: #D3CBB5; }
+/* Ganz herausgezoomt: die gemalte Umgebung liegt unscharf hinter der Karte, damit am
+   Handy hochkant über und unter dem Bild keine leere Fläche steht; Zoom und Verschieben sind an den Bildrand gebunden (karte.js grenzen) */
+.sw-karte--sachsen .sw-flaeche::before { content: ""; position: absolute; inset: calc(-40*var(--e,1px)); background: url("../bild/karte/sachsen-gemalt-2048.webp") 50% 50% / cover no-repeat;
+  filter: blur(calc(14*var(--e,1px))) saturate(.9); opacity: .9; pointer-events: none; }
+@media (forced-colors: active) { .sw-karte--sachsen .sw-flaeche::before { display: none; } }
 .k-umland { fill: #D3CBB5; }
 .k-land { fill: none; stroke: none; }
 .k-gemalt--klein { display: none; }
 @media (max-width: 767px) { .k-gemalt--gross { display: none; } .k-gemalt--klein { display: inline; } }
 @media print { .sw-geschoss-wahl, .sw-mehr { display: none !important; } }
+@media print { .sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta) { display: flex; } }
 @media (max-width: 479px) { .sw-hud .sw-eicheln { display: none; } }
+
+/* ---------- Weg zum Ziel: nur als Schritte in der Stationskarte, keine Linie auf dem Bild ---------- */
+/* Schritte in der Tafel: nummerierte Kette, Stockwerkwechsel gelb hervorgehoben */
+.sw-weg { margin-top: calc(12*var(--e,1px)); }
+.sw-weg-titel { margin: 0 0 calc(6*var(--e,1px)); font-size: calc(13*var(--e,1px)); letter-spacing: .08em; text-transform: uppercase; color: var(--farbe-kicker); }
+.sw-weg ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: calc(4*var(--e,1px)) 0; counter-reset: weg; }
+.sw-weg li { display: inline-flex; align-items: center; gap: calc(5*var(--e,1px)); font-size: calc(15*var(--e,1px)); line-height: 1.3; }
+.sw-weg li + li::before { content: ""; width: calc(18*var(--e,1px)); height: calc(2*var(--e,1px)); margin: 0 calc(6*var(--e,1px)); background: var(--farbe-tinte); opacity: .45; }
+.sw-weg li svg.i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); flex: none; color: var(--farbe-kicker); }
+.sw-weg li[data-art="wechsel"] span { padding: calc(1*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(999*var(--e,1px)); background: var(--farbe-akzent); color: var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
+.sw-weg li[data-art="ziel"] span { font-weight: var(--schrift-text-gewicht-stark); }
+@media (max-width: 767px) {
+  .sw-seite .sw-weg { margin-top: calc(8*var(--e,1px)); }
+  .sw-weg li { font-size: calc(14*var(--e,1px)); }
+  /* eingeklappte Tafel: die Schritte bleiben für Vorleseprogramme lesbar, sichtbar nach „Mehr“ */
+  .sw-karte-tafel:not([data-offen]) .sw-weg { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); margin: calc(-1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (forced-colors: active) {
+  .sw-weg li[data-art="wechsel"] span { border: calc(2*var(--e,1px)) solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+}
+
+/* ---------- Fundstücke im Kopf: führt in die Sammlung; am Handy nur Symbol und Zahl ---------- */
+.sw-funde { text-decoration: none; white-space: nowrap; }
+.sw-funde svg.i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+.sw-funde [data-funde-zahl] { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(19*var(--e,1px)); }
+.sw-funde:hover { text-decoration: underline; text-underline-offset: calc(4*var(--e,1px)); }
+.sw-funde:focus-visible { outline: calc(3*var(--e,1px)) solid var(--fokus); outline-offset: calc(3*var(--e,1px)); }
+/* Handy: zweite Zeile links neben Plus und Minus (die erste Zeile ist mit Zähler und Karte/Liste voll), nur Symbol und Zahl */
+@media (max-width: 767px) { .sw-karte .sw-hud .sw-funde { position: absolute; top: calc(54*var(--e,1px)); right: calc(-58*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)) calc(4*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .sw-funde-wort { display: none; } }
+
+/* ---------- Figur der Gruppe auf der Karte: steht neben der Marke, Größe bleibt beim Zoomen gleich ---------- */
+/* Lage per left/top wie die Marken (karte-auswahl.js), Seite gegenüber dem Namensschild: links oder rechts neben der Marke
+   (Füße auf Höhe des Punkts), am linken Rand mit Schild rechts unter dem Punkt */
+.sw-wir { --wb: calc(104*var(--e,1px)); position: absolute; z-index: 1; width: var(--wb); height: var(--wb); pointer-events: none;
+  margin: calc(calc(4*var(--e,1px)) - var(--wb)) 0 0 calc(calc(-30*var(--e,1px)) - var(--wb)); transform-origin: calc(var(--wb) + calc(30*var(--e,1px))) calc(var(--wb) - calc(4*var(--e,1px)));
+  transform: scale(calc(var(--k) / var(--s)));
+  /* margin und transform-origin gleiten mit: sonst sprang die Figur beim Wechsel der Seite (links/rechts/unten) zuerst um bis zu
+     130 px weg und lief dann von dort los */
+  transition: left 260ms ease-out, top 260ms ease-out, translate 260ms ease-out, margin 260ms ease-out, transform-origin 260ms ease-out;
+  /* Feinversatz in Bildschirm-px (karte-auswahl.js wirSetzen), damit die Figur auf engen Karten frei beim Ort steht */
+  translate: calc(var(--wx, 0px) / var(--s, 1)) calc(var(--wy, 0px) / var(--s, 1)); }
+.sw-wir[data-seite="rechts"] { margin: calc(calc(4*var(--e,1px)) - var(--wb)) 0 0 calc(30*var(--e,1px)); transform-origin: calc(-30*var(--e,1px)) calc(var(--wb) - calc(4*var(--e,1px))); }
+.sw-wir[data-seite="unten"] { margin: calc(6*var(--e,1px)) 0 0 calc(var(--wb) / -2); transform-origin: calc(var(--wb) / 2) calc(-6*var(--e,1px)); }
+/* Über der Marke (karte-auswahl.js wählt die Seite, die keine Marke, keinen Ortsnamen und kein Schild verdeckt) */
+.sw-wir[data-seite="oben"] { margin: calc(calc(-88*var(--e,1px)) - var(--wb)) 0 0 calc(var(--wb) / -2); transform-origin: calc(var(--wb) / 2) calc(var(--wb) + calc(88*var(--e,1px))); }
+/* Links unter der Marke neben dem Namensschild, wenn auf engen Karten keine andere Seite frei ist */
+.sw-wir[data-seite="unten-links"] { margin: calc(8*var(--e,1px)) 0 0 calc(-1 * var(--wl, calc(60*var(--e,1px))) - var(--wb)); transform-origin: calc(var(--wb) + var(--wl, calc(60*var(--e,1px)))) calc(-8*var(--e,1px)); }
+.sw-wir[hidden] { display: none; }
+.sw-wir .fg-figur { height: 100%; filter: drop-shadow(0 calc(6*var(--e,1px)) calc(8*var(--e,1px)) rgba(20, 12, 4, .35)); }
+.sw-wir-schild { position: absolute; left: 50%; bottom: calc(-6*var(--e,1px)); transform: translateX(-50%); padding: calc(1*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px));
+  background: var(--farbe-akzent); color: var(--haupt-text); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(14*var(--e,1px)); font-weight: 800; line-height: 1.3; }
+.sw-karte--burg .sw-wir { --wb: calc(92*var(--e,1px)); }
+@media (max-width: 767px) { .sw-wir { --wb: calc(80*var(--e,1px)); } .sw-karte--burg .sw-wir { --wb: calc(72*var(--e,1px)); } }
+/* Sehr schmale Handys: Karte eng, kleinere Figur, damit sie neben der Marke frei steht */
+@media (max-width: 359px) { .sw-wir, .sw-karte--burg .sw-wir { --wb: calc(60*var(--e,1px)); --wl: calc(88*var(--e,1px)); } .sw-wir-schild { font-size: calc(13*var(--e,1px)); padding: 0 calc(7*var(--e,1px)); } }
+[data-sicht="liste"] .sw-wir { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .sw-wir { transition: none; } }
+html[data-einst-bewegung="ruhig"] .sw-wir { transition: none; }
+@media (scripting: none) { .sw-wir { display: none; } }
+@media print { .sw-wir { display: none !important; } }
+
+/* ---------- Bild in Orts- und Stationstafel ---------- */
+.sw-tafel-bild { display: block; width: calc(100% + calc(44*var(--e,1px))); max-width: none; height: calc(150*var(--e,1px)); margin: calc(-20*var(--e,1px)) calc(-22*var(--e,1px)) calc(12*var(--e,1px)); object-fit: cover;
+  border-radius: var(--tafel-radius) var(--tafel-radius) 0 0; border-bottom: calc(3*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche-2); }
+.sw-tafel-bild--fund { float: right; width: calc(112*var(--e,1px)); height: calc(112*var(--e,1px)); margin: 0 calc(-6*var(--e,1px)) 0 calc(10*var(--e,1px)); border: 0; border-radius: 0; background: none; object-fit: contain;
+  filter: drop-shadow(0 calc(4*var(--e,1px)) calc(6*var(--e,1px)) rgba(20, 12, 4, .25)); }
+.sw-karte-tafel h2 { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  /* Handy: kleines Bild links neben dem Titel (die Kopfzeile mit Zustand und „Mehr“ bleibt ganz breit) */
+  .sw-karte-tafel { position: relative; }
+  .sw-karte-tafel h2 { display: flex; align-items: center; min-height: calc(52*var(--e,1px)); padding-left: calc(64*var(--e,1px)); }
+  .sw-tafel-bild { position: absolute; left: calc(14*var(--e,1px)); top: calc(48*var(--e,1px)); float: none; width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); margin: 0; border: calc(2*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(12*var(--e,1px)); }
+  .sw-tafel-bild--fund { left: calc(10*var(--e,1px)); top: calc(44*var(--e,1px)); width: calc(60*var(--e,1px)); height: calc(60*var(--e,1px)); border: 0; border-radius: 0; }
+}
+@media (forced-colors: active) { .sw-tafel-bild { forced-color-adjust: none; } }
+
+/* Station wechseln in der Stationskarte: unten rechts, Pfeile mit Tastatur und Namen der Zielstation */
+.sw-blaettern { display: flex; align-items: center; justify-content: flex-end; gap: calc(8*var(--e,1px)); margin-top: calc(10*var(--e,1px)); }
+.sw-blaettern .rund { width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); min-width: calc(44*var(--e,1px)); }
+.sw-blaettern-vor .i { transform: scaleX(-1); }
+.sw-blaettern-zahl { font-size: calc(15*var(--e,1px)); font-weight: 700; color: var(--farbe-tinte); min-width: 4.5em; text-align: center; }
+/* Ausbau-Hinweis auf Orten mit einer Station: klein, ruhig, kein Band */
+.sw-ausbau { margin: calc(6*var(--e,1px)) 0 0; font-size: calc(14*var(--e,1px)); line-height: 1.35; color: color-mix(in oklab, var(--farbe-tinte) 78%, transparent); }
+@media (max-width: 767px) { .sw-blaettern { margin-top: calc(8*var(--e,1px)); } .sw-blaettern .rund { width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); } }
+/* Handy: Kicker nur „Station n“, der Teil der Burg steht im Weg zum Ziel; sonst bricht er neben dem Fundstück dreizeilig um */
+@media (max-width: 767px) { .sw-kicker-teil { display: none; } .sw-karte-tafel .sw-tafel-kopf .kicker { white-space: nowrap; } }
+
+/* Spielansichten sind Vollbild. Ursache: der Seitenfuß stand unter der 100svh-Bühne, die Seite war um seine Höhe scrollbar, und
+   scrollIntoView/focus rollten sie dorthin. Karte, Burg und Station zeigen keinen Fuß; seine Links stehen in Hilfe und Einstellungen
+   (Kopfleiste bzw. Menü). Am Computer rollt die Seite gar nicht; am Handy rollt sie nur bis zur Tafel unter der Karte. */
+body.sw-karte > .fuss, body.sw-station > .fuss { display: none; }
+@media (min-width: 768px) { html:has(> body.sw-karte), html:has(> body.sw-station), body.sw-karte, body.sw-station { overflow: hidden; } }
+/* Burg, alle Stationen geschafft: Bildbeitrag als eigener Knopf in der Tafel, zusätzlich zu „Noch mal spielen“ */
+.sw-finale-tafel { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(12*var(--e,1px)); margin-top: calc(10*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); }
+.sw-finale-tafel[hidden] { display: none; }
+.sw-finale-tafel p { flex: 1 1 calc(160*var(--e,1px)); margin: 0; font-size: calc(16*var(--e,1px)); line-height: 1.3; }
+.sw-seite .sw-finale-tafel .sw-finale-knopf { flex: 1 1 auto; min-height: calc(52*var(--e,1px)); border-color: var(--farbe-akzent); font-size: calc(18*var(--e,1px)); }
+@media (max-width: 767px) {
+  .sw-finale-lang { display: none; }
+  .sw-finale-tafel { flex-wrap: nowrap; margin-top: calc(8*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(8*var(--e,1px)); }
+  .sw-finale-tafel p { flex: 0 1 calc(110*var(--e,1px)); font-size: calc(14*var(--e,1px)); }
+  .sw-seite .sw-finale-tafel .sw-finale-knopf { min-height: calc(48*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+}

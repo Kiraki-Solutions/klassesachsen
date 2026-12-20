@@ -13,6 +13,7 @@
   var aktiv = null;
   var audio = null;
   var leiste = null;
+  var lauf = 0; // Nummer der gültigen Äußerung; Rückrufe älterer Äußerungen zählen nicht
 
   function symbol(name) {
     return '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>';
@@ -32,13 +33,7 @@
     document.body.appendChild(leiste);
     leiste.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tempo]');
-      if (t) {
-        tempo = t.getAttribute('data-tempo');
-        if (E) E.setzen('vorlesetempo', tempo);
-        leiste.querySelectorAll('[data-tempo]').forEach(function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
-        if (audio) audio.playbackRate = TEMPO[tempo];
-        if (aktiv && !audio) starten(aktiv.knopf, aktiv.ziel);
-      }
+      if (t) tempoSetzen(t.getAttribute('data-tempo'), true);
       if (e.target.closest('[data-stopp]')) stoppen();
     });
     return leiste;
@@ -69,7 +64,20 @@
     });
   }
 
+  /* Tempo wählen: Knopf markieren, im Gerät merken, laufendes Vorlesen ab dem aktuellen Wort im neuen Tempo fortsetzen.
+     Vorher: der Neustart rief synth.cancel(); das
+     onend/onerror der alten Äußerung kam danach an und stoppte die neue samt Leiste. Jetzt zählt nur die eigene Äußerung. */
+  function tempoSetzen(neu, speichern) {
+    if (!TEMPO[neu]) return;
+    tempo = neu;
+    if (speichern && E) E.setzen('vorlesetempo', tempo);
+    if (leiste) leiste.querySelectorAll('[data-tempo]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tempo') === tempo ? 'true' : 'false'); });
+    if (audio) { audio.playbackRate = TEMPO[tempo]; return; }
+    if (aktiv && synth) sprechen(aktiv.ziel, aktiv.pos || 0);
+  }
+
   function stoppen() {
+    lauf += 1;
     if (synth) synth.cancel();
     if (audio) { audio.pause(); audio = null; }
     if (aktiv) {
@@ -83,7 +91,7 @@
   function starten(knopf, ziel) {
     stoppen();
     var l = leisteBauen();
-    aktiv = { knopf: knopf, ziel: ziel };
+    aktiv = { knopf: knopf, ziel: ziel, pos: 0 };
     knopf.setAttribute('aria-pressed', 'true');
     l.hidden = false;
     var datei = knopf.getAttribute('data-audio') || ziel.getAttribute('data-audio');
@@ -103,16 +111,30 @@
       return;
     }
     stimme.textContent = 'Stimme eures Geräts';
+    sprechen(ziel, 0);
+  }
+
+  /* Liest den Text ab Zeichen „ab“ im gewählten Tempo; eine neue Äußerung macht alle älteren ungültig. */
+  function sprechen(ziel, ab) {
     var spannen = woerter(ziel);
-    var u = new window.SpeechSynthesisUtterance(ziel.textContent);
+    var text = ziel.textContent;
+    ab = Math.max(0, Math.min(ab, text.length));
+    while (ab > 0 && !/\s/.test(text.charAt(ab - 1))) ab -= 1; // ab Wortanfang weiterlesen
+    lauf += 1;
+    var mein = lauf;
+    synth.cancel();
+    var u = new window.SpeechSynthesisUtterance(text.slice(ab));
     u.lang = 'de-DE';
     u.rate = TEMPO[tempo];
     var deutsch = synth.getVoices().filter(function (v) { return /^de/i.test(v.lang); })[0];
     if (deutsch) u.voice = deutsch;
-    u.onboundary = function (e) { if (e.name === undefined || e.name === 'word') leuchten(spannen, e.charIndex); };
-    u.onend = stoppen;
-    u.onerror = stoppen;
-    synth.speak(u);
+    u.onboundary = function (e) {
+      if (mein !== lauf || !aktiv) return;
+      if (e.name === undefined || e.name === 'word') { aktiv.pos = ab + e.charIndex; leuchten(spannen, ab + e.charIndex); }
+    };
+    u.onend = u.onerror = function () { if (mein === lauf) stoppen(); };
+    // Chrome verwirft ein speak() direkt nach cancel() gelegentlich; kurz warten, dann nur sprechen, wenn noch gültig
+    window.setTimeout(function () { if (mein === lauf && aktiv) synth.speak(u); }, 60);
   }
 
   document.addEventListener('click', function (e) {
@@ -125,5 +147,9 @@
   });
   document.querySelectorAll('[data-vorlesen]').forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
   document.addEventListener('vorlesen-stopp', stoppen);
+  /* Tempo aus den Einstellungen (andere Ansicht oder anderer Tab) gilt sofort, auch beim laufenden Vorlesen */
+  document.addEventListener('einstellungen-geaendert', function (e) {
+    if (e.detail && e.detail.name === 'vorlesetempo' && e.detail.wert !== tempo) tempoSetzen(e.detail.wert, false);
+  });
   window.addEventListener('pagehide', stoppen);
 })();

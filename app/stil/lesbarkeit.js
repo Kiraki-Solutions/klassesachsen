@@ -1,6 +1,6 @@
-/* klasseSachsen · Lese-Ampel im Pflegebereich: misst deutsche Texte wie Prototyp/docs/skripte/lesbarkeit.py
+/* klasseSachsen · Lese-Ampel im Pflegebereich: misst deutsche Texte wie das Prüfskript lesbarkeit.py
    (Sätze, Wörter, Silben, Wörter je Satz, längster Satz, LIX, Wiener Sachtextformel 1, Flesch-Amstad) und bewertet sie
-   mit den Zielwerten „spiel“ und „einfach“ aus SPRACHE-ZIELGRUPPE-2026-12-16.md Teil 2. Gleiche Regeln, gleiche Rundung;
+   mit den Zielwerten „spiel“ und „einfach“. Gleiche Regeln, gleiche Rundung;
    Abgleich gegen das Skript: _quelle/verwaltung/lesbarkeit_abgleich.mjs. Setzt window.klasseSachsenLesbarkeit. */
 (function (wurzel) {
   'use strict';

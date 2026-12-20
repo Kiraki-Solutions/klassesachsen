@@ -45,7 +45,7 @@ function seiteBauen(datei, s) {
   html = ersetzeEinmal(html, /<script src="stil\/erscheinungsbild\.js"><\/script>/,
     '<script src="stil/erscheinungsbild.js"></script>\n<script src="bildbeitrag/einstellungen.js"></script>', 'Kopf');
   const stile = '<link rel="stylesheet" href="bildbeitrag/einstellungen.css">\n<link rel="stylesheet" href="stil/bildbeitrag.css">';
-  const eigene = ['items', 'vorlesen', ...(datei === 'collage.html' || datei === 'freigabe.html' ? ['collage-zeichnen'] : []), s.skript]
+  const eigene = ['items', 'vorlesen', ...(datei === 'collage.html' || datei === 'freigabe.html' ? ['collage-zeichnen', 'antworten'] : []), s.skript]
     .map((n) => `<script src="bildbeitrag/${n}.js" defer></script>`);
   const spielstand = html.includes('src="spielwelt/spielstand.js"') ? [] : ['<script src="spielwelt/spielstand.js" defer></script>'];
   const skripte = [...spielstand, ...eigene].join('\n');
@@ -63,7 +63,7 @@ function itemsSkript() {
   const daten = { orte: D.ORTE, felder: D.FELDER, minderheit: D.MINDERHEIT, katalog: D.ITEMS, beispiel: D.BEISPIEL_GESAMMELT,
     bauplan: D.BEISPIEL_BAUPLAN, fertig: D.BEISPIEL_FERTIG, galerie: D.GALERIE, vorlagen: D.VORLAGEN, anordnungen: D.ANORDNUNGEN, stimmungen: D.STIMMUNGEN };
   return `/* klasseSachsen · Fundstücke (Items): Katalog mit Stickern, Texten, Wendeseiten; Sammlung der Gruppe.
-   ERZEUGT von _quelle/bildbeitrag/bauen.mjs aus daten.mjs, nicht von Hand ändern. Schnittstelle: _zwischenstand/schnittstellen.md (Teil D).
+   ERZEUGT von _quelle/bildbeitrag/bauen.mjs aus daten.mjs, nicht von Hand ändern.
    Gespeichert wird nur im Spielstand von Teil A (spielwelt/spielstand.js, „klassesachsen-spielstand“). Die Sammlung zeigt
    den Beispielstand einer Gruppe plus alles, was die Gruppe selbst gespielt hat. */
 (function () {

@@ -1,0 +1,52 @@
+/* klasseSachsen · Ortsprüfung am Schild: QR-Scanner, Kamera-Hinweis, Standort-Schalter (spielwelt/ortpruefung.js) */
+.sw-scan { display: grid; gap: calc(10*var(--e,1px)); }
+.sw-scan-knopf { justify-self: start; min-height: calc(56*var(--e,1px)); font-size: calc(18*var(--e,1px)); }
+.sw-scan-knopf svg.i { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); }
+.sw-scan-satz { margin: calc(2*var(--e,1px)) 0 calc(-2*var(--e,1px)); font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.sw-scan-hinweis { padding: calc(14*var(--e,1px)) calc(16*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(16*var(--e,1px)); background: color-mix(in srgb, var(--farbe-flaeche-2) 45%, #fff);
+  font-size: calc(16*var(--e,1px)); line-height: 1.45; }
+.sw-scan-hinweis[data-art="gesperrt"] { border-color: var(--farbe-kicker); background: #FFF4F1; }
+.sw-scan-hinweis p { margin: 0; }
+.sw-scan-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10*var(--e,1px)) calc(16*var(--e,1px)); margin-top: calc(12*var(--e,1px)); }
+.sw-scan-knoepfe .haupt, .sw-scan-knoepfe .neben { min-height: calc(52*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
+.sw-scan-knoepfe .sw-textlink { min-height: calc(44*var(--e,1px)); padding: 0 calc(4*var(--e,1px)); border: 0; background: none; color: inherit; font: inherit; font-weight: var(--schrift-text-gewicht-stark);
+  text-decoration: underline; text-underline-offset: calc(4*var(--e,1px)); cursor: pointer; }
+.sw-scan-sucher { position: relative; overflow: hidden; width: 100%; max-width: calc(520*var(--e,1px)); aspect-ratio: 4 / 3; max-height: 46vh; border: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  border-radius: calc(18*var(--e,1px)); background: #1A171B; }
+.sw-scan-sucher video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Rahmen mit vier Ecken zeigt, wohin der QR-Code gehört */
+.sw-scan-rahmen { position: absolute; inset: 16% 24%; pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) top left / calc(34*var(--e,1px)) calc(5*var(--e,1px)) no-repeat, linear-gradient(#fff, #fff) top left / calc(5*var(--e,1px)) calc(34*var(--e,1px)) no-repeat,
+    linear-gradient(#fff, #fff) top right / calc(34*var(--e,1px)) calc(5*var(--e,1px)) no-repeat, linear-gradient(#fff, #fff) top right / calc(5*var(--e,1px)) calc(34*var(--e,1px)) no-repeat,
+    linear-gradient(#fff, #fff) bottom left / calc(34*var(--e,1px)) calc(5*var(--e,1px)) no-repeat, linear-gradient(#fff, #fff) bottom left / calc(5*var(--e,1px)) calc(34*var(--e,1px)) no-repeat,
+    linear-gradient(#fff, #fff) bottom right / calc(34*var(--e,1px)) calc(5*var(--e,1px)) no-repeat, linear-gradient(#fff, #fff) bottom right / calc(5*var(--e,1px)) calc(34*var(--e,1px)) no-repeat;
+  filter: drop-shadow(0 calc(1*var(--e,1px)) calc(2*var(--e,1px)) rgba(0, 0, 0, .6)); }
+.sw-scan-stopp { position: absolute; right: calc(10*var(--e,1px)); bottom: calc(10*var(--e,1px)); min-height: calc(48*var(--e,1px)); }
+/* Standort: Schalter, standardmäßig aus */
+.sw-standort { display: grid; gap: calc(6*var(--e,1px)); margin-top: calc(6*var(--e,1px)); padding-top: calc(12*var(--e,1px)); border-top: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--farbe-tinte) 30%, transparent); }
+.sw-schalter { display: inline-flex; align-items: center; gap: calc(12*var(--e,1px)); min-height: calc(48*var(--e,1px)); cursor: pointer; font-size: calc(17*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
+.sw-schalter input { position: absolute; opacity: 0; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); }
+.sw-schalter-spur { position: relative; flex: none; width: calc(56*var(--e,1px)); height: calc(32*var(--e,1px)); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(999*var(--e,1px)); background: #fff;
+  transition: background-color .2s; }
+.sw-schalter-spur::after { content: ""; position: absolute; top: calc(3*var(--e,1px)); left: calc(3*var(--e,1px)); width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); border-radius: 50%; background: var(--farbe-tinte);
+  transition: transform .2s; }
+.sw-schalter input:checked + .sw-schalter-spur { background: var(--farbe-gruen); }
+.sw-schalter input:checked + .sw-schalter-spur::after { transform: translateX(calc(24*var(--e,1px))); background: #fff; }
+.sw-schalter input:focus-visible + .sw-schalter-spur { outline: calc(3*var(--e,1px)) solid var(--farbe-tinte); outline-offset: calc(3*var(--e,1px)); }
+.sw-standort-hilfe { margin: 0; font-size: calc(15*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.sw-standort-meldung { margin: 0; min-height: 1.2em; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
+.sw-standort-meldung[data-art="fehler"] { color: var(--farbe-kicker); }
+.sw-standort-meldung[data-art="gut"] { color: var(--farbe-gruen); }
+@media (max-width: 767px) {
+  .sw-scan-knopf { justify-self: stretch; justify-content: center; }
+  .sw-scan-hinweis { font-size: calc(15*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(14*var(--e,1px)); }
+}
+@media (prefers-reduced-motion: reduce) { .sw-schalter-spur, .sw-schalter-spur::after { transition: none; } }
+@media (forced-colors: active) {
+  .sw-schalter-spur { border-color: CanvasText; background: Canvas; }
+  .sw-schalter-spur::after { background: CanvasText; }
+  .sw-schalter input:checked + .sw-schalter-spur { background: Highlight; border-color: Highlight; }
+  .sw-schalter input:checked + .sw-schalter-spur::after { background: HighlightText; }
+  .sw-scan-rahmen { filter: none; }
+}

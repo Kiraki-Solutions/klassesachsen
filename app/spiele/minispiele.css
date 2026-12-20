@@ -6,22 +6,22 @@
    ========================================================================================================== */
 
 /* Platz für das Spiel schon vor dem Laden des Moduls halten: sonst springt alles darunter (CLS) */
-[data-minispiel], [data-minispiel-flaeche] { min-height: var(--ms-hoehe, clamp(600px, calc(100svh - 120px), 1000px)); }
+[data-minispiel], [data-minispiel-flaeche] { min-height: var(--ms-hoehe, clamp(calc(600*var(--e,1px)), calc(100svh - calc(120*var(--e,1px))), calc(1000*var(--e,1px)))); }
 .ms {
   --ms-dauer: 280ms;
-  --ms-rand: 16px;
+  --ms-rand: calc(16*var(--e,1px));
   --ms-karte: var(--tafel-flaeche);
   position: relative;
   container-type: size;
-  height: var(--ms-hoehe, clamp(600px, calc(100svh - 120px), 1000px));
-  min-height: 560px;
+  height: var(--ms-hoehe, clamp(calc(600*var(--e,1px)), calc(100svh - calc(120*var(--e,1px))), calc(1000*var(--e,1px))));
+  min-height: calc(560*var(--e,1px));
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--ms-radius, var(--tafel-radius));
   background: var(--karte-umland);
   color: var(--farbe-tinte);
   font-family: var(--schrift-text);
-  font-size: 18px;
+  font-size: calc(18*var(--e,1px));
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
@@ -32,102 +32,104 @@
 /* ---------- Gerüst ---------- */
 .ms-feld { position: absolute; inset: 0; z-index: 0; }
 .ms-kopf {
-  position: absolute; z-index: 4; top: 12px; left: 12px; right: 12px;
-  display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none;
+  position: absolute; z-index: 4; top: var(--ms-kopf-top, calc(12*var(--e,1px))); left: calc(12*var(--e,1px)); right: calc(12*var(--e,1px));
+  display: flex; justify-content: space-between; align-items: center; gap: calc(10*var(--e,1px)); pointer-events: none;
 }
-.ms-kopf-gruppe { display: flex; gap: 10px; align-items: center; }
+.ms-kopf-gruppe { display: flex; gap: calc(10*var(--e,1px)); align-items: center; }
 .ms-kopf-gruppe > * { pointer-events: auto; }
 /* Seite = eine Karte mit Tafel (oben) und Leiste (unten). Quer: Spalte rechts über die ganze Höhe. Hoch: Karte unten (wie ein
    Bogen über der Welt), die Welt darüber bleibt frei. */
 .ms-seite {
-  position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; max-height: calc(100% - 84px);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 14px 14px 12px;
-  background: var(--ms-karte); background-image: var(--tafel-muster); background-size: 7px 7px;
+  position: absolute; z-index: 3; left: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); bottom: calc(8*var(--e,1px)); max-height: calc(100% - var(--ms-kopf-top, calc(12*var(--e,1px))) - calc(72*var(--e,1px)));
+  display: flex; flex-direction: column; justify-content: space-between; gap: calc(14*var(--e,1px)); padding: calc(14*var(--e,1px)) calc(14*var(--e,1px)) calc(12*var(--e,1px));
+  background: var(--ms-karte); background-image: var(--tafel-muster); background-size: calc(7*var(--e,1px)) calc(7*var(--e,1px));
   border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten);
   overflow: auto; overscroll-behavior: contain;
 }
 /* Quer: Spielfeld links groß, die Seite mit Aufgabe und Knöpfen rechts */
 .ms[data-lage="quer"] .ms-seite {
-  left: auto; right: var(--ms-rand); top: 84px; bottom: auto; max-height: calc(100% - 84px - var(--ms-rand));
-  width: clamp(330px, 34cqw, 440px); padding: 22px 22px 18px;
+  left: auto; right: var(--ms-rand); top: calc(var(--ms-kopf-top, calc(12*var(--e,1px))) + calc(72*var(--e,1px))); bottom: auto; max-height: calc(100% - var(--ms-kopf-top, calc(12*var(--e,1px))) - calc(72*var(--e,1px)) - var(--ms-rand));
+  width: clamp(calc(320*var(--e,1px)), 28cqw, calc(400*var(--e,1px))); padding: calc(22*var(--e,1px)) calc(22*var(--e,1px)) calc(18*var(--e,1px));
 }
 
 /* Tafel mit Ruprecht */
-.ms-tafel { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; }
-.ms-leiste { display: flex; flex-direction: column; gap: 10px; }
+.ms-tafel { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(14*var(--e,1px)); }
+.ms-leiste { display: flex; flex-direction: column; gap: calc(10*var(--e,1px)); }
 
 .ms-figur {
-  width: 64px; height: 64px; border-radius: 50%; align-self: start;
+  width: calc(64*var(--e,1px)); height: calc(64*var(--e,1px)); border-radius: 50%; align-self: start;
   background: var(--bild-figur) 79% 18% / 260% auto no-repeat, var(--farbe-flaeche-2);
-  border: 2.5px solid var(--farbe-tinte); box-shadow: 0 3px 0 var(--farbe-tinte);
+  border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte);
 }
 .ms-sprech { position: relative; min-width: 0; }
-.ms-sprech > .ms-vorlesen { position: absolute; top: -4px; right: -4px; }
+.ms-sprech > .ms-vorlesen { position: absolute; top: calc(-4*var(--e,1px)); right: calc(-4*var(--e,1px)); }
 .ms-kicker {
-  margin: 0 56px 4px 0; color: var(--farbe-kicker); font-weight: var(--schrift-text-gewicht-stark);
-  font-size: 15px; letter-spacing: .06em; text-transform: uppercase;
+  margin: 0 calc(56*var(--e,1px)) calc(4*var(--e,1px)) 0; color: var(--farbe-kicker); font-weight: var(--schrift-text-gewicht-stark);
+  font-size: calc(15*var(--e,1px)); letter-spacing: .06em; text-transform: uppercase;
 }
 .ms-frage {
-  margin: 0 52px 6px 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
-  letter-spacing: var(--schrift-anzeige-abstand); font-size: clamp(24px, 3.4cqw, 38px); line-height: 1.08; text-wrap: balance;
+  margin: 0 calc(52*var(--e,1px)) calc(6*var(--e,1px)) 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
+  letter-spacing: var(--schrift-anzeige-abstand); font-size: clamp(calc(24*var(--e,1px)), 3.4cqw, calc(38*var(--e,1px))); line-height: 1.08; text-wrap: balance;
 }
-.ms-satz { margin: 6px 0 0; font-size: 18px; line-height: 1.42; max-width: 38ch; }
-.ms-rueck { display: inline-flex; align-items: center; gap: 10px; }
-.ms-rueck .ms-sym { width: 34px; height: 34px; padding: 4px; border-radius: 50%; background: var(--farbe-akzent); stroke: var(--farbe-tinte); }
+.ms-satz { margin: calc(6*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.42; max-width: 38ch; }
+.ms-rueck { display: inline-flex; align-items: center; gap: calc(10*var(--e,1px)); }
+.ms-rueck .ms-sym { width: calc(34*var(--e,1px)); height: calc(34*var(--e,1px)); padding: calc(4*var(--e,1px)); border-radius: 50%; background: var(--farbe-akzent); stroke: var(--farbe-tinte); }
 .ms-tipp {
-  display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 14px;
-  background: color-mix(in oklab, var(--farbe-akzent-hell) 42%, var(--farbe-flaeche)); border: 2px solid var(--farbe-tinte);
-  font-size: 17px; line-height: 1.4;
+  display: flex; gap: calc(10*var(--e,1px)); align-items: flex-start; margin: calc(10*var(--e,1px)) 0 0; padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(14*var(--e,1px));
+  background: color-mix(in oklab, var(--farbe-akzent-hell) 42%, var(--farbe-flaeche)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte);
+  font-size: calc(17*var(--e,1px)); line-height: 1.4;
 }
-.ms-tipp .ms-sym { flex: none; width: 26px; height: 26px; }
-.ms-wort--an { background: var(--farbe-akzent-hell); box-shadow: 0 0 0 2px var(--farbe-akzent-hell); border-radius: 4px; }
+.ms-tipp .ms-sym { flex: none; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
+.ms-wort--an { background: var(--farbe-akzent-hell); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-akzent-hell); border-radius: calc(4*var(--e,1px)); }
 
 /* ---------- Symbole und Knöpfe ---------- */
-.ms-sym { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ms-sym { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ms-haupt, .ms-neben, .ms-rund {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: calc(10*var(--e,1px)); cursor: pointer; text-decoration: none;
   transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
   touch-action: manipulation; user-select: none;
 }
 .ms-haupt {
-  min-height: 64px; padding: 0 24px; flex: 1 1 auto;
+  min-height: calc(64*var(--e,1px)); padding: 0 calc(24*var(--e,1px)); flex: 1 1 auto;
   background: var(--haupt-flaeche); color: var(--haupt-text); border: var(--haupt-rand); border-radius: var(--haupt-radius);
   box-shadow: var(--haupt-schatten); font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
-  font-size: 22px; letter-spacing: var(--schrift-anzeige-abstand);
+  font-size: calc(22*var(--e,1px)); letter-spacing: var(--schrift-anzeige-abstand);
 }
-.ms-haupt .ms-sym { width: 26px; height: 26px; stroke-width: 2.8; }
-.ms-haupt:active:not([aria-disabled="true"]) { transform: translateY(5px); box-shadow: var(--haupt-schatten-gedrueckt); }
+.ms-haupt .ms-sym { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); stroke-width: 2.8; }
+.ms-haupt:active:not([aria-disabled="true"]) { transform: translateY(calc(5*var(--e,1px))); box-shadow: var(--haupt-schatten-gedrueckt); }
 .ms-haupt[aria-disabled="true"] { filter: saturate(.25); opacity: .62; cursor: not-allowed; }
 .ms-neben {
-  min-height: 56px; padding: 0 18px;
+  min-height: calc(56*var(--e,1px)); padding: 0 calc(18*var(--e,1px));
   background: var(--neben-flaeche); color: var(--neben-text); border: var(--neben-rand); border-radius: var(--neben-radius);
-  box-shadow: var(--neben-schatten); font-weight: var(--schrift-text-gewicht-stark); font-size: 18px;
+  box-shadow: var(--neben-schatten); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(18*var(--e,1px));
 }
-.ms-neben:active { transform: translateY(3px); box-shadow: none; }
+.ms-neben:active { transform: translateY(calc(3*var(--e,1px))); box-shadow: none; }
 .ms-rund {
-  width: 56px; height: 56px; padding: 0; border-radius: 50%;
+  width: calc(64*var(--e,1px)); height: calc(64*var(--e,1px)); padding: 0; border-radius: 50%;
   background: var(--neben-flaeche); color: var(--neben-text); border: var(--neben-rand); box-shadow: var(--neben-schatten);
 }
-.ms-rund .ms-sym { width: 26px; height: 26px; }
-.ms-rund--gross { width: 64px; height: 64px; }
-.ms-rund--gross .ms-sym { width: 30px; height: 30px; stroke-width: 3; }
+.ms-rund .ms-sym { width: calc(28*var(--e,1px)); height: calc(28*var(--e,1px)); }
+.ms-rund--gross { width: calc(64*var(--e,1px)); height: calc(64*var(--e,1px)); }
+.ms-rund--gross .ms-sym { width: calc(30*var(--e,1px)); height: calc(30*var(--e,1px)); stroke-width: 3; }
 .ms-rund:disabled, .ms-rund[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.ms-rund:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.ms-rund:active:not(:disabled) { transform: translateY(calc(3*var(--e,1px))); box-shadow: none; }
 .ms-vorlesen[aria-pressed="true"] { background: var(--farbe-akzent); }
 @media (hover: hover) {
   .ms-haupt:hover:not([aria-disabled="true"]) { filter: brightness(1.05); }
   .ms-neben:hover, .ms-rund:hover:not(:disabled) { background: color-mix(in oklab, var(--farbe-akzent-hell) 35%, var(--neben-flaeche)); }
 }
-.ms-knoepfe { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.ms-knoepfe { display: flex; gap: calc(10*var(--e,1px)); align-items: stretch; flex-wrap: wrap; }
 .ms-knoepfe > .ms-neben { flex: 0 1 auto; }
+.ms-knoepfe > a.ms-haupt { flex: 1 1 calc(220*var(--e,1px)); text-decoration: none; justify-content: center; }
+.ms-item-weiter { margin: calc(8*var(--e,1px)) 0 0; font-size: calc(15*var(--e,1px)); line-height: 1.35; color: var(--farbe-tinte-leise); }
 .ms-wer {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 48px; padding: 6px 16px 6px 12px;
-  background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand); border-radius: 999px;
-  font-weight: var(--schrift-text-gewicht-stark); font-size: 16px;
+  display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); margin: 0; min-height: calc(48*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(16*var(--e,1px)) calc(6*var(--e,1px)) calc(12*var(--e,1px));
+  background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand); border-radius: calc(999*var(--e,1px));
+  font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px));
 }
-.ms-quelle { margin: 0; font-size: 13px; line-height: 1.35; color: var(--farbe-tinte-leise); }
+.ms-quelle { margin: 0; font-size: calc(13*var(--e,1px)); line-height: 1.35; color: var(--farbe-tinte-leise); }
 .ms-sr {
-  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  position: absolute !important; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); margin: calc(-1*var(--e,1px)); padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
@@ -135,42 +137,42 @@
 @keyframes ms-wackeln { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
 .ms-winken { animation: ms-wackeln var(--ms-dauer) ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) {
-  .ms-winken { animation: none; outline: 4px solid var(--fokus-hof); outline-offset: 3px; }
+  .ms-winken { animation: none; outline: calc(4*var(--e,1px)) solid var(--fokus-hof); outline-offset: calc(3*var(--e,1px)); }
 }
 
 /* ---------- Fundstück (geschafft) ---------- */
-.ms-item { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 4px; }
-.ms-aufkleber { width: 112px; height: 112px; filter: drop-shadow(0 4px 0 var(--farbe-tinte)); }
+.ms-item { display: grid; grid-template-columns: calc(112*var(--e,1px)) minmax(0, 1fr); gap: calc(14*var(--e,1px)); align-items: start; margin-top: calc(4*var(--e,1px)); }
+.ms-aufkleber { width: calc(112*var(--e,1px)); height: calc(112*var(--e,1px)); filter: drop-shadow(0 calc(4*var(--e,1px)) 0 var(--farbe-tinte)); }
 .ms-aufkleber svg, .ms-flug svg { width: 100%; height: 100%; display: block; }
 .ms-item-text { position: relative; min-width: 0; }
-.ms-item-text > .ms-vorlesen { position: absolute; right: -4px; top: -4px; }
+.ms-item-text > .ms-vorlesen { position: absolute; right: calc(-4*var(--e,1px)); top: calc(-4*var(--e,1px)); }
 .ms-item-name {
-  margin: 0 52px 6px 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
-  font-size: clamp(24px, 3cqw, 32px); line-height: 1.08;
+  margin: 0 calc(52*var(--e,1px)) calc(6*var(--e,1px)) 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
+  font-size: clamp(calc(24*var(--e,1px)), 3cqw, calc(32*var(--e,1px))); line-height: 1.08;
 }
 .ms-item-tag {
-  display: inline-block; margin: 0 0 6px; padding: 3px 12px; border-radius: 999px; font-size: 15px;
+  display: inline-block; margin: 0 0 calc(6*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(999*var(--e,1px)); font-size: calc(15*var(--e,1px));
   background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark);
 }
-.ms-item-saetze p { margin: 6px 0 0; font-size: 18px; line-height: 1.42; }
+.ms-item-saetze p { margin: calc(6*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.42; }
 .ms-flug { position: fixed; z-index: 1000; pointer-events: none; transform-origin: 50% 50%; }
 .ms[data-zustand="geschafft"] .ms-frage:empty { display: none; }
 /* Nach dem Spiel braucht es weder Tipp noch „Wer ist dran?“; das Fundstück ist das Bild */
 .ms[data-zustand="geschafft"] .ms-kopf, .ms--dilemma:not([data-zustand="leer"]) .ms-kopf { display: none; }
 .ms[data-zustand="geschafft"] .ms-figur { display: none; }
 .ms[data-zustand="geschafft"] .ms-tafel { grid-template-columns: minmax(0, 1fr); }
-.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite { max-height: calc(100% - 16px); }
+.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite { max-height: calc(100% - calc(16*var(--e,1px))); }
 /* Quer ohne Kopf (nach dem Spiel, Dilemma ab der Abstimmung): Spalte rückt nach oben */
 .ms[data-lage="quer"][data-zustand="geschafft"] .ms-seite,
-.ms--dilemma[data-lage="quer"]:not([data-zustand="leer"]) .ms-seite { top: var(--ms-rand); max-height: calc(100% - 2 * var(--ms-rand)); }
+.ms--dilemma[data-lage="quer"]:not([data-zustand="leer"]) .ms-seite { top: var(--ms-kopf-top, var(--ms-rand)); max-height: calc(100% - var(--ms-kopf-top, var(--ms-rand)) - var(--ms-rand)); }
 .ms[data-zustand="geschafft"] .ms-sprech > .ms-vorlesen { display: none; }
 
 /* Knapp (kleine Bildschirme hoch): nur Kernsätze, kleinere Figur; vorgelesen wird alles */
 .ms[data-knapp="ja"] .ms-satz--neben { display: none; }
-.ms[data-knapp] .ms-satz { margin-top: 4px; }
-.ms[data-knapp] .ms-figur { width: 48px; height: 48px; }
-.ms[data-knapp] .ms-seite { gap: 10px; padding: 12px 12px 10px; }
-.ms[data-knapp] .ms-frage { margin-bottom: 2px; }
+.ms[data-knapp] .ms-satz { margin-top: calc(4*var(--e,1px)); }
+.ms[data-knapp] .ms-figur { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); }
+.ms[data-knapp] .ms-seite { gap: calc(10*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(12*var(--e,1px)) calc(10*var(--e,1px)); }
+.ms[data-knapp] .ms-frage { margin-bottom: calc(2*var(--e,1px)); }
 /* Sehr kleiner Plan (nach dem Spiel auf kleinen Bildschirmen): ohne Beschriftungen, die Karte ist dann nur Bild */
 .ms[data-plan-klein] .pz-name, .ms[data-plan-klein] .pz-leine, .ms[data-plan-klein] .pz-punkt { display: none; }
 
@@ -196,8 +198,8 @@
 .ak-basalt-hell { fill: color-mix(in oklab, var(--emblem-basalt) 50%, var(--emblem-wand)); stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
 
 /* ---------- Gestalteter Fehlerfall ---------- */
-.ms--fehlt { display: grid; place-items: center; padding: 24px; background: var(--farbe-flaeche); }
-.ms-fehlt { max-width: 420px; display: grid; gap: 14px; justify-items: start; }
+.ms--fehlt { display: grid; place-items: center; padding: calc(24*var(--e,1px)); background: var(--farbe-flaeche); }
+.ms-fehlt { max-width: calc(420*var(--e,1px)); display: grid; gap: calc(14*var(--e,1px)); justify-items: start; }
 
 /* ==========================================================================================================
    Schätzfrage
@@ -231,10 +233,13 @@
 .sz-schacht-rand { stop-color: var(--farbe-tinte); }
 .sz-schacht-mitte { stop-color: color-mix(in oklab, var(--farbe-tinte) 78%, var(--farbe-flaeche-2)); }
 .sz-grube { fill: color-mix(in oklab, var(--farbe-tinte) 80%, var(--emblem-dach2)); }
-.sz-seil { stroke: color-mix(in oklab, var(--emblem-dach2) 55%, var(--farbe-flaeche-2)); stroke-width: 3; }
+/* Seil als Seil: dünn, hanffarben, gedreht durch kurze Striche */
+.sz-seil { stroke: #b48c55; stroke-width: 2.2; stroke-dasharray: 3.5 1.4; stroke-linecap: butt; filter: drop-shadow(0 0 calc(.6*var(--e,1px)) rgb(40 24 8 / .9)); }
 .sz-rolle { fill: var(--farbe-tinte-leise); stroke: var(--farbe-tinte); stroke-width: 2; }
 .sz-dunkel-0 { stop-color: var(--farbe-tinte); stop-opacity: 0; }
 .sz-dunkel-1 { stop-color: var(--farbe-tinte); stop-opacity: .94; }
+/* Im Tiefenfeld ganz deckend, sonst scheint der gemalte Grund der Szene durch und verrät die Tiefe */
+.sz-dunkel-voll { stop-color: var(--farbe-tinte); stop-opacity: 1; }
 .sz-dunkelfeld { transition: opacity var(--ms-dauer) ease-out; }
 .ms--schaetzfrage[data-zustand="aufloesung"] .sz-dunkelfeld,
 .ms--schaetzfrage[data-zustand="geschafft"] .sz-dunkelfeld { opacity: 0; }
@@ -255,78 +260,147 @@
 
 /* Beschriftungen im Schnitt */
 .ms-marke {
-  margin: 0; white-space: nowrap; font-weight: var(--schrift-text-gewicht-stark); font-size: 15px; line-height: 1.2;
+  margin: 0; white-space: nowrap; font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px)); line-height: 1.2;
   pointer-events: none;
 }
-.ms-marke--links { translate: calc(-100% - 8px) -50%; }
+.ms-marke--links { translate: calc(-100% - calc(8*var(--e,1px))) -50%; }
 .ms-marke--mitte { translate: -50% -50%; }
-.ms-marke--geschoss { padding: 4px 10px; border-radius: 10px; background: var(--hud-flaeche); color: var(--hud-text); }
-.ms-marke--hinweis { padding: 3px 10px; border-radius: 10px; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); }
-.ms-marke--ort { color: var(--farbe-tinte); font-style: normal; text-shadow: 0 1px 0 var(--farbe-flaeche), 0 0 6px var(--farbe-flaeche); }
+.ms-marke--geschoss { padding: calc(4*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); }
+.ms-marke--hinweis { padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
+.ms-marke--ort { color: var(--farbe-tinte); font-style: normal; text-shadow: 0 calc(1*var(--e,1px)) 0 var(--farbe-flaeche), 0 0 calc(6*var(--e,1px)) var(--farbe-flaeche); }
 .ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-marke[data-wann="aufloesung"] { visibility: hidden; }
 .ms-marke--aus, .ms-marke--verdeckt { visibility: hidden; }
+/* Vor der Auflösung kein Lineal, keine Meterzahlen am Rand und
+   keine Höhenangabe; die Leiste bleibt unsichtbar bedienbar (Tippen setzt die Höhe). In der Auflösung fährt das Lineal ein. */
+.ms--schaetzfrage[data-zustand="aufloesung"] .ms-marke[data-wann="vorher"], .ms--schaetzfrage[data-zustand="geschafft"] .ms-marke[data-wann="vorher"] { visibility: hidden; }
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-skala { background: none; border-color: transparent; box-shadow: none; }
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-skala-striche,
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-skala-zahl { visibility: hidden; }
+.ms--schaetzfrage[data-zustand="aufloesung"] .ms-skala { animation: ms-lineal 300ms ease-out both; }
+.ms--schaetzfrage[data-zustand="aufloesung"] .ms-skala-zahl { animation: ms-lineal-zahl 300ms ease-out both; }
+@keyframes ms-lineal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes ms-lineal-zahl { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ms--schaetzfrage[data-zustand="aufloesung"] .ms-skala, .ms--schaetzfrage[data-zustand="aufloesung"] .ms-skala-zahl { animation: none; } }
+/* Gemalte Szenen: gespiegelte Fortsetzung am Rand leicht unscharf, beschlagenes Glas am Kamelienhaus */
+/* Längen in CSS-Filtern auf SVG-Elementen zählen in Einheiten der Szene (Meter), nicht in Bildpunkten */
+.sz-glas-bild { filter: blur(calc(.4*var(--e,1px))); }
+.sz-glas-schleier { fill: #eef3f1; fill-opacity: .62; }
 
 .ms-skala {
   pointer-events: auto; cursor: pointer; touch-action: none;
-  background: color-mix(in oklab, var(--farbe-flaeche) 88%, transparent); border: 2.5px solid var(--farbe-tinte);
-  border-radius: 14px; box-shadow: 0 3px 0 var(--farbe-tinte);
+  background: color-mix(in oklab, var(--farbe-flaeche) 88%, transparent); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
+  border-radius: calc(14*var(--e,1px)); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte);
 }
 .ms-skala-striche {
-  position: absolute; left: 10px; right: 10px;
+  position: absolute; left: calc(10*var(--e,1px)); right: calc(10*var(--e,1px));
   background:
-    repeating-linear-gradient(to bottom, var(--farbe-tinte) 0 2.5px, transparent 2.5px calc(var(--ms-meter) * 10)) left top / 100% 100% no-repeat,
-    repeating-linear-gradient(to bottom, color-mix(in oklab, var(--farbe-tinte) 70%, transparent) 0 1.5px, transparent 1.5px calc(var(--ms-meter) * 5)) left top / 62% 100% no-repeat;
+    repeating-linear-gradient(to bottom, var(--farbe-tinte) 0 calc(2.5*var(--e,1px)), transparent calc(2.5*var(--e,1px)) calc(var(--ms-meter) * 10)) left top / 100% 100% no-repeat,
+    repeating-linear-gradient(to bottom, color-mix(in oklab, var(--farbe-tinte) 70%, transparent) 0 calc(1.5*var(--e,1px)), transparent calc(1.5*var(--e,1px)) calc(var(--ms-meter) * 5)) left top / 62% 100% no-repeat;
 }
 .ms-skala-zahl {
-  translate: 0 -50%; padding: 1px 6px; border-radius: 8px; white-space: nowrap;
-  background: var(--farbe-flaeche); font-size: 14px; font-weight: var(--schrift-text-gewicht-stark); line-height: 1.2;
+  translate: 0 -50%; padding: calc(1*var(--e,1px)) calc(6*var(--e,1px)); border-radius: calc(8*var(--e,1px)); white-space: nowrap;
+  background: var(--farbe-flaeche); font-size: calc(14*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.2;
 }
 .ms-eimer {
-  pointer-events: auto; translate: -50% -50%; width: 72px; height: 72px; padding: 8px; border-radius: 50%; touch-action: none;
-  background: var(--farbe-flaeche); border: 3px solid var(--farbe-tinte);
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--farbe-akzent) 75%, transparent), 0 4px 0 6px var(--farbe-tinte);
+  pointer-events: auto; translate: -50% -50%; width: calc(72*var(--e,1px)); height: calc(72*var(--e,1px)); padding: calc(8*var(--e,1px)); border-radius: 50%; touch-action: none;
+  background: var(--farbe-flaeche); border: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  box-shadow: 0 0 0 calc(6*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 75%, transparent), 0 calc(4*var(--e,1px)) 0 calc(6*var(--e,1px)) var(--farbe-tinte);
   transition: box-shadow 120ms ease-out;
 }
 .ms-eimer svg { width: 100%; height: 100%; display: block; }
-.ms-eimer--gezogen { box-shadow: 0 0 0 10px color-mix(in oklab, var(--farbe-akzent) 85%, transparent), 0 8px 0 10px var(--farbe-tinte); }
-.ms-eimer[aria-disabled="true"] { cursor: default !important; box-shadow: 0 0 0 4px var(--farbe-tinte); }
+.ms-eimer--gezogen { box-shadow: 0 0 0 calc(10*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 85%, transparent), 0 calc(8*var(--e,1px)) 0 calc(10*var(--e,1px)) var(--farbe-tinte); }
+.ms-eimer[aria-disabled="true"] { cursor: default !important; box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-tinte); }
 .ms-wertpille {
-  translate: 46px -50%; margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 10px; white-space: nowrap;
-  border-radius: 14px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
-  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 28px; line-height: 1.1;
+  translate: calc(46*var(--e,1px)) -50%; margin: 0; display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(14*var(--e,1px)) calc(4*var(--e,1px)) calc(10*var(--e,1px)); white-space: nowrap;
+  border-radius: calc(14*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(28*var(--e,1px)); line-height: 1.1;
 }
-.ms-wertpille .ms-sym { width: 22px; height: 22px; stroke-width: 3; }
-.ms-wertpille--loesung { background: var(--farbe-akzent); color: var(--farbe-tinte); border: 3px solid var(--farbe-tinte); }
+.ms-wertpille .ms-sym { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); stroke-width: 3; }
+.ms-wertpille--loesung { background: var(--farbe-akzent); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); }
 .ms-wertpille--loesung .ms-sym { display: none; }
-.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-schaetzlinie { display: none; }
-.ms-schaetzlinie { width: 92px; height: 0; translate: -50% 0; border-top: 3px dashed var(--farbe-tinte); }
-.ms-schaetzlinie--unten .ms-schaetzlinie-text { right: 0; top: 12px; translate: none; }
-.ms-schaetzlinie--oben .ms-schaetzlinie-text { right: 0; top: auto; bottom: 12px; translate: none; }
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]):not([data-zustand="faellt"]) .ms-schaetzlinie { display: none; }
+.ms-schaetzlinie { width: calc(92*var(--e,1px)); height: 0; translate: -50% 0; border-top: calc(3*var(--e,1px)) dashed var(--farbe-tinte); }
+.ms-schaetzlinie--still .ms-schaetzlinie-text { display: none; }
+.ms-schaetzlinie--unten .ms-schaetzlinie-text { right: 0; top: calc(12*var(--e,1px)); translate: none; }
+.ms-schaetzlinie--oben .ms-schaetzlinie-text { right: 0; top: auto; bottom: calc(12*var(--e,1px)); translate: none; }
 /* Hoch: Wertpille unter dem Eimer (in der unteren Hälfte darüber), rechts steht die Skala */
 .ms[data-lage="quer"] .ms-wertpille { translate: 0 -50%; }
-.ms[data-lage="hoch"] .ms-wertpille { translate: -72% 44px; }
-.ms[data-lage="hoch"] .ms-wertpille--drueber { translate: -72% calc(-100% - 44px); }
+.ms[data-lage="hoch"] .ms-wertpille { translate: -72% calc(44*var(--e,1px)); }
+.ms[data-lage="hoch"] .ms-wertpille--drueber { translate: -72% calc(-100% - calc(44*var(--e,1px))); }
 .ms-schaetzlinie-text {
-  position: absolute; right: calc(100% + 6px); top: 0; translate: 0 -50%; white-space: nowrap; padding: 3px 10px; border-radius: 10px;
-  background: var(--farbe-flaeche); border: 2px dashed var(--farbe-tinte); font-size: 15px; font-weight: var(--schrift-text-gewicht-stark);
+  position: absolute; right: calc(100% + calc(6*var(--e,1px))); top: 0; translate: 0 -50%; white-space: nowrap; padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px));
+  background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
 }
 .ms-abstand {
-  width: 12px; border-radius: 6px; border: 2px solid var(--farbe-tinte);
-  background: repeating-linear-gradient(45deg, var(--farbe-akzent) 0 6px, var(--farbe-flaeche) 6px 12px);
+  width: calc(12*var(--e,1px)); border-radius: calc(6*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte);
+  background: repeating-linear-gradient(45deg, var(--farbe-akzent) 0 calc(6*var(--e,1px)), var(--farbe-flaeche) calc(6*var(--e,1px)) calc(12*var(--e,1px)));
 }
 .ms-abstand-zahl {
-  position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; white-space: nowrap; padding: 2px 8px; border-radius: 8px;
-  background: var(--farbe-akzent); border: 2px solid var(--farbe-tinte); font-size: 15px; font-weight: var(--schrift-text-gewicht-stark);
+  position: absolute; right: calc(100% + calc(6*var(--e,1px))); top: 50%; translate: 0 -50%; white-space: nowrap; padding: calc(2*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(8*var(--e,1px));
+  background: var(--farbe-akzent); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
 }
-.ms-regler { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+.ms-regler { display: grid; grid-template-columns: calc(64*var(--e,1px)) minmax(0, 1fr) calc(64*var(--e,1px)); align-items: center; gap: calc(8*var(--e,1px)); }
 .ms-wert {
   text-align: center; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); line-height: 1;
-  font-size: clamp(40px, 6cqw, 72px); font-variant-numeric: tabular-nums;
+  font-size: clamp(calc(40*var(--e,1px)), 6cqw, calc(72*var(--e,1px))); font-variant-numeric: tabular-nums;
 }
-.ms-wert span { font-size: clamp(20px, 2.7cqw, 32px); }
+.ms-wert { white-space: nowrap; }
+.ms-wert span { font-size: clamp(calc(20*var(--e,1px)), 2.7cqw, calc(32*var(--e,1px))); }
 .ms--schaetzfrage[data-zustand="frage"] .ms-regler { opacity: .5; }
 .ms--schaetzfrage[data-zustand="aufloesung"] .ms-regler, .ms--schaetzfrage[data-zustand="geschafft"] .ms-regler { display: none; }
 .ms--schaetzfrage:not([data-zustand="frage"]) .ms-nur-frage { display: none; }
+/* Schätzfrage, Auflösung in drei Schritten (20.12.2026): Zustand „faellt“ zeigt die Schätzung und den fallenden Eimer, die Tafel hat
+   schon ihre endgültige Größe, Ergebnis und Erklärung bleiben bis dahin unsichtbar */
+.ms--schaetzfrage[data-zustand="faellt"] .ms-regler { display: none; }
+.ms--schaetzfrage[data-zustand="faellt"] .sf-spaet { visibility: hidden; }
+.ms--schaetzfrage[data-zustand="faellt"] .ms-vorlesen { pointer-events: none; } /* sonst läse die Stimme das Ergebnis vor dem Fall */
+.ms--schaetzfrage[data-zustand="aufloesung"] .sf-spaet { animation: ms-lineal-zahl 240ms ease-out both; }
+.sf-titel { display: grid; justify-items: start; }
+.sf-titel > * { grid-area: 1 / 1; }
+/* Zahlen der Gruppe (20.12.2026): Knopf neben dem Regler, in der Auflösung nebeneinander, ohne Namen */
+.ms-regler > .sf-merken[hidden] { display: none; }
+.ms-regler > .sf-merken { grid-column: 1 / -1; min-height: calc(48*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.1; white-space: nowrap; }
+.sf-merken[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.sf-punkte { display: inline-flex; gap: calc(4*var(--e,1px)); }
+.sf-punkte i { width: calc(10*var(--e,1px)); height: calc(10*var(--e,1px)); border-radius: 50%; border: calc(2*var(--e,1px)) solid currentColor; }
+.sf-punkte i[data-an] { background: var(--farbe-akzent); }
+.sf-merken .sf-kurz { display: none; }
+.ms[data-lage="hoch"] .ms-regler:has(> .sf-merken:not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.ms[data-lage="hoch"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: calc(4*var(--e,1px)); }
+@media (max-width: 379px) { .sf-merken .sf-lang { display: none; } .sf-merken .sf-kurz { display: inline; } }
+/* Schätzfrage bei 844 × 390 (Spalte rechts, stil/quer.css): Spalte über die ganze Höhe, die Szene steht links davon; Regler und „Merken“
+   in einer Zeile, die Lösung am Eimer wie am Handy hoch (20.12.2026) */
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-seite { min-height: calc(100% - 20px); }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-regler:has(> .sf-merken:not([hidden])) { grid-template-columns: 48px minmax(0, 1fr) 48px auto; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: 4px; padding: 4px 8px; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-wert[data-dreistellig] { font-size: 32px; }
+.ms--schaetzfrage[data-spalte] .sf-merken .sf-lang { display: none; }
+.ms--schaetzfrage[data-spalte] .sf-merken .sf-kurz { display: inline; }
+.ms--schaetzfrage[data-spalte][data-zustand="frage"] .ms-regler { display: none; }
+.ms--schaetzfrage[data-spalte][data-zustand="geschafft"] .ms-quelle { display: none; } /* Fundstück-Karte und Knöpfe ohne Rollen */
+/* Sätze über die ganze Breite der Spalte, nur Zeile und Frage weichen dem Vorlesen-Knopf; mit Zahlen der Gruppe ohne Porträt */
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-sprech { padding-right: 0; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] :is(.ms-kicker, .ms-frage) { margin-right: 52px; }
+.ms--schaetzfrage[data-spalte]:has(.sf-zahlen) .ms-figur { display: none; }
+.ms--schaetzfrage[data-spalte]:has(.sf-zahlen) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+/* Computer: mit Zahlen der Gruppe ein Satz weniger, die Tafel bleibt so hoch wie ohne (vorgelesen wird alles) */
+.ms--schaetzfrage[data-lage="quer"]:has(.sf-zahlen) .ms-satz--neben { display: none; }
+/* Handy hoch, knapp: der erste sichtbare Satz lief unter den Vorlesen-Knopf */
+.ms--schaetzfrage[data-lage="hoch"][data-knapp="ja"]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-satz { margin-right: calc(58*var(--e,1px)); }
+.ms--schaetzfrage[data-spalte] .ms-wertpille--loesung { translate: -72% calc(28*var(--e,1px)); }
+.ms--schaetzfrage[data-spalte] .ms-wertpille--loesung.ms-wertpille--drueber { translate: -72% calc(-100% - calc(28*var(--e,1px))); }
+.ms--schaetzfrage[data-spalte][data-skala-eng] .ms-wertpille--loesung.ms-wertpille--links { translate: calc(-100% - calc(26*var(--e,1px))) -50%; }
+.ms--schaetzfrage[data-spalte] .ms-wertpille:not(.ms-wertpille--loesung) { font-size: calc(22*var(--e,1px)); }
+.ms--schaetzfrage[data-lage] .ms-wertpille.ms-wertpille--loesung.ms-wertpille--hoehe { translate: calc(-100% - calc(22*var(--e,1px))) -50%; } /* Kamelie: auf ihrer Höhe */
+.sf-zahlen { display: flex; flex-wrap: wrap; gap: calc(6*var(--e,1px)); margin: calc(6*var(--e,1px)) 0 calc(4*var(--e,1px)); padding: 0; list-style: none; }
+.sf-zahlen li { display: inline-flex; align-items: center; gap: calc(4*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(9*var(--e,1px)); border-radius: calc(10*var(--e,1px)); white-space: nowrap;
+  background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.3; }
+.sf-zahlen li.sf-wir { border-style: dashed; }
+.sf-zahlen li .ms-sym { display: none; width: calc(16*var(--e,1px)); height: calc(16*var(--e,1px)); stroke-width: 3.4; }
+.ms--schaetzfrage[data-zustand="aufloesung"] .sf-zahlen li[data-nah] { background: var(--farbe-akzent); }
+.ms--schaetzfrage[data-zustand="aufloesung"] .sf-zahlen li[data-nah] .ms-sym { display: block; }
+.sf-punkt { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); translate: -50% -50%; border-radius: 50%; background: var(--farbe-flaeche); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); }
+.ms--schaetzfrage:not([data-zustand="frage"]):not([data-zustand="faellt"]) .sf-punkt, .sf-punkt[hidden] { display: none; }
 
 /* ==========================================================================================================
    Puzzle „Drei Herren auf einem Felsen“
@@ -340,17 +414,17 @@
 .ms--puzzle .ms-feld, .ms--dilemma .ms-feld {
   background:
     radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(60, 30, 8, .22) 100%),
-    repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 2px, transparent 2px 19px, var(--spiel-tisch-maser) 19px 20px, transparent 20px 47px),
+    repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 calc(2*var(--e,1px)), transparent calc(2*var(--e,1px)) calc(19*var(--e,1px)), var(--spiel-tisch-maser) calc(19*var(--e,1px)) calc(20*var(--e,1px)), transparent calc(20*var(--e,1px)) calc(47*var(--e,1px))),
     linear-gradient(90deg, transparent 0 24.8%, rgba(60, 30, 8, .16) 24.8% 25%, transparent 25% 49.8%, rgba(60, 30, 8, .16) 49.8% 50%, transparent 50% 74.8%, rgba(60, 30, 8, .16) 74.8% 75%, transparent 75%),
     var(--spiel-tisch);
 }
 .pz-plan { position: absolute; }
 .pz-svg {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible;
-  filter: drop-shadow(0 6px 0 var(--karte-land-schatten));
+  filter: drop-shadow(0 calc(6*var(--e,1px)) 0 var(--karte-land-schatten));
 }
 .pz-ebene { position: absolute; inset: 0; pointer-events: none; }
-.pz-papier { fill: var(--karte-land); stroke: var(--farbe-tinte); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.pz-papier { fill: var(--karte-land); stroke: var(--farbe-tinte); stroke-width: calc(3*var(--e,1px)); vector-effect: non-scaling-stroke; }
 .pz-hoehe { stroke: color-mix(in oklab, var(--farbe-tinte) 22%, transparent); stroke-width: .6; }
 .pz-h0 { fill: color-mix(in oklab, var(--karte-berg) 8%, var(--karte-land)); }
 .pz-h1 { fill: color-mix(in oklab, var(--karte-berg) 14%, var(--karte-land)); }
@@ -363,73 +437,131 @@
 .pz-h8 { fill: color-mix(in oklab, var(--karte-berg) 56%, var(--karte-land)); }
 .pz-h9 { fill: color-mix(in oklab, var(--karte-berg) 62%, var(--karte-land)); }
 .pz-elbe { fill: var(--karte-fluss); stroke: color-mix(in oklab, var(--farbe-tinte) 40%, var(--karte-fluss)); stroke-width: 1; }
-.pz-fels { fill: color-mix(in oklab, var(--karte-kueste) 70%, var(--karte-land)); stroke: var(--farbe-tinte); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.pz-fels { fill: color-mix(in oklab, var(--karte-kueste) 70%, var(--karte-land)); stroke: var(--farbe-tinte); stroke-width: calc(2.5*var(--e,1px)); vector-effect: non-scaling-stroke; }
 .pz-zone {
-  fill: color-mix(in oklab, var(--farbe-flaeche) 45%, transparent); stroke: var(--farbe-tinte); stroke-width: 2.5px; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke;
+  fill: color-mix(in oklab, var(--farbe-flaeche) 45%, transparent); stroke: var(--farbe-tinte); stroke-width: calc(2.5*var(--e,1px)); stroke-dasharray: 8 6; vector-effect: non-scaling-stroke;
   pointer-events: all; transition: fill var(--ms-dauer) ease-out;
 }
-.ms--puzzle.pz--gewaehlt .pz-zone { stroke-width: 3px; }
+.ms--puzzle.pz--gewaehlt .pz-zone { stroke-width: calc(3*var(--e,1px)); }
 .pz-zone--markgraf.pz-zone--gelegt { fill: color-mix(in oklab, var(--farbe-akzent) 55%, transparent); stroke-dasharray: none; }
 .pz-zone--bischof.pz-zone--gelegt { fill: color-mix(in oklab, var(--farbe-kicker) 38%, transparent); stroke-dasharray: none; }
 .pz-zone--burggraf.pz-zone--gelegt { fill: color-mix(in oklab, var(--farbe-gruen) 42%, transparent); stroke-dasharray: none; }
 .pz-haus { fill: color-mix(in oklab, var(--emblem-dunkel) 32%, var(--karte-land)); stroke: color-mix(in oklab, var(--farbe-tinte) 45%, transparent); stroke-width: .5; }
 .pz-haus--wichtig { fill: var(--emblem-dach); stroke-width: .8; }
-.pz-leine { stroke: var(--farbe-tinte); stroke-width: 1.5px; stroke-dasharray: 2 4; stroke-linecap: round; }
+.pz-leine { stroke: var(--farbe-tinte); stroke-width: calc(1.5*var(--e,1px)); stroke-dasharray: 2 4; stroke-linecap: round; }
 .pz-punkt { fill: var(--farbe-tinte); stroke: var(--karte-land); stroke-width: 1.2; }
 
 .pz-name {
-  position: absolute; translate: -50% -50%; margin: 0; padding: 4px 12px; white-space: nowrap; border-radius: 999px;
-  background: var(--karte-land); border: 2px solid var(--farbe-tinte); box-shadow: 0 2px 0 var(--farbe-tinte);
-  font-weight: var(--schrift-text-gewicht-stark); font-size: clamp(13px, 1.5cqw, 16px); line-height: 1.2; color: var(--karte-text);
+  position: absolute; translate: -50% -50%; margin: 0; padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); white-space: nowrap; border-radius: calc(999*var(--e,1px));
+  background: var(--karte-land); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(2*var(--e,1px)) 0 var(--farbe-tinte);
+  font-weight: var(--schrift-text-gewicht-stark); font-size: clamp(calc(13*var(--e,1px)), 1.5cqw, calc(16*var(--e,1px))); line-height: 1.2; color: var(--karte-text);
 }
-.pz-name--wasser { background: none; border: 0; box-shadow: none; font-style: italic; color: var(--farbe-tinte); text-shadow: 0 0 6px var(--karte-land), 0 1px 0 var(--karte-land); }
+.pz-name--wasser { background: none; border: 0; box-shadow: none; font-style: italic; color: var(--farbe-tinte); text-shadow: 0 0 calc(6*var(--e,1px)) var(--karte-land), 0 calc(1*var(--e,1px)) 0 var(--karte-land); }
 .pz-nord {
-  position: absolute; right: 8px; top: 8px; margin: 0; display: grid; justify-items: center; line-height: 1;
-  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 16px;
+  position: absolute; right: calc(8*var(--e,1px)); top: calc(8*var(--e,1px)); margin: 0; display: grid; justify-items: center; line-height: 1;
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(16*var(--e,1px));
 }
-.pz-nord .ms-sym { width: 22px; height: 22px; stroke-width: 3; }
+.pz-nord .ms-sym { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); stroke-width: 3; }
 
 .pz-ziel {
   position: absolute; translate: -50% -50%; pointer-events: auto; cursor: pointer;
-  width: clamp(64px, 11cqmin, 96px); height: clamp(64px, 11cqmin, 96px); padding: 0; border-radius: 50%;
+  width: clamp(calc(64*var(--e,1px)), 11cqmin, calc(96*var(--e,1px))); height: clamp(calc(64*var(--e,1px)), 11cqmin, calc(96*var(--e,1px))); padding: 0; border-radius: 50%;
   display: grid; place-items: center; background: color-mix(in oklab, var(--karte-land) 70%, transparent);
-  border: 3px dashed var(--farbe-tinte); transition: box-shadow var(--ms-dauer) ease-out, background-color var(--ms-dauer) ease-out;
+  border: calc(3*var(--e,1px)) dashed var(--farbe-tinte); transition: box-shadow var(--ms-dauer) ease-out, background-color var(--ms-dauer) ease-out;
 }
 .pz-ziel-loch { width: 30%; height: 30%; border-radius: 50%; background: color-mix(in oklab, var(--farbe-tinte) 18%, transparent); }
-.pz-ziel--bereit { background: color-mix(in oklab, var(--farbe-akzent-hell) 55%, transparent); box-shadow: 0 0 0 6px color-mix(in oklab, var(--farbe-akzent) 70%, transparent); }
-.pz-ziel--zeigen { box-shadow: 0 0 0 8px var(--fokus-hof), 0 0 0 11px var(--farbe-tinte); }
+.pz-ziel--erst { box-shadow: 0 0 0 calc(4*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 45%, transparent); }
+.pz-ziel--bereit { background: color-mix(in oklab, var(--farbe-akzent-hell) 55%, transparent); box-shadow: 0 0 0 calc(6*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 70%, transparent); }
+.pz-ziel--zeigen { box-shadow: 0 0 0 calc(8*var(--e,1px)) var(--fokus-hof), 0 0 0 calc(11*var(--e,1px)) var(--farbe-tinte); }
 .pz-ziel--belegt { border: 0; background: none; cursor: default; box-shadow: none; }
 .pz-ziel--belegt .pz-ziel-loch { display: none; }
 .pz-ziel .pz-siegel--gelegt { grid-area: 1 / 1; width: 100%; height: 100%; }
 .pz-ziel-name {
-  position: absolute; top: calc(100% - 6px); left: 50%; translate: -50% 0; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
-  background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: 15px;
+  position: absolute; top: calc(100% - calc(6*var(--e,1px))); left: 50%; translate: -50% 0; padding: calc(2*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px)); white-space: nowrap;
+  background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px));
 }
 .pz-marke {
-  position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; display: none; align-items: center; gap: 4px;
-  padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 2px solid var(--farbe-tinte);
-  font-weight: var(--schrift-text-gewicht-stark); font-size: 15px;
+  position: absolute; bottom: calc(100% + calc(4*var(--e,1px))); left: 50%; translate: -50% 0; display: none; align-items: center; gap: calc(4*var(--e,1px));
+  padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px)); white-space: nowrap; border: calc(2*var(--e,1px)) solid var(--farbe-tinte);
+  font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px));
 }
-.pz-marke .ms-sym { width: 18px; height: 18px; stroke-width: 3; }
+.pz-marke .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); stroke-width: 3; }
 .pz-marke[data-art="ja"] { display: inline-flex; background: var(--farbe-akzent); }
 .pz-ziel--nein .pz-marke[data-art="nein"] { display: inline-flex; background: var(--farbe-flaeche); }
 .ms--puzzle[data-zustand="aufloesung"] .pz-marke, .ms--puzzle[data-zustand="geschafft"] .pz-marke { display: none; }
 
-.pz-ablage { display: flex; justify-content: space-around; gap: 8px; }
+.pz-ablage { display: flex; justify-content: space-around; gap: calc(8*var(--e,1px)); }
 .pz-stein {
-  position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; min-width: 88px; min-height: 104px; padding: 4px;
-  border: 0; background: none; touch-action: none; border-radius: 18px;
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: calc(2*var(--e,1px)); min-width: calc(88*var(--e,1px)); min-height: calc(104*var(--e,1px)); padding: calc(4*var(--e,1px));
+  border: 0; background: none; touch-action: none; border-radius: calc(18*var(--e,1px));
   transition: translate 120ms ease-out, background-color 120ms ease-out;
 }
-.pz-siegel { display: block; width: 76px; height: 76px; filter: drop-shadow(0 4px 0 var(--farbe-tinte)); }
+.pz-siegel { display: block; width: calc(76*var(--e,1px)); height: calc(76*var(--e,1px)); filter: drop-shadow(0 calc(4*var(--e,1px)) 0 var(--farbe-tinte)); }
 .pz-siegel svg { width: 100%; height: 100%; display: block; }
-.pz-stein-name { font-weight: var(--schrift-text-gewicht-stark); font-size: 16px; }
-.pz-stein[aria-pressed="true"] { translate: 0 -8px; background: color-mix(in oklab, var(--farbe-akzent-hell) 50%, transparent); }
-.pz-stein[aria-pressed="true"] .pz-siegel { filter: drop-shadow(0 10px 0 var(--farbe-tinte)); }
-.pz-stein--zieht { z-index: 20; transition: none; }
+.pz-stein-name { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); }
+.pz-stein[aria-pressed="true"] { translate: 0 calc(-8*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 50%, transparent); }
+.pz-stein[aria-pressed="true"] .pz-siegel { filter: drop-shadow(0 calc(10*var(--e,1px)) 0 var(--farbe-tinte)); }
+/* Gezogen wird ein Abbild über Karte und Plan (puzzle.js griffSetzen); am alten Platz bleibt der Stein blass stehen */
+.pz-stein--zieht .pz-siegel { opacity: .28; }
+.pz-griff { position: absolute; z-index: 20; translate: -50% -50%; pointer-events: none; }
+.pz-griff .pz-siegel { scale: 1.12; filter: drop-shadow(0 calc(12*var(--e,1px)) 0 color-mix(in oklab, var(--farbe-tinte) 45%, transparent)); }
 .ms--puzzle .ms-leiste { z-index: 5; }
-/* Stufe 7–8: Plan ohne Gebäudenamen, nur Elbe und Nordpfeil */
-.ms[data-ohne-namen="ja"] .pz-name:not(.pz-name--wasser), .ms[data-ohne-namen="ja"] .pz-leine { display: none; }
+/* Die ganze Fläche eines Teils ist antippbar: Häuser, Linien und Punkte darüber fangen nichts ab */
+.pz-haus, .pz-leine, .pz-punkt { pointer-events: none; }
+.ms--puzzle.pz--gewaehlt .pz-zone:not(.pz-zone--gelegt) { cursor: pointer; }
+.pz-zone--ueber:not(.pz-zone--gelegt) { fill: color-mix(in oklab, var(--farbe-akzent) 60%, transparent); stroke-dasharray: none; }
+@media (hover: hover) { .ms--puzzle.pz--gewaehlt .pz-zone:not(.pz-zone--gelegt):hover { fill: color-mix(in oklab, var(--farbe-akzent) 45%, transparent); } }
+.pz-siegel--gelegt { animation: pz-setzen 220ms ease-out; }
+@keyframes pz-setzen { from { scale: 1.3; } to { scale: 1; } }
+/* Stufe 7–8: Plan ohne Gebäudenamen, nur Elbe und Nordpfeil; der Name eines Teils erscheint, sobald sein Herr zu Hause ist */
+.ms[data-ohne-namen="ja"] .pz-name:not(.pz-name--wasser):not(.pz-offen), .ms[data-ohne-namen="ja"] .pz-leine:not(.pz-offen), .ms[data-ohne-namen="ja"] .pz-punkt:not(.pz-offen) { display: none; }
+/* Fortschritt und Tipp in einer Zeile auf der Karte (Station; dort liegt der Spielkopf im Menü) */
+.pz-zeile { display: flex; align-items: center; justify-content: space-between; gap: calc(8*var(--e,1px)); }
+.ms--puzzle .pz-zeile .ms-wer { white-space: nowrap; }
+.ms--puzzle .pz-tipp { min-height: calc(48*var(--e,1px)); padding: 0 calc(16*var(--e,1px)); gap: calc(6*var(--e,1px)); flex: none; }
+.pz-tipp .ms-sym { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+/* Hinweisliste: ein Satz je Herr mit Kästchen, abgehakt, sobald er zu Hause ist */
+.pz-spuren { grid-column: 1 / -1; list-style: none; margin: calc(10*var(--e,1px)) 0 0; padding: calc(8*var(--e,1px)) 0 0; display: grid; gap: calc(5*var(--e,1px)); border-top: calc(2*var(--e,1px)) dashed color-mix(in oklab, var(--farbe-tinte) 35%, transparent); }
+.pz-spur { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(9*var(--e,1px)); align-items: start; padding: calc(2*var(--e,1px)) calc(4*var(--e,1px)); border-radius: calc(8*var(--e,1px)); font-size: calc(17*var(--e,1px)); line-height: 1.35; }
+.pz-spur-kasten { display: grid; place-items: center; width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); margin-top: calc(1*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(5*var(--e,1px)); background: var(--farbe-flaeche); }
+.pz-spur-kasten .ms-sym { width: calc(16*var(--e,1px)); height: calc(16*var(--e,1px)); stroke-width: 4; }
+.pz-spur--zuhause .pz-spur-kasten { background: var(--farbe-akzent); }
+.pz-spur--an { background: var(--farbe-akzent-hell); }
+.ms[data-lage="hoch"][data-knapp="ja"] .pz-spuren { margin-top: calc(6*var(--e,1px)); padding-top: calc(6*var(--e,1px)); gap: calc(1*var(--e,1px)); }
+.ms[data-lage="hoch"][data-knapp="ja"] .pz-spur { font-size: calc(16*var(--e,1px)); line-height: 1.3; }
+.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech > .ms-vorlesen { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); top: 0; right: 0; }
+/* Knapp: der Text fließt um den Vorlesen-Knopf, gleich ob die Dachzeile ausgeblendet ist */
+.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech-inhalt::before { content: ""; float: right; width: calc(56*var(--e,1px)); height: calc(50*var(--e,1px)); }
+.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech > .ms-sprech-inhalt, .ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech > .ms-sprech-inhalt > * { margin-right: 0; }
+.pz-spur-klein, .ms[data-plan-klein] .pz-spur-lang { display: none; }
+.ms[data-plan-klein] .pz-spur-klein { display: inline; }
+.ms[data-plan-klein] .pz-marke[data-art="ja"] { display: none; }
+.ms--puzzle .ms-sprech-inhalt > .ms-tipp { clear: right; margin-right: 0; }
+/* Computer: die kurze Frage steht neben dem Vorlesen-Knopf in einer Zeile */
+.ms--puzzle[data-lage="quer"]:not([data-knapp="ja"], [data-zustand="geschafft"]) .ms-frage { font-size: calc(26*var(--e,1px)); }
+.ms--puzzle[data-lage="quer"]:not([data-knapp="ja"], [data-zustand="geschafft"]) .ms-sprech-inhalt::before { content: ""; float: right; width: calc(64*var(--e,1px)); height: calc(62*var(--e,1px)); }
+/* Handy quer (844 × 390): Fortschritt, Aufgabe, Hinweise und Siegel stehen zusammen in der Spalte, ohne Rollen */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ms--puzzle[data-lage="quer"][data-knapp] .ms-seite { gap: 5px; padding: 8px 12px 6px; }
+  .ms--puzzle[data-lage="quer"][data-knapp]:not([data-zustand="geschafft"]) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+  .ms--puzzle[data-lage="quer"][data-knapp] .ms-figur, .ms--puzzle[data-lage="quer"][data-knapp] .ms-kicker { display: none; }
+  .sw-station .ms--puzzle[data-lage="quer"][data-knapp] .ms-satz { margin-top: 0; line-height: 1.3; }
+  .ms--puzzle[data-lage="quer"][data-knapp]:not([data-zustand="geschafft"]) .ms-tafel { padding: 0; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .ms-sprech-inhalt::before { content: ""; float: right; width: 52px; height: 40px; }
+  .sw-station .ms--puzzle[data-lage="quer"][data-knapp] .ms-sprech > .ms-vorlesen { top: -4px; right: 0; width: 44px; height: 44px; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-tipp { min-height: 44px; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-spuren { margin-top: 4px; padding-top: 4px; gap: 0; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-spur { font-size: 14px; line-height: 1.3; gap: 7px; padding: 1px 2px; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-spur-kasten { width: 18px; height: 18px; margin-top: 0; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-stein { padding: 0; gap: 0; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-ablage .pz-siegel { width: 44px; height: 44px; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .pz-stein-name { font-size: 14px; line-height: 1.2; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .ms-leiste { gap: 4px; }
+  .sw-station .ms--puzzle[data-lage="quer"][data-knapp] .ms-sprech-inhalt > .ms-tipp { padding: 4px 8px; margin-top: 2px; line-height: 1.3; }
+  .ms--puzzle[data-lage="quer"][data-knapp] .ms-quelle { line-height: 1.2; }
+}
+/* Markgraf: „Passt“ und „Noch nicht“ links neben dem Platz, sonst liegt die Marke auf dem Namen „Albrechtsburg“ */
+.pz-ziel[data-zone="markgraf"] .pz-marke { bottom: auto; top: 50%; left: auto; right: calc(100% + calc(4*var(--e,1px))); translate: 0 -50%; }
 
 /* Siegel je Herr (Farbe plus Zeichen und Name, nie nur Farbe) */
 .sg-wachs { stroke: var(--farbe-tinte); stroke-width: 2.5; stroke-linejoin: round; }
@@ -446,12 +578,12 @@
 /* ==========================================================================================================
    Teilung 1485 (gemeinsam entscheiden)
    ========================================================================================================== */
-.dl-buehne { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.dl-buehne { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10*var(--e,1px)); }
 .dl-karte { width: var(--dl-karte-b, 100%); aspect-ratio: 4 / 3; flex: none; margin: 0; }
 .dl-karte-bild { width: 100%; height: 100%; }
 .dl-karte svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .lk-papier { fill: var(--karte-land); stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
-.lk-schatten { fill: var(--karte-land-schatten); transform: translate(6px, 9px); }
+.lk-schatten { fill: var(--karte-land-schatten); transform: translate(calc(6*var(--e,1px)), calc(9*var(--e,1px))); }
 .lk-schatten .lk-papier { fill: var(--karte-land-schatten); stroke: none; }
 .lk-schatten .lk-huegel, .lk-schatten .lk-fluss, .lk-schatten .lk-ort, .lk-schatten text, .lk-schatten .lk-rose,
 .lk-schatten .lk-rahmen, .lk-schatten .lk-land, .lk-schatten .lk-stadt { display: none; }
@@ -461,84 +593,143 @@
 .dl-karte[data-form="geschichte"] .lk-land--albrecht { fill: color-mix(in oklab, var(--farbe-akzent) 55%, var(--karte-land)); }
 .lk-stadt { fill: var(--farbe-tinte); stroke: var(--karte-land); stroke-width: 2; }
 /* Städte, Meißen und Elbe wachsen auf schmalen Karten mit (--lk-s = 400 / Kartenbreite, dilemma.js ordnen): nie unter 12 px am Gerät */
-.lk .lk-stadt-name { font-size: calc(12px * var(--lk-s, 1)); stroke-width: calc(4px * var(--lk-s, 1)); }
-.lk .lk-meissen { font-size: max(16px, calc(12px * var(--lk-s, 1))); stroke-width: 4px; }
-.lk .lk-fluss-name { font-size: calc(12px * var(--lk-s, 1)); stroke-width: 3px; font-style: italic; fill: color-mix(in oklab, var(--karte-fluss) 60%, var(--farbe-tinte)); }
-.lk-name--klein { font-size: 16px; stroke-width: 4px; }
+.lk .lk-stadt-name { font-size: calc(calc(12*var(--e,1px)) * var(--lk-s, 1)); stroke-width: calc(calc(4*var(--e,1px)) * var(--lk-s, 1)); }
+.lk .lk-meissen { font-size: max(calc(16*var(--e,1px)), calc(calc(12*var(--e,1px)) * var(--lk-s, 1))); stroke-width: calc(4*var(--e,1px)); }
+.lk .lk-fluss-name { font-size: calc(calc(12*var(--e,1px)) * var(--lk-s, 1)); stroke-width: calc(3*var(--e,1px)); font-style: italic; fill: color-mix(in oklab, var(--karte-fluss) 60%, var(--farbe-tinte)); }
+.lk-name--klein { font-size: calc(16*var(--e,1px)); stroke-width: calc(4*var(--e,1px)); }
 .lk-rahmen { fill: none; stroke: var(--farbe-tinte); stroke-width: 1.5; opacity: .3; }
 .lk-huegel { fill: none; stroke: var(--karte-berg); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .lk-fluss { fill: none; stroke: var(--karte-fluss); stroke-width: 6; stroke-linecap: round; }
 .lk-fluss--klein { stroke-width: 3.5; }
 .lk-ort { fill: var(--emblem-wand); stroke: var(--farbe-tinte); stroke-width: 2; stroke-linejoin: round; }
 .lk-ort-dach { fill: var(--emblem-dach); }
-.lk-schrift { fill: var(--karte-text); font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 24px; paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; stroke-linejoin: round; }
-.lk .lk-klein { font-size: max(16px, calc(12px * var(--lk-s, 1))); }
+.lk-schrift { fill: var(--karte-text); font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(24*var(--e,1px)); paint-order: stroke; stroke: var(--karte-land); stroke-width: calc(6*var(--e,1px)); stroke-linejoin: round; }
+.lk .lk-klein { font-size: max(calc(16*var(--e,1px)), calc(calc(12*var(--e,1px)) * var(--lk-s, 1))); }
 .dl-karte[data-klein] .lk-schrift { display: none; }
 .dl-karte[data-ohne-staedte] :is(.lk-stadt-name, .lk-fluss-name, .lk-stadt) { display: none; }
 .dl-karte[data-ohne-meissen] :is(.lk-meissen, .lk-klein, .lk-name--klein) { display: none; }
 .lk-rose { fill: var(--farbe-tinte-leise); }
 .lk-rose-n { fill: var(--farbe-kicker); }
-.lk-teil { transform-box: view-box; transform-origin: 200px 150px; transition: transform var(--ms-dauer) cubic-bezier(.3, .7, .2, 1); }
+.lk-teil { transform-box: view-box; transform-origin: calc(200*var(--e,1px)) calc(150*var(--e,1px)); transition: transform var(--ms-dauer) cubic-bezier(.3, .7, .2, 1); }
 .lk-riss { fill: none; stroke: var(--farbe-tinte); stroke-width: 2; stroke-dasharray: 3 5; opacity: .35; transition: opacity var(--ms-dauer); }
 .lk-namen { opacity: 0; transition: opacity var(--ms-dauer); }
-.lk-name { font-size: 22px; fill: var(--farbe-tinte); paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; }
-.dl-karte[data-form="geteilt"] .lk-teil--west, .dl-karte[data-form="geschichte"] .lk-teil--west { transform: translate(-14px, -5px) rotate(-2deg); }
-.dl-karte[data-form="geteilt"] .lk-teil--ost, .dl-karte[data-form="geschichte"] .lk-teil--ost { transform: translate(14px, 5px) rotate(2deg); }
+.lk-name { font-size: calc(22*var(--e,1px)); fill: var(--farbe-tinte); paint-order: stroke; stroke: var(--karte-land); stroke-width: calc(6*var(--e,1px)); }
+.dl-karte[data-form="geteilt"] .lk-teil--west, .dl-karte[data-form="geschichte"] .lk-teil--west { transform: translate(calc(-14*var(--e,1px)), calc(-5*var(--e,1px))) rotate(-2deg); }
+.dl-karte[data-form="geteilt"] .lk-teil--ost, .dl-karte[data-form="geschichte"] .lk-teil--ost { transform: translate(calc(14*var(--e,1px)), calc(5*var(--e,1px))) rotate(2deg); }
 .dl-karte[data-form="geteilt"] .lk-riss, .dl-karte[data-form="geschichte"] .lk-riss,
 .dl-karte[data-form="geteilt"] .lk-schatten, .dl-karte[data-form="geschichte"] .lk-schatten { opacity: 0; }
 .dl-karte[data-form="geschichte"] .lk-namen { opacity: 1; }
 .dl-karte[data-form="ganz"] .lk-riss { opacity: 0; }
-.dl-karte[data-form="ganz"] svg { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 10px color-mix(in oklab, var(--farbe-akzent) 80%, transparent)); }
+.dl-karte[data-form="ganz"] svg { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 calc(10*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 80%, transparent)); }
 
-.dl-stand { display: flex; gap: 12px; flex: none; }
-.dl-saeule {
-  display: grid; justify-items: center; gap: 2px; min-width: 132px; padding: 8px 14px 8px; border-radius: 16px;
-  background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+/* Folge der Wahl auf der Landkarte: je Bruder eine Krone, nebeneinander auf einem Land oder jede auf ihrem Teil; Farben wie in „So war es wirklich“ */
+.dl-karte[data-form="geteilt"] .lk-land--ernst { fill: color-mix(in oklab, var(--farbe-kicker) 30%, var(--karte-land)); }
+.dl-karte[data-form="geteilt"] .lk-land--albrecht { fill: color-mix(in oklab, var(--farbe-akzent) 55%, var(--karte-land)); }
+.lk-krone { opacity: 0; transition: opacity var(--ms-dauer), transform var(--ms-dauer); }
+.dl-karte[data-form] .lk-krone { opacity: 1; }
+.dl-karte[data-form="ganz"] .lk-krone--west { transform: translate(98px, -34px); }
+.dl-karte[data-klein] .lk-krone { display: none; }
+
+/* Hände je Antwort als zwei Säulen: unter dem Bild, auf flacher Bühne daneben (dilemma.js ordnen) */
+.dl-buehne[data-neben] { flex-direction: row; }
+.dl-buehne[data-neben] .dl-karte { width: var(--dl-karte-n); }
+.dl-stand {
+  display: flex; align-items: flex-end; justify-content: center; gap: calc(18*var(--e,1px)); flex: none; padding: calc(8*var(--e,1px)) calc(18*var(--e,1px)); border-radius: calc(16*var(--e,1px));
+  background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte);
 }
-.dl-saeule--mehr { background: var(--farbe-akzent); color: var(--farbe-tinte); border: 3px solid var(--farbe-tinte); }
-.dl-steine { display: flex; gap: 6px; min-height: 22px; }
-.dl-stein { width: 22px; height: 22px; border-radius: 50%; background: currentColor; border: 2px solid var(--farbe-tinte); }
-.dl-saeule-zahl, .dl-saeule-name { margin: 0; line-height: 1.2; }
-.dl-saeule-zahl { font-size: 15px; }
-.dl-saeule-name { font-weight: var(--schrift-text-gewicht-stark); font-size: 17px; }
+.dl-saeule { display: grid; justify-items: center; gap: calc(3*var(--e,1px)); width: calc(124*var(--e,1px)); text-align: center; }
+.dl-saeule-zahl { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(26*var(--e,1px)); line-height: 1; }
+.dl-saeule-balken {
+  width: calc(64*var(--e,1px)); height: calc((8 + 56*var(--anteil, 1))*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche));
+  border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(8*var(--e,1px)) calc(8*var(--e,1px)) 0 0;
+}
+.dl-saeule--mehr .dl-saeule-balken { background: var(--farbe-akzent); }
+.dl-saeule-name { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); line-height: 1.2; }
 
+/* Satz für die Unterlegenen und offene Frage am Schluss: abgesetzt, damit die Gruppe ihn bespricht */
+.dl-wort {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(10*var(--e,1px)); align-items: center; margin: calc(10*var(--e,1px)) 0 0; padding: calc(10*var(--e,1px)) calc(12*var(--e,1px));
+  background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); color: var(--farbe-tinte); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(14*var(--e,1px));
+  font-size: calc(18*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark);
+}
+.dl-wort .ms-sym { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
+
+/* Folge im Ortsbild. Stolpen: das gewählte Schild hängt, das andere liegt; Pillnitz: die Schaukel steht oder liegt quer */
+.dl-karte--bild .dl-karte-bild { position: relative; container-type: inline-size; }
+.dl-ortsfolge { position: absolute; inset: 0; }
+.dl-schild {
+  position: absolute; left: 50%; top: 12%; translate: -50% 0; display: none; width: max-content; max-width: 66%; padding: .35em .7em; text-align: center;
+  background: var(--karte-land); color: var(--farbe-tinte); border: calc(4*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(10*var(--e,1px)); box-shadow: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(16*var(--e,1px)), 5cqw, calc(34*var(--e,1px))); line-height: 1.1;
+}
+/* zwei Seile bis zum oberen Bildrand */
+.dl-schild::before, .dl-schild::after { content: ""; position: absolute; bottom: 100%; width: calc(4*var(--e,1px)); height: 100cqw; background: var(--farbe-tinte); }
+.dl-schild::before { left: 14%; }
+.dl-schild::after { right: 14%; }
+.dl-schild--frage { display: block; min-width: 2.6em; font-size: clamp(calc(26*var(--e,1px)), 9cqw, calc(58*var(--e,1px))); }
+.dl-karte[data-form] .dl-schild--frage { display: none; }
+.dl-schild[data-platz] { display: block; }
+.dl-schild[data-platz="liegt"] { top: auto; bottom: 5%; left: 34%; rotate: -9deg; background: color-mix(in oklab, var(--farbe-tinte) 16%, var(--karte-land)); box-shadow: none; }
+.dl-schild[data-platz="liegt"]::before, .dl-schild[data-platz="liegt"]::after { display: none; }
+.dl-schild[data-platz="beide"] { z-index: 1; }
+.dl-schild[data-platz="beide"] ~ .dl-schild[data-platz="beide"] { z-index: 0; top: 46%; }
+.dl-schaukel { display: none; position: absolute; width: 44%; left: 6%; bottom: 3%; filter: drop-shadow(0 calc(4*var(--e,1px)) 0 color-mix(in oklab, var(--farbe-tinte) 55%, transparent)); }
+.dl-schaukel .dl-foto { width: 100%; height: auto; }
+.dl-schaukel[data-platz] { display: block; }
+.dl-schaukel[data-platz="liegt"] { rotate: 78deg; bottom: -4%; }
+.dl-karte[data-form="folge"] .dl-schaukel[data-platz="liegt"] ~ .dl-schild--frage, .dl-karte[data-form="folge"] .dl-schild--frage:has(~ .dl-schaukel[data-platz="liegt"]) { display: block; }
+/* Hinweis aus Wörtern (Quellenrätsel): ein Zettel statt eines Bilds */
+.dl-zettel {
+  width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; gap: calc(6*var(--e,1px)); rotate: -2deg; background: var(--karte-land); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte-leise); border-radius: calc(6*var(--e,1px));
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(15*var(--e,1px)), 3.4cqw, calc(30*var(--e,1px))); line-height: 1.15;
+}
 
 .dl-vorhang {
-  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; overflow: auto;
-  /* Tafel über dem Spiel: nichts wird verdeckt, alle sehen dasselbe (keine Rollen je Kind, LV) */
+  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: calc(16*var(--e,1px)); overflow: auto;
+  /* Tafel über dem Spiel: nichts wird verdeckt, alle sehen dasselbe (keine Rollen je Kind) */
   background: color-mix(in oklab, var(--spiel-vorhang) 82%, transparent);
 }
 .dl-vorhang-inhalt {
-  position: relative; width: min(100%, 680px); display: grid; justify-items: center; gap: 12px; text-align: center; padding: 22px 20px 20px;
-  background: var(--ms-karte); background-image: var(--tafel-muster); background-size: 7px 7px;
+  position: relative; width: min(100%, calc(680*var(--e,1px))); display: grid; justify-items: center; gap: calc(12*var(--e,1px)); text-align: center; padding: calc(22*var(--e,1px)) calc(20*var(--e,1px)) calc(20*var(--e,1px));
+  background: var(--ms-karte); background-image: var(--tafel-muster); background-size: calc(7*var(--e,1px)) calc(7*var(--e,1px));
   border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten);
 }
-.dl-vorhang-inhalt > .ms-vorlesen { position: absolute; right: 12px; top: 12px; }
-.dl-vorhang-inhalt .ms-frage { margin: 0 52px; }
+.dl-vorhang-inhalt > .ms-vorlesen { position: absolute; right: calc(12*var(--e,1px)); top: calc(12*var(--e,1px)); }
+.dl-vorhang-inhalt .ms-frage { margin: 0 calc(52*var(--e,1px)); }
 .dl-vorhang-inhalt .ms-satz { margin: 0 auto; }
-.dl-vorhang-inhalt .ms-haupt { width: min(100%, 360px); }
+.dl-vorhang-inhalt .ms-haupt { width: min(100%, calc(360*var(--e,1px))); }
 .dl-nummer {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 14px 4px 10px; border-radius: 999px;
-  background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: 16px;
+  display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); margin: 0; padding: calc(4*var(--e,1px)) calc(14*var(--e,1px)) calc(4*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px));
+  background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px));
 }
-.dl-wahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.dl-wahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(12*var(--e,1px)); width: 100%; }
 .dl-wahl {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 10px 14px; cursor: pointer;
-  background: var(--farbe-flaeche); border: 3px solid var(--farbe-tinte); border-radius: 20px; box-shadow: 0 4px 0 var(--farbe-tinte);
+  position: relative; display: grid; justify-items: center; align-content: start; gap: calc(4*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(10*var(--e,1px)) calc(14*var(--e,1px)); cursor: pointer;
+  background: var(--farbe-flaeche); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(20*var(--e,1px)); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte);
   transition: translate 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out;
 }
-.dl-wahl-bild { width: min(100%, 220px); aspect-ratio: 200 / 130; }
+.dl-wahl-bild { width: min(100%, calc(220*var(--e,1px))); aspect-ratio: 200 / 130; }
 .dl-wahl-bild svg { width: 100%; height: 100%; display: block; }
-.dl-wahl-kurz { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(20px, 2.6cqw, 26px); line-height: 1.1; }
-.dl-wahl-satz { font-size: 17px; line-height: 1.35; }
+.dl-wahl-kurz { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(20*var(--e,1px)), 2.6cqw, calc(26*var(--e,1px))); line-height: 1.1; }
+.dl-wahl-satz { font-size: calc(17*var(--e,1px)); line-height: 1.35; }
+/* Marke „Gewählt“ in der Karte unter dem Satz, Platz immer frei: ragt nie in die Arbeitszeile darüber */
 .dl-wahl-haken {
-  position: absolute; top: -12px; right: -10px; display: none; align-items: center; gap: 4px; padding: 3px 10px 3px 6px;
-  border-radius: 999px; background: var(--farbe-akzent); border: 2.5px solid var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); font-size: 15px;
+  margin-top: calc(4*var(--e,1px)); visibility: hidden; display: inline-flex; align-items: center; gap: calc(4*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)) calc(3*var(--e,1px)) calc(6*var(--e,1px));
+  border-radius: calc(999*var(--e,1px)); background: var(--farbe-akzent); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px));
 }
-.dl-wahl-haken .ms-sym { width: 18px; height: 18px; stroke-width: 3; }
-.dl-wahl[aria-checked="true"] { translate: 0 -4px; background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 8px 0 var(--farbe-tinte); }
-.dl-wahl[aria-checked="true"] .dl-wahl-haken { display: inline-flex; }
-@media (hover: hover) { .dl-wahl:hover { background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); } }
+.dl-wahl-haken .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); stroke-width: 3; }
+.dl-wahl[aria-checked="true"] { translate: 0 calc(-4*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
+.dl-wahl[aria-checked="true"] .dl-wahl-haken { visibility: visible; }
+/* Hände zählen: Minus, Zahl, Plus unter jeder Antwort; darunter klein der Weg ohne Zählen */
+.dl-zaehler { align-self: end; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(6*var(--e,1px)); width: min(100%, calc(260*var(--e,1px))); margin-top: calc(6*var(--e,1px)); }
+.dl-wahl--zahl { grid-template-rows: auto auto 1fr auto; }
+.dl-wahl--zahl:not(:has(.dl-wahl-bild)) { grid-template-rows: auto 1fr auto; }
+.dl-zaehler-zahl { display: inline-flex; align-items: center; justify-content: center; gap: calc(4*var(--e,1px)); margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(34*var(--e,1px)); line-height: 1; font-variant-numeric: tabular-nums; }
+.dl-zaehler-zahl .ms-sym { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
+.dl-fuss { display: grid; justify-items: center; gap: calc(10*var(--e,1px)); width: 100%; }
+.dl-tun--wichtig { color: var(--farbe-kicker); }
+.dl-tafel--gleich .dl-tafel-text .ms-frage { display: inline-block; margin-inline: 0; padding: calc(4*var(--e,1px)) calc(16*var(--e,1px)); background: var(--farbe-akzent); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(14*var(--e,1px)); }
+@media (hover: hover) { .dl-wahl:not(.dl-wahl--zahl):hover { background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); } }
 .wb-papier { fill: var(--karte-land); }
 .wb-kontur { fill: none; stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
 .wb-krone { fill: var(--farbe-akzent); stroke: var(--farbe-tinte); stroke-width: 2.5; stroke-linejoin: round; }
@@ -548,65 +739,83 @@
 .wb-siegel-zeichen { fill: none; stroke: var(--farbe-flaeche); stroke-width: 3; stroke-linecap: round; }
 
 /* Teilung 1485: beide Seiten und Brief des Boten als große Bildkarten, für alle sichtbar (Bild und 3–5 Wörter tragen) */
-.dl-seiten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.dl-seiten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(12*var(--e,1px)); width: 100%; }
 .dl-seite {
-  display: grid; align-content: start; gap: 8px; padding: 12px; text-align: left;
-  background: var(--farbe-flaeche); border: 3px solid var(--farbe-tinte); border-radius: 20px; box-shadow: 0 4px 0 var(--farbe-tinte);
+  display: grid; align-content: start; gap: calc(8*var(--e,1px)); padding: calc(12*var(--e,1px)); text-align: left;
+  background: var(--farbe-flaeche); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(20*var(--e,1px)); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte);
 }
-.dl-tafel--brief .dl-seite { width: min(100%, 480px); }
-.dl-tafel--brief .dl-seite-bild { width: min(100%, 260px); justify-self: center; }
-.dl-seite-bild { aspect-ratio: 200 / 130; border-radius: 14px; background: color-mix(in oklab, var(--farbe-akzent-hell) 40%, var(--farbe-flaeche)); border: 2.5px solid var(--farbe-tinte); padding: 6px; }
+.dl-tafel--brief .dl-seite { width: min(100%, calc(480*var(--e,1px))); }
+.dl-tafel--brief .dl-seite-bild { width: min(100%, calc(260*var(--e,1px))); justify-self: center; }
+.dl-seite-bild { aspect-ratio: 200 / 130; border-radius: calc(14*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 40%, var(--farbe-flaeche)); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); padding: calc(6*var(--e,1px)); }
 .dl-seite-bild svg { width: 100%; height: 100%; display: block; }
 .dl-seite--bote .dl-seite-bild { background: color-mix(in oklab, var(--farbe-kicker) 18%, var(--farbe-flaeche)); }
-.dl-seite-text { display: grid; gap: 6px; }
-.dl-seite-name { margin: 0; font-size: 17px; font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25; }
+.dl-seite-text { display: grid; gap: calc(6*var(--e,1px)); }
+.dl-seite-name { margin: 0; font-size: calc(17*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25; }
 .dl-seite-kern {
-  display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--farbe-akzent); border: 2.5px solid var(--farbe-tinte);
-  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(22px, 3cqw, 30px); line-height: 1.1; color: var(--farbe-tinte);
+  display: flex; gap: calc(8*var(--e,1px)); align-items: center; margin: 0; padding: calc(8*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(12*var(--e,1px)); background: var(--farbe-akzent); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(22*var(--e,1px)), 3cqw, calc(30*var(--e,1px))); line-height: 1.1; color: var(--farbe-tinte);
 }
-.dl-seite-kern .ms-sym { flex: none; width: 24px; height: 24px; stroke-width: 3; }
-.dl-seite-grund { margin: 0; font-size: 17px; line-height: 1.35; }
+.dl-seite-kern .ms-sym { flex: none; width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); stroke-width: 3; }
+.dl-seite-grund { margin: 0; font-size: calc(17*var(--e,1px)); line-height: 1.35; }
+/* Hinweiskarten sind Information, keine gewählte Antwort: Kernsatz als Überschrift ohne gelbe Fläche und Haken */
+.dl-seite .dl-seite-kern { display: block; padding: 0; background: none; border: 0; border-radius: 0; }
+.dl-seite-bild .dl-foto { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dl-tun { text-wrap: balance; margin: calc(4*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark); }
+/* Der Brief als Brief: Papierblatt mit Anrede, Text und Gruß, leicht schräg, sichtbar zu lesen */
+.dl-brief {
+  width: min(100%, calc(480*var(--e,1px))); margin: 0; padding: calc(18*var(--e,1px)) calc(22*var(--e,1px)); text-align: left; rotate: -1deg;
+  background: var(--karte-land); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(6*var(--e,1px));
+  box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte); display: grid; gap: calc(8*var(--e,1px));
+}
+.dl-brief p { margin: 0; font-size: calc(20*var(--e,1px)); line-height: 1.4; }
+.dl-brief-anrede, .dl-brief-gruss { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); }
+.dl-brief-gruss { justify-self: end; }
+.dl-brief .dl-brief-vermerk { font-size: calc(14*var(--e,1px)); line-height: 1.3; padding-top: calc(6*var(--e,1px)); border-top: calc(1.5*var(--e,1px)) solid var(--farbe-tinte-leise); }
+.dl-karte--bild { aspect-ratio: 16 / 10; }
+.dl-karte--bild .dl-karte-bild { border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(18*var(--e,1px)); overflow: hidden; background: var(--farbe-flaeche); box-shadow: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte); }
+.dl-karte--bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dl-wahl-bild .dl-foto { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ms-aufkleber .dl-foto, .ms-flug .dl-foto { width: 100%; height: 100%; object-fit: contain; display: block; }
 @container (max-width: 520px) {
-  .dl-seiten { grid-template-columns: 1fr; gap: 10px; }
+  .dl-seiten { grid-template-columns: 1fr; gap: calc(10*var(--e,1px)); }
   /* schmal: Bild und Name oben nebeneinander, Kernsatz und Gründe darunter über die ganze Breite */
-  .dl-seite { grid-template-columns: 112px minmax(0, 1fr); align-items: center; padding: 10px; gap: 6px 10px; }
+  .dl-seite { grid-template-columns: calc(112*var(--e,1px)) minmax(0, 1fr); align-items: center; padding: calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)) calc(10*var(--e,1px)); }
   .dl-seite-text { display: contents; }
-  .dl-seite-bild { grid-row: 1; grid-column: 1; padding: 3px; }
+  .dl-seite-bild { grid-row: 1; grid-column: 1; padding: calc(3*var(--e,1px)); }
   .dl-seite-name { grid-row: 1; grid-column: 2; }
   .dl-seite-kern, .dl-seite-grund { grid-column: 1 / -1; }
-  .dl-seite-kern { font-size: 20px; padding: 6px 10px; }
-  .dl-vorhang { padding: 8px; }
-  .dl-vorhang-inhalt { gap: 8px; padding: 12px 10px; }
+  .dl-seite-kern { font-size: calc(20*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(10*var(--e,1px)); }
+  .dl-vorhang { padding: calc(8*var(--e,1px)); }
+  .dl-vorhang-inhalt { gap: calc(8*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(10*var(--e,1px)); }
   .dl-vorhang-inhalt > .dl-nummer { display: none; }
-  .dl-vorhang-inhalt .ms-frage { font-size: 22px; margin: 6px 52px 0; }
-  .dl-seite-kern .ms-sym { width: 20px; height: 20px; }
-  .dl-seite-grund { font-size: 16px; }
+  .dl-vorhang-inhalt .ms-frage { font-size: calc(22*var(--e,1px)); margin: calc(6*var(--e,1px)) calc(52*var(--e,1px)) 0; }
+  .dl-seite-kern .ms-sym { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
+  .dl-seite-grund { font-size: calc(16*var(--e,1px)); }
 }
 
 /* ---------- Schmale Geräte: das Spiel nimmt die ganze Bildschirmhöhe, die Seite darüber rollt weg ---------- */
 @media (max-width: 699px) {
-  .ms { height: var(--ms-hoehe, max(720px, calc(100svh - 16px))); }
-  [data-minispiel], [data-minispiel-flaeche] { min-height: var(--ms-hoehe, max(720px, calc(100svh - 16px))); }
+  .ms { height: var(--ms-hoehe, max(calc(720*var(--e,1px)), calc(100svh - calc(16*var(--e,1px))))); }
+  [data-minispiel], [data-minispiel-flaeche] { min-height: var(--ms-hoehe, max(calc(720*var(--e,1px)), calc(100svh - calc(16*var(--e,1px))))); }
 }
 
 /* ---------- Kleine Spielflächen ---------- */
 @container (max-width: 520px) {
-  .ms-frage { font-size: 24px; }
-  .ms-satz, .ms-item-saetze p { font-size: 17px; }
-  .ms-haupt { font-size: 20px; padding: 0 16px; }
-  .ms-figur { width: 52px; height: 52px; }
-  .ms-item { grid-template-columns: 84px minmax(0, 1fr); }
-  .ms-aufkleber { width: 84px; height: 84px; }
-  .ms-wertpille { font-size: 22px; }
-  .pz-siegel { width: 64px; height: 64px; }
+  .ms-frage { font-size: calc(24*var(--e,1px)); }
+  .ms-satz, .ms-item-saetze p { font-size: calc(17*var(--e,1px)); }
+  .ms-haupt { font-size: calc(20*var(--e,1px)); padding: 0 calc(16*var(--e,1px)); }
+  .ms-figur { width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); }
+  .ms-item { grid-template-columns: calc(84*var(--e,1px)) minmax(0, 1fr); }
+  .ms-aufkleber { width: calc(84*var(--e,1px)); height: calc(84*var(--e,1px)); }
+  .ms-wertpille { font-size: calc(22*var(--e,1px)); }
+  .pz-siegel { width: calc(64*var(--e,1px)); height: calc(64*var(--e,1px)); }
   .ms-marke--geschoss { display: none; }
-  .pz-stein { min-width: 76px; min-height: 92px; }
-  .dl-wahl-satz { font-size: 16px; }
-  .dl-saeule { min-width: 112px; padding: 6px 10px; }
+  .pz-stein { min-width: calc(76*var(--e,1px)); min-height: calc(92*var(--e,1px)); }
+  .dl-wahl-satz { font-size: calc(16*var(--e,1px)); }
 }
 @container (max-height: 640px) {
-  .ms-tafel { padding: 10px 14px 12px; }
-  .ms-frage { font-size: 22px; }
+  .ms-tafel { padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)) calc(12*var(--e,1px)); }
+  .ms-frage { font-size: calc(22*var(--e,1px)); }
 }
 
 /* ---------- Bewegung, Kontrast, Druck ---------- */
@@ -615,14 +824,15 @@
   .ms-winken { animation: none !important; }
 }
 @media (forced-colors: active) {
-  .ms-haupt, .ms-neben, .ms-rund, .dl-zahl, .dl-wahl, .pz-ziel, .ms-eimer, .ms-skala { border: 3px solid ButtonText; forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
-  .dl-wahl[aria-checked="true"], .dl-zahl[aria-checked="true"], .pz-stein[aria-pressed="true"], .pz-ziel--bereit { outline: 4px solid Highlight; }
+  .ms-haupt, .ms-neben, .ms-rund, .dl-zahl, .dl-wahl, .pz-ziel, .ms-eimer, .ms-skala { border: calc(3*var(--e,1px)) solid ButtonText; forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
+  .dl-wahl[aria-checked="true"], .dl-zahl[aria-checked="true"], .pz-stein[aria-pressed="true"], .pz-ziel--bereit { outline: calc(4*var(--e,1px)) solid Highlight; }
+  .dl-saeule-balken { forced-color-adjust: none; background: CanvasText; }
   .pz-zone { stroke: CanvasText; }
   .ms-wort--an { background: Highlight; color: HighlightText; }
-  .ms-vorlesen[aria-pressed="true"] { background: Highlight; color: HighlightText; outline: 3px solid Highlight; }
+  .ms-vorlesen[aria-pressed="true"] { background: Highlight; color: HighlightText; outline: calc(3*var(--e,1px)) solid Highlight; }
 }
 @media print {
-  .ms { height: auto; min-height: 0; overflow: visible; border: 1px solid #000; }
+  .ms { height: auto; min-height: 0; overflow: visible; border: calc(1*var(--e,1px)) solid #000; }
   .ms-feld, .ms-kopf, .ms-leiste, .dl-vorhang, .ms-vorlesen { display: none !important; }
   .ms-seite, .ms[data-lage="quer"] .ms-seite { position: static; width: auto; box-shadow: none; }
 }
@@ -633,3 +843,180 @@
 .sz-fern-dach { fill: color-mix(in oklab, var(--farbe-kicker) 55%, var(--farbe-flaeche)); }
 .sz-fern-fenster { fill: color-mix(in oklab, var(--farbe-tinte) 30%, var(--farbe-flaeche)); }
 .sz-fern-baum { fill: color-mix(in oklab, var(--farbe-gruen) 45%, var(--farbe-flaeche)); }
+/* Pause: Karte über dem ruhenden Spiel; Weiter spielen ist die Hauptaktion */
+.ms-pause { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: calc(16*var(--e,1px));
+  background: color-mix(in srgb, var(--farbe-tinte) 55%, transparent); }
+.ms-pause[hidden] { display: none; }
+.ms-pause-karte { display: grid; gap: calc(12*var(--e,1px)); justify-items: start; max-width: calc(420*var(--e,1px)); padding: calc(22*var(--e,1px)) calc(24*var(--e,1px)); border-radius: calc(20*var(--e,1px));
+  background: var(--ms-karte); color: var(--farbe-tinte); border: var(--tafel-rand, calc(3*var(--e,1px)) solid var(--farbe-tinte)); box-shadow: 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte); }
+.ms[data-zustand="geschafft"] .ms-pause-knopf { display: none; } /* in der Auflösung bleibt Pause */
+/* Zwischenstand: Hinweis „Ihr spielt weiter …“ mit Neu anfangen */
+.ms-weiter { display: flex; align-items: center; justify-content: space-between; gap: calc(8*var(--e,1px)); margin-top: calc(6*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(6*var(--e,1px)) calc(6*var(--e,1px)) calc(12*var(--e,1px)); font-size: calc(15*var(--e,1px)); }
+.ms-weiter .ms-neben { min-height: calc(44*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); font-size: calc(15*var(--e,1px)); flex: none; }
+.ms-weiter .ms-neben .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); }
+/* Handy hoch und knapp: Aufgabenkarte dicht, damit Spielfeld, Spielsteine und Hauptaktion zusammen im Bild stehen */
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-figur { display: none; }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-seite { gap: calc(8*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-frage { font-size: calc(22*var(--e,1px)); }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-satz { font-size: calc(16*var(--e,1px)); line-height: 1.35; }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-kicker { font-size: calc(13*var(--e,1px)); margin-bottom: calc(2*var(--e,1px)); }
+.ms[data-lage="hoch"][data-knapp="ja"] .pz-siegel { width: calc(56*var(--e,1px)); height: calc(56*var(--e,1px)); }
+.ms[data-lage="hoch"][data-knapp="ja"] .pz-stein { min-height: 0; }
+.ms[data-lage="hoch"][data-knapp="ja"] .ms-quelle { font-size: calc(13*var(--e,1px)); line-height: 1.3; }
+/* Flache Handys (320 × 640): Kicker weg, Regler und Knopf kleiner, damit die Hauptaktion näher an das Spielfeld rückt */
+@media (max-height: 700px) {
+  .ms[data-lage="hoch"][data-knapp="ja"] .ms-kicker { display: none; }
+  .ms[data-lage="hoch"][data-knapp="ja"] .ms-satz { font-size: calc(15*var(--e,1px)); margin-top: calc(2*var(--e,1px)); }
+  .ms[data-lage="hoch"][data-knapp="ja"] .ms-regler { grid-template-columns: calc(52*var(--e,1px)) minmax(0, 1fr) calc(52*var(--e,1px)); }
+  .ms[data-lage="hoch"][data-knapp="ja"] .ms-regler .ms-rund { width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); }
+  .ms[data-lage="hoch"][data-knapp="ja"] .ms-haupt { min-height: calc(52*var(--e,1px)); }
+}
+/* Schmale Handys: Kopf mit Pause, Tipp und „Wer ist dran?“ in einer Zeile */
+@container (max-width: 360px) {
+  .ms-kopf .ms-rund { width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); }
+  .ms-kopf-gruppe { gap: calc(8*var(--e,1px)); }
+  .ms-wer { font-size: calc(15*var(--e,1px)); }
+}
+
+/* ---------- Gestauchte Skala am Handy (Brunnen 390 px, Sichtprüfung 17.12.2026): kleiner Eimer, Schilder in Bildpunkten ---------- */
+/* Eimer und Blüte im Maßstab der Szene: gezeichnet nur so groß wie --ms-eimer-bild (schaetzfrage.js, aus Metern), am Seil bzw.
+   Maßband; die Greiffläche bleibt 48 px groß und unsichtbar, beim Fokus mit Ring. */
+.ms--schaetzfrage .ms-eimer {
+  width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); padding: 0; display: grid; place-items: center; background: none; border: 0; border-radius: 50%;
+  box-shadow: none;
+}
+.ms--schaetzfrage .ms-eimer svg { width: var(--ms-eimer-bild, calc(28*var(--e,1px))); height: var(--ms-eimer-bild, calc(28*var(--e,1px))); filter: drop-shadow(0 calc(1*var(--e,1px)) calc(1.5*var(--e,1px)) rgb(0 0 0 / .55)); }
+.ms--schaetzfrage .ms-eimer .ak-grund { display: none; }
+.ms--schaetzfrage .ms-eimer:focus-visible { outline: calc(3*var(--e,1px)) solid var(--farbe-tinte); outline-offset: calc(-3*var(--e,1px)); box-shadow: 0 0 0 calc(3*var(--e,1px)) var(--farbe-akzent); }
+.ms--schaetzfrage .ms-eimer--gezogen { box-shadow: 0 0 0 calc(3*var(--e,1px)) var(--farbe-akzent); }
+.ms--schaetzfrage .ms-eimer[aria-disabled="true"] { box-shadow: none; }
+.ms--schaetzfrage[data-lage="hoch"] .ms-wertpille { translate: -72% calc(28*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="hoch"] .ms-wertpille--drueber { translate: -72% calc(-100% - calc(28*var(--e,1px))); }
+.ms--schaetzfrage[data-lage="hoch"][data-skala-eng] .ms-wertpille.ms-wertpille--links { translate: calc(-100% - calc(26*var(--e,1px))) -50%; }
+.ms-skala-zahl.ms-skala-zahl--aus { visibility: hidden !important; }
+.ms-schaetzlinie--links-oben .ms-schaetzlinie-text { top: auto; bottom: calc(6*var(--e,1px)); translate: none; }
+.ms-schaetzlinie--links-unten .ms-schaetzlinie-text { top: calc(6*var(--e,1px)); translate: none; }
+.ms-abstand--still .ms-abstand-zahl { display: none; }
+/* Dunkelfeld über Schacht und Wasser weich statt als Kasten (Längen in Metern der Szene) */
+/* Gezeichneter Schacht vor der Auflösung (szenen.js schachtDeckel, 17.12.2026): harte Kanten, Kontur in Tinte wie die Szene */
+.sz-schachtdeckel .sz-futter, .sz-schachtdeckel .sz-roehre { stroke: var(--farbe-tinte); stroke-width: 2.5; }
+.sz-schachtdeckel .sz-mauerkante { fill: #d9c9a6; stroke: var(--farbe-tinte); stroke-width: 2.5; }
+.sz-schachtdeckel .sz-schicht { fill: none; stroke: rgb(30 18 8 / .35); stroke-width: 2; stroke-dasharray: 14 8; }
+
+/* ---------- Schätzfrage quer: Bodenleiste statt Seitenkarte ----------
+   Links Ruprecht mit Frage und Satz, rechts Regler und Hauptknopf; die Szene darüber bekommt die ganze Breite. Gleicher Aufbau in
+   allen Phasen; nach dem Einsammeln wächst die Leiste um die Fundstück-Karte. */
+.ms--schaetzfrage[data-lage="quer"] .ms-seite {
+  left: 50%; right: auto; top: auto; bottom: var(--ms-rand); translate: -50% 0; width: min(calc(1180*var(--e,1px)), calc(100% - 2 * var(--ms-rand)));
+  max-height: calc(100% - var(--ms-kopf-top, calc(12*var(--e,1px))) - calc(90*var(--e,1px)));
+  flex-direction: row; align-items: center; justify-content: space-between; gap: calc(22*var(--e,1px)); padding: calc(14*var(--e,1px)) calc(18*var(--e,1px)) calc(14*var(--e,1px)) calc(16*var(--e,1px));
+}
+.ms--schaetzfrage[data-lage="quer"] .ms-tafel { flex: 1 1 auto; min-width: 0; align-items: center; }
+.ms--schaetzfrage[data-lage="quer"] .ms-figur { width: calc(56*var(--e,1px)); height: calc(56*var(--e,1px)); align-self: center; }
+.ms--schaetzfrage[data-lage="quer"] .ms-frage { font-size: clamp(calc(22*var(--e,1px)), 2.1cqw, calc(28*var(--e,1px))); margin-bottom: calc(2*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-satz { margin-top: calc(2*var(--e,1px)); font-size: calc(17*var(--e,1px)); max-width: 62ch; }
+.ms--schaetzfrage[data-lage="quer"] .ms-kicker { margin-bottom: calc(2*var(--e,1px)); font-size: calc(13*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-leiste { flex: none; display: grid; grid-template-columns: auto auto; grid-template-areas: "regler knoepfe" "quelle quelle";
+  align-items: center; gap: calc(6*var(--e,1px)) calc(18*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-area: regler; }
+.ms--schaetzfrage[data-lage="quer"] .ms-knoepfe { grid-area: knoepfe; flex-wrap: nowrap; }
+.ms--schaetzfrage[data-lage="quer"] .ms-knoepfe .ms-haupt { min-width: calc(250*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-quelle { grid-area: quelle; justify-self: end; font-size: calc(13*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-regler[hidden] + .ms-knoepfe { grid-column: 1 / -1; }
+.ms--schaetzfrage[data-lage="quer"][data-zustand="geschafft"] .ms-seite { top: auto; }
+.ms--schaetzfrage[data-lage="quer"] .ms-sprech > .ms-vorlesen { top: 50%; translate: 0 -50%; }
+.ms--schaetzfrage[data-lage="quer"] .ms-sprech { padding-right: calc(60*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-frage, .ms--schaetzfrage[data-lage="quer"] .ms-kicker { margin-right: 0; }
+.ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-template-columns: calc(64*var(--e,1px)) calc(116*var(--e,1px)) calc(64*var(--e,1px)); }
+/* Kamelie: die Blüte ist so groß wie eine Blüte im Bild; ein dünner Ring zeigt, wo man greift */
+.ms--schaetzfrage[data-szene="kamelie"] .ms-eimer::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); translate: -50% -50%;
+  border-radius: 50%; border: calc(2*var(--e,1px)) solid var(--farbe-flaeche); box-shadow: 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte); pointer-events: none; }
+.ms--schaetzfrage[data-szene="kamelie"] .ms-eimer[aria-disabled="true"]::before { display: none; }
+.ms--schaetzfrage[data-lage="hoch"][data-zustand="frage"] .ms-regler { display: none; } /* Handy: die Tafel nennt den Wert, der Knopf bleibt im Bild */
+.ms-wertpille[data-ziel]:not([data-ziel=""])::before { content: attr(data-ziel); display: block; font-family: var(--schrift-text); font-size: calc(13*var(--e,1px)); line-height: 1; margin-right: calc(2*var(--e,1px)); }
+.ms-wertpille[data-ziel]:not([data-ziel=""]) { flex-direction: column; align-items: flex-start; gap: calc(2*var(--e,1px)); padding-top: calc(5*var(--e,1px)); }
+/* kleine Handys (360 × 740): in Auflösung und Fundstück bleiben die Kernsätze, der Hauptknopf über der Leiste (vorgelesen wird alles) */
+@media (max-width: 699px) and (max-height: 780px) { .sw-station .ms-satz--neben { display: none; } }
+/* Beim Schätzen steht die Zahl rechts neben Eimer bzw. Blüte, nicht quer über Schacht oder Glashaus */
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-wertpille,
+.ms--schaetzfrage:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-wertpille--drueber { translate: calc(28*var(--e,1px)) -50%; }
+.ms--schaetzfrage[data-lage="hoch"]:not([data-zustand="aufloesung"]):not([data-zustand="geschafft"]) .ms-wertpille { font-size: calc(22*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)) calc(3*var(--e,1px)) calc(8*var(--e,1px)); }
+/* Eimer am Handy auffindbar: heller Rand um die Zeichnung im dunklen Schacht */
+.ms--schaetzfrage[data-szene="brunnen"] .ms-eimer svg { filter: drop-shadow(0 0 calc(1.2*var(--e,1px)) #FFF4D6) drop-shadow(0 0 calc(3*var(--e,1px)) rgb(255 244 214 / .85)) drop-shadow(0 calc(1*var(--e,1px)) calc(1.5*var(--e,1px)) rgb(0 0 0 / .55)); }
+/* Vorlesen-Knopf oben rechts in der Tafel verdeckt keinen Text */
+.ms[data-lage="hoch"] .ms-sprech > :not(.ms-vorlesen):nth-child(-n+2) { margin-right: calc(58*var(--e,1px)); }
+/* Grubenschacht: Schnittfenster im Gesamtbild hervorgehoben */
+.sz-schnittrahmen { fill: none; stroke: rgb(255 250 235 / .95); stroke-width: 2.5; stroke-dasharray: 10 6; filter: drop-shadow(0 0 calc(6*var(--e,1px)) rgb(255 236 170 / .9)); }
+@media (forced-colors: active) { .sz-schnittrahmen { stroke: CanvasText; filter: none; } }
+
+/* Legende des Burgberg-Plans: oben links im Plan, klein und ruhig; auf sehr kleinem Plan entfällt sie */
+.pz-legende {
+  position: absolute; left: calc(8*var(--e,1px)); top: calc(8*var(--e,1px)); margin: 0; padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)); list-style: none; display: grid; gap: calc(4*var(--e,1px));
+  background: color-mix(in oklab, var(--karte-land) 92%, transparent); border: calc(1.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(10*var(--e,1px));
+  font-size: clamp(calc(13*var(--e,1px)), 1.1cqw, calc(15*var(--e,1px))); line-height: 1.25; color: var(--karte-text); max-width: 46%;
+}
+.pz-legende li { display: flex; align-items: center; gap: calc(8*var(--e,1px)); }
+.pz-legende-zeichen { flex: none; width: calc(18*var(--e,1px)); height: calc(14*var(--e,1px)); }
+.pz-legende-zeichen--ziel { width: calc(14*var(--e,1px)); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte); border-radius: 50%; background: color-mix(in oklab, var(--karte-land) 60%, white); }
+.pz-legende-zeichen--grenze { height: 0; border-top: calc(2*var(--e,1px)) dashed var(--farbe-tinte); }
+.pz-legende-zeichen--bau { background: var(--emblem-dach); border: calc(1*var(--e,1px)) solid var(--farbe-tinte); }
+.ms[data-plan-klein] .pz-legende, .ms[data-plan-klein] .pz-ziel-name, .ms--puzzle[data-ausschnitt="nah"] .pz-legende-lang { display: none; }
+/* Enger Ausschnitt (Handy): Legende als Zeile unter dem Plan (puzzle.js ordnen hält den Platz frei); in der Auflösung stehen stattdessen die Namen */
+.ms--puzzle[data-ausschnitt="nah"]:not([data-plan-klein]) .pz-legende {
+  top: calc(100% + calc(8*var(--e,1px))); left: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); max-width: none;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: calc(2*var(--e,1px)) calc(12*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(8*var(--e,1px));
+}
+.ms--puzzle.pz--fertig[data-zustand] .pz-legende { display: none; }
+/* Vorlesen-Knopf oben rechts verdeckt weder Tafeltitel noch Arbeitssatz noch den ersten Satz der Sprechtafel */
+.dl-vorhang-inhalt > .dl-tafel-text { padding-inline: calc(64*var(--e,1px)); }
+.dl-vorhang-inhalt > .dl-tafel-text .ms-frage { margin-inline: 0; }
+.ms[data-lage="hoch"] .ms-sprech-inhalt > :nth-child(-n+2) { margin-right: calc(58*var(--e,1px)); }
+.ms--dilemma[data-lage="hoch"] .ms-sprech-inhalt > :nth-child(-n+2):not(.ms-item) { margin-right: calc(70*var(--e,1px)); }
+.ms--dilemma[data-lage="hoch"] .ms-sprech-inhalt > .ms-item { margin-right: 0; }
+.ms--dilemma[data-lage="quer"] .ms-sprech > .ms-kicker { margin-right: calc(70*var(--e,1px)); }
+.ms--dilemma .ms-item-text > .ms-item-name { margin-right: calc(68*var(--e,1px)); font-size: calc(24*var(--e,1px)); hyphenate-limit-chars: 12 5 5; }
+/* schmal: Titel und Arbeitszeile links, der Vorlesen-Knopf rechts hat seinen eigenen Platz */
+@container (max-width: 520px) {
+  .dl-vorhang-inhalt > .dl-tafel-text { justify-self: stretch; align-content: center; min-height: calc(70*var(--e,1px)); text-align: left; padding-inline: calc(6*var(--e,1px)) calc(70*var(--e,1px)); }
+  .dl-vorhang-inhalt > .dl-tafel-text .ms-frage { margin: 0; }
+  /* schmale Karte: Zahl über Minus und Plus */
+  .dl-zaehler { grid-template-columns: auto auto; justify-content: space-evenly; gap: calc(4*var(--e,1px)); }
+  .dl-zaehler-zahl { grid-column: 1 / -1; order: -1; font-size: calc(32*var(--e,1px)); }
+  .dl-zaehler .ms-rund { width: calc(60*var(--e,1px)); height: calc(60*var(--e,1px)); }
+  .dl-saeule { width: calc(112*var(--e,1px)); }
+  .dl-wort { font-size: calc(17*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)); margin-top: calc(6*var(--e,1px)); }
+}
+/* flach (Handy quer): jede Tafel und die Spalte passen ohne Rollen; Bild links neben dem Text, beide Knöpfe in einer Zeile */
+@container (max-height: 430px) {
+  .ms--dilemma .ms-seite > .ms-wer, .ms--dilemma .dl-vorhang-inhalt > .dl-nummer { display: none; }
+  .ms--dilemma .dl-vorhang-inhalt { gap: 8px; padding: 8px 14px 12px; }
+  .ms--dilemma .dl-tun { margin-top: 2px; font-size: 16px; }
+  .ms--dilemma .dl-vorhang-inhalt > .ms-vorlesen { top: 6px; right: 10px; }
+  .ms--dilemma .dl-seiten .dl-seite { grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+  .ms--dilemma .dl-seiten .dl-seite-bild { display: block; padding: 3px; }
+  .ms--dilemma .dl-seiten .dl-seite-text { gap: 2px; }
+  .ms--dilemma .dl-seiten .dl-seite-text .dl-seite-kern { font-size: 18px; }
+  .ms--dilemma .dl-zettel { font-size: 14px; }
+  .ms--dilemma .dl-brief { width: min(100%, 560px); grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 18px; }
+  .ms--dilemma .dl-brief p { grid-column: 1 / -1; font-size: 18px; line-height: 1.3; }
+  .ms--dilemma .dl-brief .dl-brief-gruss { grid-column: 2; grid-row: 4; }
+  .ms--dilemma .dl-brief .dl-brief-vermerk { grid-column: 1; grid-row: 4; align-self: center; border: 0; padding: 0; font-size: 14px; }
+  .ms--dilemma .dl-wahl:has(.dl-wahl-bild) { grid-template-columns: 100px minmax(0, 1fr); grid-template-rows: none; column-gap: 10px; align-content: center; }
+  .ms--dilemma .dl-wahl:has(.dl-wahl-bild) > * { grid-column: 2; }
+  .ms--dilemma .dl-wahl:has(.dl-wahl-bild) > .dl-wahl-bild { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 100px; }
+  .ms--dilemma .dl-wahl { padding: 8px 10px 10px; gap: 2px; }
+  .ms--dilemma .dl-zaehler { width: min(100%, 220px); margin-top: 2px; }
+  .ms--dilemma .dl-fuss { display: flex; justify-content: center; gap: 12px; }
+  .ms--dilemma .dl-fuss .ms-haupt { width: 300px; }
+  .ms--dilemma .dl-fuss .ms-neben { min-height: 48px; font-size: 16px; padding: 0 12px; }
+  .ms--dilemma:is([data-zustand="folge"], [data-zustand="wirklich"]) .ms-figur, .ms--dilemma:is([data-zustand="folge"], [data-zustand="wirklich"], [data-zustand="geschafft"]) .ms-quelle { display: none; }
+  .ms--dilemma:is([data-zustand="folge"], [data-zustand="wirklich"]) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+  .ms--dilemma .dl-wort { font-size: 15px; line-height: 1.3; padding: 6px 10px; margin-top: 6px; }
+  .ms--dilemma .dl-stand { gap: 8px; padding: 6px 8px; }
+  .ms--dilemma .dl-saeule { width: 80px; }
+  .ms--dilemma .dl-saeule-balken { width: 48px; }
+  .ms--dilemma .dl-saeule-name { font-size: 14px; }
+}
+/* Langer Fundstück-Name läuft nicht unter den Vorlesen-Knopf */
+.ms-item-text > .ms-item-name { hyphens: auto; overflow-wrap: break-word; font-size: clamp(calc(20*var(--e,1px)), 3cqw, calc(32*var(--e,1px))); }

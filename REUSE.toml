@@ -37,7 +37,7 @@ SPDX-License-Identifier = "OFL-1.1"
 
 # Aus Geodaten des GeoSN abgeleitete Ansichten (Datenlizenz Deutschland – Namensnennung 2.0, Daten verändert)
 [[annotations]]
-path = "app/bild/3d/**"
+path = ["app/bild/3d/karte-*.webp", "app/bild/3d/start-*.webp", "app/bild/3d/schnitt-*.webp", "app/bild/szene/grubenschacht.webp", "app/bild/verwaltung/ort-albrechtsburg*.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)"]
 SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0"
@@ -48,6 +48,26 @@ path = "app/spiele/daten/burgberg.js"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)", "OpenStreetMap-Mitwirkende"]
 SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0 AND ODbL-1.0"
+
+# Nach freien Fotos (Wikimedia Commons) gemalte Ortsbilder, Nachweise in THIRD-PARTY.md
+[[annotations]]
+path = ["app/bild/szene/burgbrunnen.webp", "app/bild/verwaltung/ort-stolpen*.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: BaiJo (CC BY 4.0)", "Fotovorlage: Rigorius (CC BY-SA 4.0)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["app/bild/szene/kamelienhaus*.webp", "app/bild/szene/schlosspark.webp", "app/bild/verwaltung/ort-pillnitz*.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Kiraki Solutions UG (haftungsbeschränkt)"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Gemalte Sachsen-Karte, Umriss aus VG250 des BKG (Daten verändert)
+[[annotations]]
+path = "app/bild/karte/*.webp"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Bundesamt für Kartographie und Geodäsie (BKG) 2026"]
+SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0"
 
 # Umriss Sachsen aus VG250 des BKG (Daten verändert)
 [[annotations]]

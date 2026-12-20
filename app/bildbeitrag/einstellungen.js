@@ -1,6 +1,5 @@
 /* klasseSachsen · Einstellungen der Gruppe (A21), synchron im Kopf, damit nichts aufblitzt.
-   Setzt an <html> data-einst-<name> und speichert in localStorage „klassesachsen-einstellungen“.
-   Schnittstelle für alle Teile: _zwischenstand/schnittstellen.md (Teil D, Einstellungen). */
+   Setzt an <html> data-einst-<name> und speichert in localStorage „klassesachsen-einstellungen“. */
 (function () {
   'use strict';
   var SCHLUESSEL = 'klassesachsen-einstellungen';
@@ -8,7 +7,7 @@
     vorlesen: ['an', 'aus'], allesvorlesen: ['aus', 'an'], vorlesetempo: ['normal', 'langsam', 'schnell'], sprache: ['normal', 'einfach'],
     kontrast: ['normal', 'hoch'], schrift: ['normal', 'gross', 'sehr-gross'], tempo: ['normal', 'ruhig', 'flott'], bewegung: ['voll', 'ruhig'],
   };
-  // Vorlesen: Wörter je Minute (SPRACHE-ZIELGRUPPE V3); Spieltempo: Faktor auf Warte- und Bewegungszeiten im Spiel
+  // Vorlesen: Wörter je Minute; Spieltempo: Faktor auf Warte- und Bewegungszeiten im Spiel
   var WPM = { langsam: 100, normal: 130, schnell: 160 };
   var TEMPO = { ruhig: 1.5, normal: 1, flott: 0.75 };
 

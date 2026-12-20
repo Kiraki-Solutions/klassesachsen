@@ -1,0 +1,190 @@
+/* ==========================================================================================================
+   klasseSachsen · Minispiele Suchbild und Zuordnen gegen die Uhr (17.12.2026, Suchbild randlos und Lückensätze 20.12.2026)
+   Gleiche Bausteine wie minispiele.css (Rahmen, Tafel, Leiste, Knöpfe), nur Variablen aus stil/erscheinungsbild.css. Bilder nur in
+   App-Malweise. Bewegung höchstens 280 ms, bei reduzierter Bewegung ruhig. Ziele mindestens 48 px hoch.
+   ========================================================================================================== */
+
+/* ---------- Suchbild: das Bild füllt die ganze Spielfläche, Lage und Größe rechnet suchbild.js ordnen() ---------- */
+.ms--suchbild .ms-feld { overflow: hidden; }
+.sb-bild { position: absolute; overflow: hidden; cursor: crosshair; }
+.sb-bild img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.sb-bereit .sb-bild { transition: left var(--ms-dauer) ease-out, top var(--ms-dauer) ease-out, width var(--ms-dauer) ease-out, height var(--ms-dauer) ease-out; }
+.sb-bereit .sb-marke { transition: left var(--ms-dauer) ease-out, top var(--ms-dauer) ease-out; }
+/* Stellen: unsichtbar bis zum Fokus (Tastatur); der Zeiger verrät nichts (gleich über dem ganzen Bild) */
+.sb-stelle { position: absolute; margin: 0; padding: 0; border: 0; background: transparent; cursor: crosshair; border-radius: calc(12*var(--e,1px)); -webkit-tap-highlight-color: transparent; }
+.sb-stelle[data-ding] { z-index: 1; }
+.sb-stelle:focus-visible { outline: calc(4*var(--e,1px)) solid var(--fokus, var(--farbe-tinte)); outline-offset: calc(-4*var(--e,1px)); box-shadow: inset 0 0 0 calc(8*var(--e,1px)) var(--fokus-hof, rgb(255 255 255 / .6)); }
+
+/* Fund: Ring um das Ding, Name als Schild; frühere Funde bleiben als kleiner Haken, in der Auflösung stehen wieder alle Namen */
+.sb-ring {
+  position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; border: calc(5*var(--e,1px)) solid var(--farbe-akzent);
+  box-shadow: 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte);
+  animation: sb-auf var(--ms-dauer) ease-out both;
+}
+.sb-ring[data-ding="2"] { border-radius: calc(26*var(--e,1px)); }
+.sb-ebene, .sb-dunkel { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sb-marke {
+  position: absolute; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: calc(4*var(--e,1px));
+  padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)) calc(4*var(--e,1px)) calc(7*var(--e,1px)); border-radius: calc(999*var(--e,1px));
+  background: var(--farbe-akzent); color: var(--farbe-tinte); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
+  font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); line-height: 1.2; white-space: nowrap;
+  animation: sb-auf var(--ms-dauer) ease-out both;
+}
+.sb-marke .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); stroke-width: 3; }
+.ms[data-zustand="suchen"] .sb-marke, .ms[data-zustand="gefunden"] .sb-marke:not(.sb-marke--neu) { padding: calc(4*var(--e,1px)); }
+.ms[data-zustand="suchen"] .sb-marke span, .ms[data-zustand="gefunden"] .sb-marke:not(.sb-marke--neu) span { display: none; }
+.ms[data-zustand="geschafft"] .sb-ebene { visibility: hidden; }
+
+/* Antwort am Tipport: Ring an der Stelle, darüber ein Satz */
+.sb-tipp {
+  position: absolute; width: calc(40*var(--e,1px)); height: calc(40*var(--e,1px)); margin: calc(-20*var(--e,1px)) 0 0 calc(-20*var(--e,1px)); border-radius: 50%;
+  border: calc(4*var(--e,1px)) solid var(--farbe-flaeche); box-shadow: 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte);
+  animation: sb-tipp var(--ms-dauer) ease-out both;
+}
+.sb-antwort {
+  position: absolute; z-index: 3; margin: 0; width: max-content; max-width: min(calc(270*var(--e,1px)), 78%); padding: calc(8*var(--e,1px)) calc(14*var(--e,1px));
+  background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(16*var(--e,1px));
+  box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte); font-size: calc(17*var(--e,1px)); line-height: 1.3; font-weight: var(--schrift-text-gewicht-stark);
+  animation: sb-auf var(--ms-dauer) ease-out both;
+}
+/* letzte Hilfe: nur die Gegend bleibt hell */
+.sb-gegend {
+  position: absolute; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--farbe-tinte) 48%, transparent);
+  animation: sb-ein var(--ms-dauer) ease-out both;
+}
+.sb-gegend--band { border-radius: calc(26*var(--e,1px)); }
+.sb-bild [hidden], .sb-dunkel [hidden] { display: none; }
+@keyframes sb-auf { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@keyframes sb-tipp { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
+@keyframes sb-ein { from { opacity: 0; } to { opacity: 1; } }
+
+/* Leiste: Stand und Hilfe in einer Zeile */
+.sb-zeile { display: flex; align-items: center; justify-content: space-between; gap: calc(10*var(--e,1px)); flex-wrap: wrap; }
+.sb-zeile[hidden], .ms[data-zustand="leer"] .sb-zeile, .ms[data-zustand="geschafft"] .sb-zeile { display: none; }
+.ms--suchbild:not([data-zustand="suchen"]) .sb-hilfe { display: none; }
+.sb-hilfe { min-height: calc(48*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+.sb-hilfe--leer { visibility: hidden; }
+.sb-stand { display: flex; gap: calc(8*var(--e,1px)); margin: 0; }
+.sb-punkt {
+  display: inline-grid; place-items: center; width: calc(34*var(--e,1px)); height: calc(34*var(--e,1px)); border-radius: 50%;
+  border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px));
+}
+.sb-punkt .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); stroke-width: 3; }
+.sb-punkt--jetzt { background: var(--farbe-akzent-hell); }
+.sb-punkt--ja { background: var(--farbe-akzent); }
+/* Antwortzeile der Tafel: zwei Zeilen Platz, damit die Karte beim Tippen nicht springt */
+.ms--suchbild .ms-satz.sb-zeile-antwort { min-height: 2.7em; font-weight: var(--schrift-text-gewicht-stark); }
+
+/* ---------- Zuordnen gegen die Uhr: Wörter links, Sätze mit Lücke rechts ---------- */
+.zo-grund { position: absolute; inset: 0; overflow: hidden; }
+.zo-grund img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zo-buehne { position: absolute; display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); align-items: stretch; justify-content: safe center; }
+.zo-buehne > * { flex: 0 1 auto; min-height: 0; }
+.zo-uhr {
+  align-self: center; margin: 0; display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(14*var(--e,1px));
+  border-radius: calc(999*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark);
+  font-size: calc(18*var(--e,1px)); font-variant-numeric: tabular-nums;
+}
+.zo-buehne > .zo-uhr { flex: none; }
+.zo-uhr-sym { display: inline-flex; }
+.zo-brett {
+  display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: calc(12*var(--e,1px)); width: min(100%, calc(920*var(--e,1px))); align-self: center;
+  max-height: 100%; min-height: 0; padding: calc(12*var(--e,1px)); overflow: auto;
+  background: var(--ms-karte); background-image: var(--tafel-muster); background-size: calc(7*var(--e,1px)) calc(7*var(--e,1px));
+  border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten);
+}
+.zo-brett--zieht { overflow: visible; }
+.zo-spalte { display: grid; grid-auto-rows: minmax(calc(66*var(--e,1px)), 1fr); gap: calc(10*var(--e,1px)); }
+.zo-karte {
+  position: relative; display: flex; align-items: center; gap: calc(8*var(--e,1px)); min-width: 0; margin: 0; text-align: left; cursor: pointer;
+  padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)); background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
+  border-radius: calc(14*var(--e,1px)); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); font-size: calc(20*var(--e,1px)); line-height: 1.35;
+  transition: translate 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out, opacity 120ms ease-out;
+}
+.zo-karte--wort { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(21*var(--e,1px)); line-height: 1.2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zo-karte:disabled { cursor: default; }
+.zo-text { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.zo-karte--satz .zo-text { flex: 1; hyphens: manual; }
+/* Lücke: immer so breit wie das längste Wort (verrät nichts, Satz bricht beim Füllen nicht um) */
+.zo-luecke {
+  display: inline-block; box-sizing: border-box; min-width: calc(var(--zo-luecke, 16) * .56em + 1em); max-width: 100%; height: 1.5em; line-height: 1.3; vertical-align: middle; text-align: center; white-space: nowrap;
+  padding: 0 .4em; border: calc(2.5*var(--e,1px)) dashed var(--farbe-tinte); border-radius: calc(8*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
+  background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); transition: background-color 120ms ease-out;
+}
+.zo-ende { white-space: nowrap; }
+.zo-brett[data-gewaehlt="wort"] .zo-karte--satz:not(.zo-karte--fertig) .zo-luecke { background: var(--farbe-akzent-hell); }
+.zo-luecke.zo-luecke--falsch { border-style: solid; background: color-mix(in oklab, var(--farbe-kicker) 26%, var(--farbe-flaeche)); }
+@media (hover: hover) { .zo-karte:not(:disabled):not(.zo-karte--fertig):hover { background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); } }
+.zo-karte:focus-visible { outline: calc(4*var(--e,1px)) solid var(--fokus, var(--farbe-tinte)); outline-offset: calc(2*var(--e,1px)); }
+.zo-karte[aria-pressed="true"] { translate: 0 calc(-3*var(--e,1px)); background: var(--farbe-akzent-hell); box-shadow: 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte); }
+.zo-karte--zieht { z-index: 5; cursor: grabbing; pointer-events: none; transition: none; background: var(--farbe-akzent-hell); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
+.zo-karte--satz.zo-karte--ziel { background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-akzent), 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte); }
+/* Hilfe in Stufen */
+.zo-karte--blass:not(:has(.zo-luecke--falsch)) { opacity: .38; }
+.zo-karte--leuchtet { box-shadow: 0 0 0 calc(5*var(--e,1px)) var(--farbe-akzent), 0 calc(7*var(--e,1px)) 0 var(--farbe-tinte); }
+/* fertig: der Satz steht ganz da, das Wort links ist verbraucht (leerer Platz, nichts rutscht) */
+.zo-karte--fertig { cursor: default; box-shadow: none; translate: 0 calc(3*var(--e,1px)); }
+.zo-karte--wort.zo-karte--fertig { background: transparent; border-style: dashed; border-color: color-mix(in oklab, var(--farbe-tinte) 40%, transparent); color: color-mix(in oklab, var(--farbe-tinte) 45%, transparent); }
+.zo-karte--satz.zo-karte--fertig { background: color-mix(in oklab, var(--farbe-akzent-hell) 34%, var(--farbe-flaeche)); }
+.zo-karte--fertig .zo-luecke { min-width: 0; padding: 0 .35em; border-style: solid; background: var(--farbe-akzent); animation: sb-auf var(--ms-dauer) ease-out both; }
+/* Haken als kleine Marke auf der Ecke: er nimmt dem Satz keine Breite */
+.zo-haken { position: absolute; top: calc(-11*var(--e,1px)); right: calc(-9*var(--e,1px)); display: grid; place-items: center; width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); border-radius: 50%; background: var(--farbe-akzent); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); }
+.zo-haken .ms-sym { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); stroke-width: 3.6; }
+/* Auflösung: nur noch die fertigen Sätze, eine Spalte; die Zeit steht als Satz auf der Tafel */
+.ms--zuordnen[data-zustand="aufloesung"] .zo-spalte--woerter, .ms--zuordnen[data-zustand="geschafft"] .zo-spalte--woerter,
+.ms--zuordnen[data-zustand="aufloesung"] .zo-uhr, .ms--zuordnen[data-zustand="geschafft"] .zo-uhr { display: none; }
+.ms--zuordnen[data-zustand="aufloesung"] .zo-brett, .ms--zuordnen[data-zustand="geschafft"] .zo-brett { grid-template-columns: minmax(0, 1fr); width: min(100%, calc(700*var(--e,1px))); }
+
+/* Nur das Handy hoch setzt enger, damit alle fünf Sätze ohne Rollen passen; das iPad hochkant behält die großen Karten */
+@media (max-width: 699px) {
+  .ms--zuordnen[data-lage="hoch"] .zo-brett { padding: calc(7*var(--e,1px)); gap: calc(7*var(--e,1px)); grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="aufloesung"] .zo-brett { grid-template-columns: minmax(0, 1fr); }
+  .ms--zuordnen[data-lage="hoch"] .zo-spalte { gap: calc(7*var(--e,1px)); grid-auto-rows: minmax(calc(48*var(--e,1px)), 1fr); }
+  .ms--zuordnen[data-lage="hoch"] .zo-karte { font-size: calc(16*var(--e,1px)); line-height: 1.3; padding: calc(4*var(--e,1px)) calc(8*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-karte--wort { font-size: calc(16*var(--e,1px)); line-height: 1.15; }
+  /* Einstieg am Handy: nur der Auftrag steht auf der Karte, die Uhr erscheint mit dem Start; so liegt das ganze Brett frei */
+  .ms--zuordnen[data-lage="hoch"][data-zustand="leer"] .ms-satz--neben, .ms--zuordnen[data-lage="hoch"][data-zustand="leer"] .zo-uhr { display: none; }
+  .ms--zuordnen[data-lage="hoch"] .zo-uhr { font-size: calc(16*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(12*var(--e,1px)); }
+}
+
+/* Handy quer, Suchbild: die Aufgabe steht als Spalte bis an die Ränder, links davon gehört alles dem Bild (Domspitzen und Elbe zugleich) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sw-station .ms--suchbild.ms[data-lage="quer"][data-zustand] .ms-seite { right: 0; top: 0; bottom: 0; height: 100%; max-height: none; border-radius: calc(20*var(--e,1px)) 0 0 calc(20*var(--e,1px)); border-right: 0; border-top: 0; border-bottom: 0; }
+  .ms--suchbild .ms-wer { display: none; }
+  .ms--suchbild .sb-zeile { flex-wrap: nowrap; }
+  .ms--suchbild .sb-stand { gap: 6px; }
+  .ms--suchbild .sb-punkt { width: 28px; height: 28px; font-size: 14px; }
+  .ms--suchbild .sb-hilfe { min-height: 44px; padding: 0 12px; font-size: 15px; gap: 6px; }
+  .ms--suchbild .sb-antwort { font-size: 15px; }
+  /* Zuordnen: die Uhr steht unter der Tafel, so passen alle fünf Sätze ohne Rollen */
+  .ms--zuordnen[data-lage="quer"] .zo-uhr { position: absolute; left: calc(100% + 26px); bottom: 4px; font-size: 16px; }
+  .ms--zuordnen[data-lage="quer"][data-zustand="leer"] .zo-uhr { display: none; }
+  .ms--zuordnen[data-lage="quer"] .ms-item-text > .ms-item-name { margin-right: 48px; font-size: 18px; hyphens: manual; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-marke, .sb-ring, .sb-tipp, .sb-antwort, .sb-gegend, .zo-karte--fertig .zo-luecke { animation: none; }
+  .zo-karte, .zo-luecke, .sb-bereit .sb-bild, .sb-bereit .sb-marke { transition: none; }
+  .zo-karte[aria-pressed="true"], .zo-karte--fertig { translate: none; }
+}
+.ms--ruhig .sb-marke, .ms--ruhig .sb-ring, .ms--ruhig .sb-tipp, .ms--ruhig .sb-antwort, .ms--ruhig .sb-gegend { animation: none; }
+@media (forced-colors: active) {
+  .sb-ring { outline: calc(3*var(--e,1px)) solid Highlight; }
+  .zo-karte[aria-pressed="true"], .zo-karte--leuchtet, .zo-karte--ziel { outline: calc(3*var(--e,1px)) solid Highlight; }
+}
+
+/* Vorlese-Knopf oben rechts in der Tafel: der Text fließt um ihn herum, nie darunter (Durchspiel 390 px, 17.12.2026) */
+.ms--suchbild .ms-sprech-inhalt::before, .ms--zuordnen .ms-sprech-inhalt::before { content: ""; float: right; width: calc(66*var(--e,1px)); height: calc(44*var(--e,1px)); }
+.ms--suchbild[data-lage="quer"] .ms-frage, .ms--zuordnen[data-lage="quer"] .ms-frage { font-size: calc(27*var(--e,1px)); }
+/* quer ist die Überschrift größer: der Umfluss endet über der ersten Zeile des Texts */
+.ms--suchbild[data-lage="quer"] .ms-sprech-inhalt::before, .ms--zuordnen[data-lage="quer"] .ms-sprech-inhalt::before { height: calc(34*var(--e,1px)); }
+@media (orientation: landscape) and (max-height: 500px) { .ms--suchbild[data-lage="quer"] .ms-sprech-inhalt::before, .ms--zuordnen[data-lage="quer"] .ms-sprech-inhalt::before { height: 26px; } }
+.ms--suchbild .ms-sprech-inhalt > *, .ms--zuordnen .ms-sprech-inhalt > * { margin-right: 0; }
+.ms--suchbild .ms-sprech-inhalt .ms-frage, .ms--zuordnen .ms-sprech-inhalt .ms-frage { margin-right: 0; }
+.ms--suchbild[data-zustand="geschafft"] .ms-sprech-inhalt::before, .ms--zuordnen[data-zustand="geschafft"] .ms-sprech-inhalt::before { display: none; }
+
+/* Fundstück am Handy: die Fundstück-Tafel braucht fast die ganze Höhe; das gelöste Brett würde in den Rest
+   gequetscht und innen rollen. Darum tritt es zurück, das Ortsbild bleibt als Grund; die Sätze standen in der Auflösung davor. */
+.ms--zuordnen[data-lage="hoch"][data-zustand="geschafft"] .zo-buehne { visibility: hidden; }
+/* Name des Fundstücks bricht vor dem Vorlese-Knopf um, nicht darunter */
+.ms--suchbild .ms-item-text > .ms-item-name, .ms--zuordnen .ms-item-text > .ms-item-name { margin-right: calc(60*var(--e,1px)); font-size: calc(21*var(--e,1px)); line-height: 1.15; }

@@ -3,11 +3,12 @@
    Kein Name in Bild, Datei oder Angaben. Erzeugung regelbasiert im Browser (Regel „item-collage-1“), keine generative KI. */
 (function () {
   'use strict';
-  var I = window.klasseSachsenItems, C = window.klasseSachsenCollage;
+  var I = window.klasseSachsenItems, C = window.klasseSachsenCollage, A = window.klasseSachsenAntworten;
   var wurzel = document.querySelector('[data-freigabe]');
-  if (!I || !C || !wurzel) return;
+  if (!I || !C || !A || !wurzel) return;
   var BEITRAG = 'klassesachsen-beitrag', CODE = '3815';
-  var ZUSTAND = { wartet: 'Wartet auf Freigabe der Lehrkraft', freigegeben: 'Freigegeben. Euer Bild hängt in der Ausstellung.', zurueck: 'Zurückgegeben an die Gruppe' };
+  var ZUSTAND = { wartet: 'Wartet auf Freigabe der Lehrkraft', freigegeben: 'Freigegeben. In der App geht euer Bild jetzt an die Ausstellung.', zurueck: 'Zurückgegeben an die Gruppe' };
+  var TITEL = { wartet: 'Eure Lehrkraft gibt frei', freigegeben: 'Euer Bild ist freigegeben', zurueck: 'Euer Bild kam zurück' };
   var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
@@ -36,7 +37,7 @@
   }
 
   // ------------------------------------------------------------ Bild
-  // Vermerk „KI-erzeugt“ im Bild, nur bei KI-Bild (LV Z. 731)
+  // Vermerk „KI-erzeugt“ im Bild, nur bei KI-Bild
   function kiVermerk(ctx, S) {
     if (!beitrag.bauplan.ki) return;
     var h = Math.round(S * 0.05), b = Math.round(S * 0.24), x = S - b - Math.round(S * 0.03), y = S - h - Math.round(S * 0.03);
@@ -125,6 +126,7 @@
     wurzel.setAttribute('data-zustand', z);
     $('[data-zustand-text]').textContent = ZUSTAND[z];
     $$('[data-nur-zustand]').forEach(function (el) { el.hidden = el.getAttribute('data-nur-zustand') !== z; });
+    $('#titel').textContent = TITEL[z]; document.title = TITEL[z] + ' · klasseSachsen';
     uebertragungZeigen();
     if (z === 'zurueck') $('[data-hinweis-text]').textContent = beitrag.hinweis || '';
     $$('[data-werk-datum], [data-wand-datum]').forEach(function (el) { el.textContent = datum(beitrag.zeitpunkt); });
@@ -144,8 +146,11 @@
     var liste = $('[data-warte-liste]'), knopf = $('[data-jetzt-uebertragen]'), text = $('[data-uebertragung-text]');
     feld.setAttribute('data-wartet', wartet ? 'ja' : 'nein');
     if (beitrag.zustand === 'freigegeben') $('[data-zustand-text]').textContent = wartet ? 'Freigegeben. Es geht an die Ausstellung, sobald das Tablet Netz hat.' : ZUSTAND.freigegeben;
+    // Freigegeben steht schon in der Überschrift; die Zustandszeile bleibt nur, solange das Bild auf Netz wartet
+    $('[data-zustand-anzeige]').hidden = beitrag.zustand === 'freigegeben' && !wartet;
     text.textContent = wartet ? 'Wartet auf Netz: 1 Ergebnis ist auf dem Tablet gespeichert.'
-      : 'An die Ausstellung übertragen' + (u.zeitpunkt ? ' um ' + uhrzeit(u.zeitpunkt) : '') + '. Nichts wartet mehr.';
+      // Demonstrator ohne Server (Durchlauf 17.12.2026b, D5): ehrlich sagen, dass nichts übertragen wird; den ersten Teil sagt der Satz darüber
+      : 'In dieser Vorschau bleibt das Bild auf dem Gerät.';
     liste.hidden = !wartet; knopf.hidden = !wartet;
     liste.innerHTML = wartet ? '<li><b>Bild „Unser Bild von Sachsen“</b> · freigegeben um ' + uhrzeit(beitrag.freigabe ? beitrag.freigabe.zeitpunkt : beitrag.zeitpunkt) + '</li>' : '';
   }
@@ -159,17 +164,35 @@
     beitrag.uebertragung = { wartet: false, zeitpunkt: new Date().toISOString(), kennung: beitrag.kennung };
     schreiben();
     uebertragungZeigen();
-    melden('Übertragen. Euer Bild ist bei der Ausstellung.');
+    melden('In der App würde das Bild jetzt an die Ausstellung übertragen.');
   }
 
+  // Lehrkraft-Liste „Bildbeiträge“ (Durchlauf 17.12.2026b, Schritt 9): das freigegebene Bild als kleine Vorschau auf dem Gerät
+  function fuerLehrkraft() {
+    leinwand(640, 'image/webp', 0.82).then(function (b) {
+      var r = new FileReader();
+      r.onload = function () {
+        var st = window.klasseSachsenSpielstand, g = st && st.lesen ? (st.lesen().gruppe || {}) : {};
+        try { window.localStorage.setItem('klassesachsen-beitrag-lehrkraft', JSON.stringify({ kennung: beitrag.kennung, bild: r.result, team: g.name || '', zeit: new Date().toISOString() })); }
+        catch (fehler) { melden('Die Vorschau für die Lehrkraft ließ sich nicht speichern.'); }
+      };
+      r.readAsDataURL(b);
+    }, function () { melden('Die Vorschau für die Lehrkraft ließ sich nicht erzeugen.'); });
+  }
   function wechseln(z, extra, text) {
     beitrag.zustand = z; Object.assign(beitrag, extra || {});
     if (z === 'freigegeben') beitrag.uebertragung = navigator.onLine === false ? { wartet: true } : { wartet: false, zeitpunkt: new Date().toISOString(), kennung: beitrag.kennung };
     var ok = schreiben();
+    if (z === 'freigegeben') fuerLehrkraft(); else { try { window.localStorage.removeItem('klassesachsen-beitrag-lehrkraft'); } catch (fehler) { ok = false; } }
     zustandZeigen();
     melden(text + (ok ? '' : ' Speichern geht gerade nicht.'));
-    var ziel = document.querySelector('[data-nur-zustand="' + z + '"] .bb-ergebnis-satz');
-    if (ziel) { ziel.setAttribute('tabindex', '-1'); ziel.focus(); }
+    // Höhepunkt: Überschrift im Fokus, Bild im Fenster; bei der Freigabe hängt sich das Bild einmal kurz ein (Bewegung nur im CSS,
+    // bei reduzierter Bewegung steht es sofort). Am Computer steht beides schon im Fenster, dort wird nicht gescrollt.
+    wurzel.toggleAttribute('data-gerade-frei', z === 'freigegeben');
+    var titel = $('#titel'), stueck = $('.bb-bilderrahmen');
+    titel.setAttribute('tabindex', '-1'); titel.focus({ preventScroll: true });
+    var r = stueck.getBoundingClientRect(), t = titel.getBoundingClientRect();
+    if (r.top < 0 || t.top < 0 || Math.max(r.bottom, t.bottom) > window.innerHeight) stueck.scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
   function pruefen(mitCode) {
@@ -200,6 +223,14 @@
     } else if (b.hasAttribute('data-jetzt-uebertragen')) uebertragen(true);
     else if (b.hasAttribute('data-laden')) laden(b.getAttribute('data-laden'));
   });
+  // „In der Ausstellung ansehen“: zum eigenen Bild an der Wand, auch wenn die Wand seitlich weiterläuft (Handy)
+  $('[data-zur-ausstellung]').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var kopf = $('#galerie-titel'), wand = $('[data-wand]'), unser = $('[data-wand-unser]');
+    wand.scrollLeft += unser.getBoundingClientRect().left + unser.offsetWidth / 2 - wand.getBoundingClientRect().left - wand.clientWidth / 2;
+    $('[data-galerie]').scrollIntoView({ behavior: 'auto', block: 'start' });
+    kopf.focus({ preventScroll: true });
+  });
   function pruefenCode() {
     var feld = $('#freigabe-code'), fehler = $('[data-code-fehler]');
     if (feld.value.trim() === CODE) return true;
@@ -212,5 +243,9 @@
   window.klasseSachsenFreigabe = { datei: datei, angaben: angaben };
   zustandZeigen();
   uebertragen(false);
+  A.zeigen(beitrag.bauplan);
+  var grund = A.mitteSatz(beitrag.bauplan);
+  $('[data-werk-mitte]').textContent = grund; $('[data-werk-mitte-zeile]').hidden = !grund;
+  if (!beitrag.beispiel) bildZeigen(); // eigenes Bild: Form sofort, nie zuerst das Beispielbild
   C.bilderLaden(beitrag.bauplan).then(function (b) { bilder = b; return bildZeigen(); }).catch(function () { melden('Das Bild lädt nicht. Ihr seht das gespeicherte Bild.'); });
 })();

@@ -1,5 +1,5 @@
 // klasseSachsen · Bereich „Für Lehrkräfte“: Ablauf und Material (Zeitbaukasten), Gruppen und Codes, Bildbeiträge.
-// Ton: neutral und knapp wie die Vorbilder (Apple Classroom, Kahoot); keine Leistungsdaten je Gruppe (BI 8 F 180, F 191).
+// Ton: neutral und knapp wie die Vorbilder (Apple Classroom, Kahoot); keine Leistungsdaten je Gruppe.
 import {
   esc, icon, kopfzeile, haupt, hauptLink, neben, nebenLink, knopf, feld, fehlerliste, abschnitt, dialog, sticker, beitragsbild, item,
 } from './bausteine.mjs';
@@ -12,15 +12,42 @@ const uhr = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0'
 const ART_ICON = { start: 'qr', bild: 'bild', freigabe: 'haken', pause: 'uhr', weg: 'karte', gespraech: 'hilfe' };
 
 /** Ablauf eines Zeitrahmens als Daten: Server zeichnet den gewählten Plan, verwaltung-aktionen.js die übrigen beim Umschalten */
+/* Roter Faden oben auf jeder Lehrkraft-Seite. Freigabe durch die Lehrperson am Gerät; kein Dashboard, nur Freigabe; Klassencode, Teamname
+   durch die Lehrkraft, keine Konten, keine Namen.
+   Anmeldung: Schullogin/SaxSVS als Service Provider Interface. */
+const WEG = [
+  { id: 'ablauf', titel: 'Zeit wählen', satz: 'Unterrichtsstunde, Projekttag oder Ausflug. Der Ablauf mit Uhrzeiten passt sich an.', link: ['Ablauf ansehen', 'lehrkraft.html'], bild: ['bild/verwaltung/zeit-klassenzimmer-klein.webp', 'Gemalter Gruppentisch im Klassenzimmer mit Tablet und Burgkarte'] },
+  { id: 'gruppen', titel: 'Gruppen und Codes drucken', satz: 'Eine Gruppe je Gerät. Jede Gruppe bekommt einen Code mit QR-Code auf einem Streifen.', link: ['Zu den Codes', 'lehrkraft-gruppen.html'], qr: true },
+  { id: 'spielen', titel: 'Die Klasse spielt', satz: 'Jede Gruppe öffnet die App und tippt ihren Code ein oder scannt ihn. Dann sieht sie die Karte mit den Orten und spielt die Minispiele.', link: ['So sieht es die Klasse', 'index.html'], bild: ['bild/verwaltung/ort-albrechtsburg-klein.webp', 'Gemalte Albrechtsburg, einer der Orte auf der Karte'] },
+  { id: 'freigabe', titel: 'Bilder freigeben', satz: 'Am Ende baut jede Gruppe ihr Bild. Sie geben es am Gerät der Gruppe frei, erst dann geht es in die Ausstellung.', link: ['Zu den Bildbeiträgen', 'lehrkraft-freigabe.html'], bild: ['bildbeitrag/galerie/a.webp', 'Bild einer Gruppe aus sechs Fundstücken'] },
+];
+let qrBeispiel = '';
+function weg(aktiv) {
+  const quadrat = (s) => !s.qr && s.bild[0].includes('galerie');
+  const bild = (s) => `<span class="lk-bild${s.qr || quadrat(s) ? ' lk-bild--ganz' : ''}">${s.qr ? qrBeispiel
+    : `<img src="${s.bild[0]}" width="640" height="${quadrat(s) ? 640 : 400}" alt="${esc(s.bild[1])}" loading="lazy" decoding="async">`}</span>`;
+  const li = WEG.map((s, i) => `<li class="lk-schritt"${s.id === aktiv ? ' aria-current="step"' : ''}><span class="lk-nr" aria-hidden="true">${i + 1}</span>
+${bild(s)}<div><p class="lk-titel"><span class="sr">Schritt ${i + 1}: </span>${esc(s.titel)}</p><p class="lk-satz">${esc(s.satz)}</p>
+${s.id === aktiv ? '<span class="lk-hier">Sie sind hier</span>' : `<a class="lk-link" href="${s.link[1]}">${esc(s.link[0])}</a>`}</div></li>`).join('\n');
+  return `<link rel="stylesheet" href="stil/lehrkraft-weg.css">
+<section class="lk-weg" aria-labelledby="weg-titel"><div class="lk-weg-kopf"><h2 id="weg-titel" class="vw-h2">So läuft es in vier Schritten</h2>
+<p class="vw-leise">Konten oder Namen der Kinder braucht es nicht. In der fertigen App melden Sie sich hier mit Ihrem Zugangscode an; der Schullogin ist vorbereitet. So sehen nur Lehrkräfte diesen Bereich. Diese Vorschau öffnet ihn ohne Anmeldung.</p></div>
+<ol class="lk-weg-schritte">
+${li}
+</ol></section>`;
+}
+
 function planDaten(z) {
   let t = 0;
+  let erklaert = false; // Der Hinweis zum Dilemma steht einmal je Ablauf, beim ersten solchen Spiel
   const schritte = z.ablauf.map((b) => {
     const von = uhr(t);
     if (b.art === 'spiel') {
       const m = spiel(b.id);
       t += m.dauer;
-      // Gemeinsam entscheiden: keine Rollen in der Anwendung (LV 09.12. Z. 677–679); die Lehrkraft sagt vorher kurz, wie es läuft
-      const vorher = m.format === 'Gemeinsam entscheiden' ? 'Vorher kurz erklären: Alle hören beide Seiten an, dann entscheidet die Gruppe gemeinsam.' : '';
+      // Dilemma (im Spiel „Gemeinsam entscheiden“): keine Rollen in der Anwendung; die Lehrkraft sagt vorher kurz, wie es läuft
+      const vorher = m.format === 'Dilemma' && !erklaert ? 'Vorher kurz erklären: Alle hören beide Seiten an, dann entscheidet die Gruppe gemeinsam.' : '';
+      if (vorher) erklaert = true;
       return { art: 'spiel', zeit: von, titel: m.titel, satz: `${m.format} · ${ortName(m.ort)} · ${m.station}`, vorher, dauer: m.dauer, bild: m.item ? sticker(m.item, 64, '') : icon('spiel') };
     }
     t += b.min;
@@ -58,6 +85,9 @@ function ablaufSeite() {
   const material = `<ul class="vw-raster vw-raster--2 vw-material">
 <li class="vw-karte" data-offline><div class="vw-karte-kopf"><span class="vw-symbol vw-symbol--gruen">${icon('herunter')}</span><h3>Für den Ausflug laden</h3></div>
 <p>Rätsel, Bilder, Vorlese-Ton und Ortsprüfung liegen danach auf diesem Gerät. Ein grünes Häkchen zeigt: alles da, auch ohne Netz.</p>
+<p class="vw-speicher" data-speicher data-speicher-mb="38" role="status"><span class="vw-speicher-ampel" aria-hidden="true"></span><span data-speicher-text>Die Quest braucht 38 MB. Freier Platz wird geprüft …</span></p>
+<p class="vw-leise vw-speicher-home" data-speicher-home hidden>Tipp: Legt die App auf den Home-Bildschirm, dann bleibt alles sicher gespeichert. <a href="hilfe.html#home">So geht’s</a></p>
+<script src="stil/speicher-check.js" defer></script>
 <div class="vw-fortschritt" data-offline-stand hidden><span class="vw-balken" aria-hidden="true"><span style="width:0%" data-offline-balken></span></span><p class="vw-leise" data-offline-text role="status" aria-live="polite"></p></div>
 ${knopf('Auf diesem Gerät laden', 'herunter', 'data-offline-laden')}</li>
 <li class="vw-karte"><div class="vw-karte-kopf"><span class="vw-symbol">${icon('haus')}</span><h3>Ersatz ohne Ausflug</h3></div>
@@ -75,6 +105,7 @@ ${knopf('Klassenzimmer-Ablauf zeigen', 'pfeil', 'data-zeit-setzen="stunde"')}</l
     satz: 'Zeitrahmen wählen, der Ablauf passt sich an. Jedes Minispiel dauert 5 bis 10 Minuten; vor Ort spielt die Klasse nur die Minispiele des Orts.',
     aktionen: hauptLink('Gruppen anlegen', 'lehrkraft-gruppen.html', 'pfeil') + neben('Ablauf drucken', 'drucker', 'data-drucken'),
   })}
+${weg('ablauf')}
 <section class="vw-abschnitt" aria-labelledby="zeit-titel">
 <fieldset class="vw-wahl"><legend id="zeit-titel" class="vw-h2">Wie viel Zeit hat die Klasse?</legend>
 <div class="vw-raster vw-raster--3 vw-wahlkarten">${karten}</div></fieldset>
@@ -97,6 +128,7 @@ ${feld({ id: `team-${i}`, label: `Teamname Gruppe ${i + 1}`, wert: motive[i], at
     satz: 'Eine Gruppe je Gerät. Jede Gruppe meldet sich mit ihrem Code an, Namen von Kindern braucht es nicht.',
     aktionen: `<button type="submit" form="gruppen-form" class="haupt vw-haupt" data-hauptaktion>${icon('drucker')}Codes drucken</button>`,
   })}
+${weg('gruppen')}
 <form id="gruppen-form" class="vw-formular" novalidate data-pruefen data-aktion="drucken" data-erfolg="Druckblatt geöffnet. Jede Gruppe bekommt einen Streifen mit Code und QR-Code.">
 ${fehlerliste('gruppen-fehler')}
 <section class="vw-abschnitt" aria-labelledby="gruppen-titel">
@@ -135,7 +167,7 @@ ${knopf('Code zeigen', 'auge', 'data-geheim-zeigen aria-pressed="false"')}</div>
 ${abschnitt('daten-titel', 'Was gespeichert wird', '', `<div class="vw-karte vw-datenliste"><ul class="vw-punkte">
 <li>${icon('haken')}<span>Klassencode und Teamname</span></li><li>${icon('haken')}<span>Spielstand jeder Gruppe</span></li>
 <li>${icon('haken')}<span>Freigegebene Bildbeiträge, ohne Namen</span></li><li>${icon('haken')}<span>Gespeichert auf Servern in Deutschland, ersatzweise Finnland</span></li></ul>
-<p>Klassencode, Teamnamen und Spielstände werden 12 Wochen nach der Quest gelöscht, spätestens zum Ende des Schuljahrs. Auf Wunsch sofort: <a href="lehrkraft-freigabe.html#loeschen">Daten der Klasse löschen</a>. Freigegebene Bildbeiträge bleiben ohne Namen im Archiv der Ausstellung.</p></div>`)}`;
+<p>Klassencode, Teamnamen und Spielstände werden ohne Zutun 12 Wochen nach der letzten Quest gelöscht, spätestens zum Ende des Schuljahrs. Auf Wunsch sofort: <a href="lehrkraft-freigabe.html#loeschen">Daten der Klasse löschen</a>. Freigegebene Bildbeiträge bleiben ohne Namen im Archiv der Ausstellung.</p></div>`)}`;
   return seite({ datei: 'lehrkraft-gruppen.html', bereich: 'lehrkraft', aktiv: 'gruppen', titel: 'Gruppen und Codes', inhalt });
 }
 
@@ -156,6 +188,7 @@ ${dialog(`ansehen-${i}`, `Bildbeitrag der Gruppe ${b.team}`, `${beitragsbild(b.i
     satz: 'Ein Bild geht erst nach der Freigabe am Gruppengerät in die Ausstellung. Jedes freigegebene Bild lässt sich hier einzeln ansehen und sofort löschen.',
     aktionen: hauptLink('Freigabe am Gruppengerät', 'freigabe.html', 'pfeil'),
   })}
+${weg('freigabe')}
 <section class="vw-abschnitt" aria-labelledby="frei-titel">
 <div class="vw-abschnitt-kopf"><div><h2 id="frei-titel">Freigegeben <span class="vw-anzahl"><span data-beitrag-zahl>${BEITRAEGE.length}</span> Bilder</span></h2>
 <p class="vw-leise">Gespeichert ohne Namen, als Bild mit Bauplan.</p></div></div>
@@ -166,7 +199,7 @@ ${abschnitt('wie-titel', 'So läuft die Freigabe', '', `<ol class="vw-raster vw-
 <li class="vw-karte"><span class="vw-nr">2</span><h3>Lehrkraft gibt den Code ein</h3><p>Freigabe-Code der Klasse, zu finden unter <a href="lehrkraft-gruppen.html">Gruppen und Codes</a>.</p></li>
 <li class="vw-karte"><span class="vw-nr">3</span><h3>Bild geht ins Archiv</h3><p>Ohne Freigabe bleibt das Bild nur auf dem Gerät.</p></li></ol>`)}
 <section class="vw-abschnitt" id="loeschen" aria-labelledby="loeschen-titel" tabindex="-1">
-<div class="vw-abschnitt-kopf"><div><h2 id="loeschen-titel">Daten der Klasse löschen</h2><p class="vw-leise">Ohne Zutun 12 Wochen nach der Quest, spätestens zum Ende des Schuljahrs. Freigegebene Bildbeiträge bleiben im Archiv.</p></div></div>
+<div class="vw-abschnitt-kopf"><div><h2 id="loeschen-titel">Daten der Klasse löschen</h2><p class="vw-leise">Ohne Zutun 12 Wochen nach der letzten Quest, spätestens zum Ende des Schuljahrs. Freigegebene Bildbeiträge bleiben im Archiv.</p></div></div>
 <form class="vw-karte vw-gefahrzone vw-formular" novalidate data-pruefen data-aktion="klasse-loeschen" data-erfolg="Gelöscht: Gruppen, Codes und Spielstände der Klasse 7b. Die freigegebenen Bildbeiträge bleiben im Archiv.">
 ${fehlerliste('loeschen-fehler')}
 <p>Löscht sofort Gruppen, Klassen- und Freigabe-Codes, Teamnamen und Spielstände der Klasse, auch Bilder, die noch auf Freigabe warten. Das lässt sich nicht rückgängig machen.</p>
@@ -181,5 +214,6 @@ ${dialog('loeschen-dialog', 'Bildbeitrag löschen?', '<p data-loeschen-satz>Der 
 }
 
 export function lehrkraftBauen(qr) {
+  qrBeispiel = qr[CODES[0]] || '';
   return [ablaufSeite(), gruppenSeite(qr), freigabeSeite()];
 }

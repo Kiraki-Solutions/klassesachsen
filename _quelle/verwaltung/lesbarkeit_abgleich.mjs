@@ -1,4 +1,4 @@
-// klasseSachsen · Abgleich der Lese-Ampel im Browser (app/stil/lesbarkeit.js) gegen das Prüfskript im Arbeitsordner KS_ARBEITSORDNER (nicht im Repo)
+// klasseSachsen · Abgleich der Lese-Ampel im Browser (app/stil/lesbarkeit.js) gegen das Prüfskript im Ordner KS_ARBEITSORDNER (nicht im Repo)
 // (Prototyp/docs/skripte/lesbarkeit.py). Aufruf aus der Repo-Wurzel: node _quelle/verwaltung/lesbarkeit_abgleich.mjs
 // Exit 0: alle Messwerte und Ampeln gleich; Exit 1: Abweichung (Liste); Ergebnis zusätzlich als JSON neben dem Bericht C.
 import { readFileSync, writeFileSync } from 'node:fs';

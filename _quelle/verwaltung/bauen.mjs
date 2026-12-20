@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { CODES, ORTE } from './daten.mjs';
+import { ORTE as SW_ORTE } from '../spielwelt/daten.mjs';
 import { lehrkraftBauen } from './lehrkraft.mjs';
 import { redaktionInhaltBauen } from './redaktion-inhalt.mjs';
 import { redaktionPflegeBauen } from './redaktion-pflege.mjs';
@@ -20,7 +21,10 @@ async function qrSvg(text, beschriftung) {
 
 const qr = {};
 for (const c of CODES) qr[c] = await qrSvg(`${BASIS}index.html?code=${c}`, `QR-Code für Gruppe ${c}`);
-for (const o of ORTE) qr[o.code] = await qrSvg(`${BASIS}station.html?code=${o.code}`, `QR-Code für ${o.name}, Code ${o.code}`);
+/* Orts-QR öffnet die Seite des Orts (Burg: Burgkarte, sonst erste Station) und bestätigt ihn über ?ortcode= (spielwelt/ortpruefung.js,
+   station.js); so funktioniert er auch mit der Kamera-App des Geräts, wo der Browser keinen eigenen Scanner kann (iPhone, iPad) */
+const ortSeite = (id) => { const o = SW_ORTE.find((x) => x.id === id) || {}; return o.ebene || (o.station === 'grubenschacht' ? 'station.html' : `station-${o.station}.html`); };
+for (const o of ORTE) qr[o.code] = await qrSvg(`${BASIS}${ortSeite(o.id)}?ortcode=${o.code}`, `QR-Code für ${o.name}, Code ${o.code}`);
 
 // Demo-Codeliste für die Startseite (start.js prüft den eingegebenen Code dagegen); Quelle: CODES in daten.mjs
 writeFileSync(new URL('../../app/spielwelt/gruppencodes.json', import.meta.url), `${JSON.stringify({ codes: CODES })}\n`);

@@ -37,6 +37,17 @@
     if (g && g.logo && /^data:image\/(png|webp|svg\+xml);/.test(g.logo)) {
       Array.prototype.forEach.call(document.querySelectorAll('img[src$="sbg-schloesserland-logo.svg"]'), function (img) { img.src = g.logo; });
     }
+    // Hilfe: Kontakt bei Störungen aus der Redaktion, Zeiten wie in der Redaktion angegeben
+    if (g && g.mail && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(g.mail)) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kontakt-mail-app]'), function (a) { a.textContent = g.mail; a.href = 'mailto:' + g.mail; });
+    }
+    if (g && g.tel && /^\+?[0-9 ()\/-]{6,20}$/.test(g.tel)) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kontakt-tel-app]'), function (li) {
+        var a = li.querySelector('[data-kontakt-tel-link]');
+        if (a) { a.textContent = g.tel; a.href = 'tel:' + g.tel.replace(/[^0-9+]/g, ''); }
+        li.hidden = false;
+      });
+    }
     var w = lesen('klassesachsen-wartung');
     if (w && w.text && (!w.bis || new Date(w.bis) > new Date())) {
       var kopf = document.querySelector('header.kopf');

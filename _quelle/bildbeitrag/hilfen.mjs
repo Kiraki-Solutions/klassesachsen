@@ -1,5 +1,5 @@
 // klasseSachsen · Teil D: gemeinsame Bausteine der vier Ansichten (Sammlung, Bildbeitrag, Freigabe, Einstellungen).
-import { FELDER, ITEMS, ORTE } from './daten.mjs';
+import { FELDER, ITEMS, LEITFRAGE, ORTE } from './daten.mjs';
 
 export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -51,7 +51,7 @@ export const bildVon = (it, seite) => {
 export const stickerPfad = (name) => `bildbeitrag/items/${name}.webp`;
 
 /** Zwei Fassungen eines Satzes (normal / einfache Sprache); ohne Skript gilt „normal“. */
-/** Einfache Fassung: jeder Satz in eigener Zeile (SPRACHE-ZIELGRUPPE T3). */
+/** Einfache Fassung: jeder Satz in eigener Zeile. */
 const zeilen = (t) => t.split(/(?<=[.!?])\s+/).map((z) => `<span class="bb-satzzeile">${esc(z)}</span>`).join(' ');
 export const fassung = (s, ziel = '') => `<span data-fassung="normal"${ziel ? ` data-vorlese-ziel="${ziel}-normal"` : ''}>${esc(s.normal)}</span>`
   + `<span data-fassung="einfach"${ziel ? ` data-vorlese-ziel="${ziel}-einfach"` : ''}>${zeilen(s.einfach)}</span>`;
@@ -59,9 +59,34 @@ export const fassung = (s, ziel = '') => `<span data-fassung="normal"${ziel ? ` 
 /** Vorlese-Text eines Items, genau wie er gesprochen wird. */
 export const vorleseText = (it, f) => [it.satz[f]].concat((it.wende || []).map((w) => `${w.name}: ${w.satz[f]}`)).join(' ');
 
-/** Vorlese-Knopf (Ton aus Datei, KI-Stimme gekennzeichnet). */
+/** Vorlese-Knopf (Ton aus Datei oder Gerätestimme, ohne Vermerk zur Stimme; die Seite „Einsatz von KI“ nennt sie). */
 export const vorleseKnopf = (id, klein = false) => `<button type="button" class="bb-vorlesen${klein ? ' bb-vorlesen--klein' : ''}" data-vorlesen-knopf data-vorlese="${id}" aria-pressed="false">`
-  + `${bb('ton', 'bb-ton-an')}${bb('stopp', 'bb-ton-aus')}<span class="bb-vorlesen-text" data-vorlesen-text>Vorlesen</span><span class="bb-ki-stimme">KI-Stimme</span></button>`;
+  + `${bb('ton', 'bb-ton-an')}${bb('stopp', 'bb-ton-aus')}<span class="bb-vorlesen-text" data-vorlesen-text>Vorlesen</span></button>`;
+
+/** Antwort eines Orts auf die Leitfrage. art „ort“: Band in der Sammlung; art „finale“: Karte mit drei Fundstücken;
+ * art „werk“: dieselbe Karte ohne Begründung (Freigabe). data-red-*: Antwort und Begründung aus der Redaktion (spielwelt/spielstand.js).
+ * [data-eigene-bilder] und [data-eigen] füllt bildbeitrag/antworten.js aus dem Bild der Gruppe. */
+export function ortAntwort(id, art) {
+  const o = ORTE[id], red = (f) => ` data-red-ort="${id}" data-red-feld="${f}"`;
+  const warum = `<p class="bb-antwort-warum"${red('warum')}>${fassung(o.warum)}</p>`;
+  if (art === 'ort') return `<div class="bb-antwort" data-antwort="${id}"><p class="bb-antwort-frage">${esc(LEITFRAGE)}</p>`
+    + `<p class="bb-antwort-wort"${red('antwort')}>${esc(o.antwort)}</p>${warum}</div>`;
+  return `<li class="bb-antwort-karte" data-antwort="${id}"><div class="bb-antwort-bilder" aria-hidden="true" data-eigene-bilder>${o.zeigt.map((z) => {
+    const [i, seite] = [].concat(z);
+    return `<img src="${stickerPfad(bildVon(item(i), seite))}" width="768" height="768" alt="" loading="lazy" decoding="async">`;
+  }).join('')}</div>`
+    + `<p class="bb-antwort-ort">${icon('ort')}${esc(o.kurz)}</p><h3 class="bb-antwort-wort"${red('antwort')}>${esc(o.antwort)}</h3>`
+    + `<p class="bb-antwort-eigen" data-eigen hidden></p>${art === 'werk' ? '' : warum}</li>`;
+}
+
+/** Abschnitt „Was ist sächsisch?“ mit den drei Antworten, beantwortet aus dem Bild der Gruppe (Werkstatt: art „finale“, Freigabe: art „werk“). */
+export function antwortenAbschnitt(art) {
+  return `<section class="tafel bb-antworten${art === 'werk' ? ' bb-antworten--werk' : ''}" aria-labelledby="bb-antworten-titel">
+<div class="bb-antworten-kopf"><h2 id="bb-antworten-titel">${esc(LEITFRAGE)}</h2>
+<p data-antworten-satz>${fassung({ normal: 'Drei Orte, drei Antworten. Welche steckt in eurem Bild?', einfach: 'Drei Orte geben drei Antworten. Welche passt zu eurem Bild?' })}</p></div>
+<ul class="bb-antworten-reihe" role="list">${Object.keys(ORTE).map((id) => ortAntwort(id, art)).join('\n')}</ul>
+</section>`;
+}
 
 export const datumDe = (iso) => {
   const [j, m, t] = iso.slice(0, 10).split('-').map(Number);
@@ -70,8 +95,8 @@ export const datumDe = (iso) => {
 };
 
 /**
- * Sperre bis zum Abschluss der finalen Quest (LV 09.12. Z. 711: „Ein Bildbeitrag kann nur nach Abschluss der finalen Quest erstellt
- * werden“). Steht in Bildbeitrag und Freigabe vor dem Inhalt; sichtbar nur bei <html data-finale="laeuft"> (spielwelt/finale.js,
+ * Sperre bis zum Abschluss der finalen Quest. Steht in Bildbeitrag und Freigabe vor dem Inhalt; sichtbar nur bei <html
+ * data-finale="laeuft"> (spielwelt/finale.js,
  * stil/rahmen.css). Weg zur ersten offenen Station, Stationen mit Haken, Bild der Albrechtsburg als Ziel.
  */
 export function finaleSperre(kicker) {
@@ -79,7 +104,7 @@ export function finaleSperre(kicker) {
 <figure class="finale-bild"><img src="bild/verwaltung/ort-albrechtsburg-klein.webp" width="640" height="400" alt="Die Albrechtsburg in Meißen über der Elbe" decoding="async"></figure>
 <div class="finale-text"><p class="kicker">${icon('schloss')}${esc(kicker)}</p>
 <h1 id="finale-titel">Erst die Albrechtsburg schaffen</h1>
-<p class="satz">Euer Bild baut ihr nach der letzten Quest. Erst alle Stationen der Albrechtsburg spielen, <b data-finale-rest>noch 1: Grubenschacht</b>.</p>
+<p class="satz"><span data-fassung="normal">Euer Bild baut ihr nach der letzten Quest. Erst alle Stationen der Albrechtsburg spielen, <b data-finale-rest>noch 1: Grubenschacht</b>.</span><span data-fassung="einfach"><span class="bb-satzzeile">Spielt erst alle Stationen der Albrechtsburg.</span> <span class="bb-satzzeile">Dann baut ihr euer Bild.</span> <span class="bb-satzzeile">Es fehlt <b data-finale-rest>noch 1: Grubenschacht</b>.</span></span></p>
 <p class="finale-zahl"><b data-finale-zahl>4 von 5</b> Stationen gespielt</p>
 <ul class="finale-liste" role="list" data-finale-liste></ul>
 <div class="finale-knoepfe"><a class="haupt" href="albrechtsburg.html?station=grubenschacht" data-finale-weg data-hauptaktion>${icon('karte')}<span>Zur Station <span data-finale-ziel>Grubenschacht</span></span></a>

@@ -1,4 +1,4 @@
-"""klasseSachsen · Vorlese-Ton für Sammlung und Einstellungen erzeugen (KI-Stimme, offline als Datei ausgeliefert, BK-6.2).
+"""klasseSachsen · Vorlese-Ton für Sammlung und Einstellungen erzeugen (KI-Stimme, offline als Datei ausgeliefert).
 
 Liest die Vorlese-Liste app/bildbeitrag/ton/liste.json (schreibt _quelle/bildbeitrag/bauen.mjs), erzeugt je Eintrag
 eine MP3 über fal.ai ElevenLabs Multilingual v2 mit Wortzeiten und legt daneben <name>.json mit {dauer, worte:[[wort, start, ende]]}.

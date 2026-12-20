@@ -6,8 +6,8 @@
 html[data-einst-sprache="einfach"] [data-fassung="einfach"] { display: inline; }
 html[data-einst-sprache="einfach"] [data-fassung="normal"] { display: none; }
 
-/* Vorlesen aus: jeder Vorlese-Knopf der Gruppe (Bild bauen, Sammlung, Station, Karte, Minispiele, Hilfe) und die Vorleseleiste
-  . Die Vorlese-Probe der Redaktion bleibt. */
+/* Vorlesen aus: jeder Vorlese-Knopf der Gruppe (Bild bauen, Sammlung, Station, Karte, Minispiele, Hilfe) und die Vorleseleiste. Die
+   Vorlese-Probe der Redaktion bleibt. */
 html[data-einst-vorlesen="aus"] [data-vorlesen-knopf], html[data-einst-vorlesen="aus"] .sw-vorlesen,
 html[data-einst-vorlesen="aus"] .ms-vorlesen, html[data-einst-vorlesen="aus"] .sw-leiste { display: none !important; }
 
@@ -22,13 +22,18 @@ html[data-einst-schrift="sehr-gross"] main { zoom: 1.25; }
 /* Starker Kontrast: Tafeln weiß, Schrift schwarz, Welt tritt zurück */
 html[data-einst-kontrast="hoch"] {
   --farbe-tinte: #000; --farbe-tinte-leise: #111; --farbe-flaeche: #fff; --farbe-flaeche-2: #f2f2f2; --farbe-kicker: #000;
-  --tafel-flaeche: #fff; --tafel-muster: none; --tafel-rand: 3px solid #000; --bild-gedimmt: rgba(0, 0, 0, .82);
-  --hud-flaeche: #000; --hud-text: #fff; --hud-aktiv: #FFE45C; --neben-flaeche: #fff; --neben-text: #000; --neben-rand: 3px solid #000;
+  --tafel-flaeche: #fff; --tafel-muster: none; --tafel-rand: calc(3*var(--e,1px)) solid #000; --bild-gedimmt: rgba(0, 0, 0, .82);
+  --hud-flaeche: #000; --hud-text: #fff; --hud-aktiv: #FFE45C; --neben-flaeche: #fff; --neben-text: #000; --neben-rand: calc(3*var(--e,1px)) solid #000;
 }
 html[data-einst-kontrast="hoch"] .tafel { box-shadow: none; }
-html[data-einst-kontrast="hoch"] .welt { filter: grayscale(1) blur(6px); }
+html[data-einst-kontrast="hoch"] .welt { filter: grayscale(1) blur(calc(6*var(--e,1px))); }
 
 /* Weniger Bewegung: wie „Bewegung reduzieren“ des Geräts */
 html[data-einst-bewegung="ruhig"] *, html[data-einst-bewegung="ruhig"] *::before, html[data-einst-bewegung="ruhig"] *::after {
   transition: none !important; animation: none !important; scroll-behavior: auto !important;
 }
+
+/* Seit „Wer spielt?“ (17.12.2026) sind es fünf Gruppen: die letzte über die ganze Breite, damit keine Zelle leer bleibt */
+.bb-einst-form > .bb-gruppe:last-child { grid-column: 1 / -1; }
+/* „Wer spielt?“ hat zwei Möglichkeiten: zwei gleich breite Felder, damit „Schulklasse“ ganz lesbar bleibt */
+[data-gruppen-wahl] .bb-stufen-reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -39,7 +39,7 @@
     });
   });
 
-  /* Verbindung (A22): zeigt, ob das Gerät gerade online ist; Text ohne Netz */
+  /* Verbindung (A22): zeigt, ob das Gerät gerade online ist; ohne Netz steht der Text sichtbar da */
   var plakette = document.querySelector('[data-verbindung]');
   function verbindungZeigen() {
     if (!plakette) return;

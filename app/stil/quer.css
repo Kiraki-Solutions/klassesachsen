@@ -1,0 +1,289 @@
+/* klasseSachsen · Handy quer und andere flache Fenster (vor dem Live-Gang keine Überdeckungen).
+   Gilt nur über das media-Attribut des <link> (orientation: landscape, max-height: 500px), z. B. 844 × 390, 740 × 360, 932 × 430.
+   Aufbau: schmale Schiene links (wie am Computer), Kopf in einer Zeile, Anzeigen der Karte in einer zweiten Zeile, Stockwerk als
+   kleines Auswahlfeld, Orts- und Stationskarte als einklappbare Spalte rechts; die Burg bleibt links davon frei.
+   Wird nach allen anderen Stilen geladen und gewinnt bei gleicher Spezifität. Nur Variablen aus stil/erscheinungsbild.css. */
+
+:root { --schiene-b: 92px; --leiste-h: 0px; }
+body { --kopf-u: 56px; }
+
+/* ---------- Kopf: eine Zeile, kurze Beschriftungen, Ziele 44 px ---------- */
+.kopf { flex-wrap: nowrap; gap: 8px; padding: 6px 12px 0; }
+.kopf .gruppe { gap: 8px; }
+.la-marke { gap: 5px; min-height: 44px; padding: 4px 9px 4px 8px; }
+.la-marke .la-nr { font-size: 24px; }
+.la-marke .la-name { display: block; max-width: 6.6em; font-size: 13px; hyphens: manual; }
+.la-marke .la-land { display: none; }
+.la-marke .la-zeile { display: inline; }
+.einfach-knopf { padding: 0 12px; gap: 6px; }
+.einfach-knopf .lang { display: none; }
+.einfach-knopf .kurz { display: inline; }
+.einfach-knopf svg.i { display: none; }
+.demo-knopf .lang { display: none; }
+.demo-knopf .kurz { display: inline; }
+.kopf .demo-schublade > summary.demo-knopf { width: auto; min-width: 44px; min-height: 44px; height: 44px; padding: 0 10px; gap: 6px; }
+.kopf .rund, .kopf .menue:not(.demo-schublade) > summary { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.kopf .plakette { width: 44px; padding: 0; justify-content: center; }
+.kopf .plakette .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.kopf .plakette:not([data-verbindung="aus"]) { display: none; }
+.demo-tafel { position: fixed; left: auto; right: 12px; top: 56px; width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 64px); overflow: auto; }
+.mit-leiste .kopf { padding-left: 12px; } /* die Schiene hält schon .buehne frei; doppelt gerechnet stand die Marke vor den Domspitzen */
+
+/* ---------- Schiene links statt Leiste unten (auch unter 768 px Breite) ---------- */
+.spielnav { top: 0; right: auto; bottom: 0; width: var(--schiene-b); height: auto; flex-direction: column; justify-content: flex-start; gap: 4px;
+  padding: 6px 6px max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); border-top: 0; border-right: var(--hud-rand); overflow-y: auto; scrollbar-width: none; }
+.spielnav a { flex: none; max-width: none; min-height: 62px; font-size: 13px; text-align: center; padding: 0 2px; gap: 2px; }
+.spielnav a svg.i { width: 24px; height: 24px; }
+.spielnav .zeichen { display: grid; position: static; transform: none; place-items: center; align-self: center; width: 46px; height: 46px; min-height: 46px; margin-bottom: 4px;
+  border-radius: 14px; background: var(--farbe-flaeche); color: var(--farbe-tinte); font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 18px; gap: 0; }
+.spielnav .zeichen b { color: var(--farbe-akzent-tief); font-weight: inherit; }
+.mit-leiste .buehne, .mit-leiste .fuss { padding-left: var(--schiene-b); }
+.mit-leiste .buehne { padding-bottom: 0; }
+.mit-leiste .fuss { padding-bottom: 24px; }
+html:has(> body.mit-leiste), html:has(body.bb-seite) { scroll-padding-bottom: 8px; }
+.wartung-band { margin: 8px 12px 0 calc(var(--schiene-b) + 12px); }
+
+/* Vollbild-Bühnen (Start, Karte, Burg, Station): nie höher als das Fenster */
+.sw-buehne { min-height: 0; height: 100vh; height: 100svh; }
+html:has(> body.sw-karte), html:has(> body.sw-station), html:has(> body.sw-start), body.sw-karte, body.sw-station, body.sw-start { overflow: hidden; }
+
+/* ---------- Karte und Burg ---------- */
+.sw-karte .sw-flaeche { position: absolute; inset: 0 0 0 var(--schiene-b); height: auto; display: block; }
+.sw-karte .sw-buehne { height: 100svh; min-height: 0; }
+/* Anzeigen: zweite Zeile links; Titel nur für Vorleseprogramme (steht in der Tafel und im Seitentitel), Zeit entfällt wie am Handy */
+.sw-karte .sw-hud { left: calc(var(--schiene-b) + 12px); right: auto; top: calc(var(--kopf-u) + 4px); flex-wrap: nowrap; gap: 8px; }
+.sw-karte .sw-hud .sw-titel, .sw-karte .sw-hud .sw-zeit, .sw-karte .sw-hud .sw-funde-wort, .sw-karte .sw-hud .sw-eicheln, .sw-karte .sw-zaehler-zusatz { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sw-karte .sw-hud .sw-funde { position: static; padding: 4px 12px 4px 10px; gap: 6px; }
+.sw-karte .sw-hud .plakette { min-height: 44px; padding: 4px 12px; }
+.sw-karte .sw-hud .rund { width: 44px; height: 44px; }
+.sw-umschalter, .sw-karte--burg .sw-umschalter { left: auto; right: 12px; top: calc(var(--kopf-u) + 4px); padding: 3px; }
+.sw-umschalter button { min-height: 44px; min-width: 46px; padding: 0 10px; gap: 0; }
+.sw-umschalter-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Stockwerk: kleines Auswahlfeld links neben „Karte/Liste“, die Liste klappt darunter auf */
+.sw-geschoss-wahl { display: inline-flex; position: absolute; z-index: 13; left: auto; right: 132px; top: calc(var(--kopf-u) + 4px); align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px 0 14px; border-radius: 14px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
+  font: inherit; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; white-space: nowrap; }
+.sw-geschoss-wahl span { font-weight: 800; }
+.sw-geschoss-wahl svg.i { width: 18px; height: 18px; rotate: 90deg; }
+.sw-geschoss-wahl[aria-expanded="true"] svg.i { rotate: -90deg; }
+.sw-geschosse { display: none; }
+.sw-geschosse[data-offen] { display: flex; flex-direction: column; z-index: 20; left: auto; right: 132px; top: calc(var(--kopf-u) + 54px); width: 220px; padding: 6px; gap: 2px;
+  max-height: calc(100svh - var(--kopf-u) - 62px); overflow-y: auto; }
+.sw-geschosse[data-offen] button { justify-content: space-between; min-height: 44px; font-size: 15px; }
+.sw-geschosse-titel { display: none !important; }
+[data-sicht="liste"] .sw-geschoss-wahl { visibility: hidden; }
+/* Zoom: Spalte links unter den Anzeigen (karte.js hält die Marken rechts davon), verdeckt weder Burg noch Tafel */
+.sw-steuer, .sw-karte--burg .sw-steuer { left: calc(var(--schiene-b) + 12px); right: auto; top: calc(var(--kopf-u) + 58px); bottom: auto; flex-direction: column; gap: 8px; }
+.sw-steuer .rund { width: 44px; height: 44px; }
+/* Quellenvermerk wie am Handy: runder „i“-Knopf unten links, klappt als kleine Tafel auf */
+.sw-karte .sw-vermerk { left: calc(var(--schiene-b) + 12px); right: auto; top: auto; bottom: 6px; transform: none; }
+.sw-vermerk-text { display: none; }
+.sw-vermerk-i { display: block; position: relative; }
+.sw-vermerk-i > summary { list-style: none; position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer;
+  font-family: var(--schrift-anzeige); font-size: 16px; color: var(--farbe-tinte); }
+.sw-vermerk-i > summary::-webkit-details-marker { display: none; }
+.sw-vermerk-i > summary::before { content: ""; position: absolute; z-index: -1; inset: 8px; border-radius: 50%; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); }
+.sw-vermerk-i[open] > p { position: absolute; left: 0; bottom: 48px; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 12px;
+  border-radius: 10px; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); box-shadow: 0 3px 0 var(--farbe-tinte); }
+
+/* Tafel: Spalte rechts unter den Anzeigen, eingeklappt nur Kopf, Titel, Hauptaktion und Blättern; „Mehr“ klappt den Rest im Feld auf */
+.sw-karte .sw-seite { position: absolute; left: auto; right: 12px; top: calc(var(--kopf-u) + 56px) !important; bottom: 10px; width: min(330px, 42vw); max-height: none; margin: 0;
+  overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.sw-karte .sw-seite > .tafel { margin-top: auto; }
+.sw-seite .tafel { padding: 12px 14px 12px; }
+.sw-seite .kicker { font-size: 13px; }
+.sw-seite h2 { font-size: 23px; margin-top: 2px; }
+.sw-seite .sw-satz-zeile { margin-top: 6px; gap: 8px; }
+.sw-seite .sw-satz { font-size: 16px; line-height: 1.4; }
+.sw-seite .sw-meta { margin-top: 8px; gap: 6px; }
+.sw-seite .sw-meta li { min-height: 28px; padding: 0 10px 0 6px; font-size: 14px; }
+.sw-seite .sw-knoepfe { flex-wrap: nowrap; margin-top: 10px; }
+.sw-seite .sw-knoepfe .haupt { flex: 1 1 auto; min-height: 54px; padding: 0 12px; font-size: 20px; }
+.sw-seite .sw-knoepfe .neben { flex: 0 1 auto; min-height: 54px; padding: 0 12px; font-size: 15px; }
+.sw-lang, .sw-kicker-teil, .sw-finale-lang { display: none; }
+.sw-karte-tafel .sw-tafel-kopf .kicker { white-space: nowrap; }
+.sw-karte-tafel:not([data-offen]) .sw-weg { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-seite .sw-weg { margin-top: 8px; }
+.sw-weg li { font-size: 14px; }
+.sw-karte-tafel { position: relative; }
+.sw-karte-tafel h2 { display: flex; align-items: center; min-height: 52px; padding-left: 64px; }
+.sw-tafel-bild { position: absolute; left: 14px; top: 48px; float: none; width: 52px; height: 52px; margin: 0; border: 2px solid var(--farbe-tinte); border-radius: 12px; }
+.sw-tafel-bild--fund { left: 10px; top: 44px; width: 60px; height: 60px; border: 0; border-radius: 0; }
+.sw-blaettern { margin-top: 6px; }
+.sw-finale-tafel { flex-wrap: nowrap; margin-top: 8px; padding: 6px 8px; }
+.sw-finale-tafel p { flex: 0 1 110px; font-size: 14px; }
+.sw-seite .sw-finale-tafel .sw-finale-knopf { min-height: 48px; font-size: 16px; }
+/* Langer Fundstückname bricht im Schild um, statt „Station 1“ zu verdecken (20.12.2026) */
+.sw-karte-tafel .sw-tafel-kopf .kicker { flex: none; }
+.sw-karte-tafel .sw-tafel-kopf .sw-lohn { flex: 0 1 auto; min-width: 0; margin-left: auto; line-height: 1.15; border-radius: 14px; }
+.sw-karte-tafel .sw-tafel-kopf .sw-mehr { margin-left: 0; }
+.sw-karte-tafel .sw-tafel-kopf .sw-lohn svg.i { flex: none; }
+/* Burg (20.12.2026): Karte links über die volle Höhe, rechts eine feste Spalte in der Farbe der Schiene mit Kopf, Stockwerk und
+   Stationskarte. So steht die ganze Burg samt Domspitzen im Bild (karte.js burgFlach); vorher waren die Spitzen oben abgeschnitten. */
+.sw-karte--burg { --burg-spalte: calc(min(330px, 42vw) + 24px); }
+.sw-karte--burg:not([data-sicht="liste"]) .sw-flaeche { right: var(--burg-spalte); }
+.sw-karte--burg:not([data-sicht="liste"]) .sw-buehne { background: var(--farbe-tinte); }
+.sw-karte--burg:not([data-sicht="liste"]) .sw-flaeche { border-right: var(--hud-rand); }
+/* Kopfmarke, Zähler und Zurück bleiben links der Domspitzen; die Fundstücke stehen neben der Kopfmarke */
+.sw-karte--burg:not([data-sicht="liste"]) .sw-hud .sw-funde { position: absolute; left: 134px; top: -54px; }
+@media (max-width: 799px) {
+  .sw-karte--burg:not([data-sicht="liste"]) .sw-hud .sw-funde { display: none; }
+  .sw-karte--burg .sw-zaehler-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Liste: ersetzt die Karte, volle Breite neben der Schiene, rollt in sich */
+.sw-karte[data-sicht="liste"] .sw-seite { left: calc(var(--schiene-b) + 12px); right: 12px; width: auto; top: calc(var(--kopf-u) + 56px) !important; bottom: 10px; }
+.sw-karte[data-sicht="liste"] .sw-seite > .tafel { margin-top: 0; }
+[data-sicht="liste"] .sw-ort, [data-sicht="liste"] .sw-pin, [data-sicht="liste"] .sw-vermerk { visibility: hidden; }
+.sw-liste ul { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+/* Figur und Sprechblase der Karte nur ab Computerbreite; hier steht Ruprecht als Gruppenfigur an der Marke */
+.sw-figur--karte, .sw-figur--burg, .sw-blase--karte, .sw-blase--burg { display: none !important; }
+.sw-wir { --wb: 72px; }
+.sw-karte--burg .sw-wir { --wb: 66px; }
+@media (max-width: 799px) { .sw-karte--burg .sw-wir { --wb: 54px; } }
+
+/* ---------- Start ---------- */
+.sw-start .sw-buehne { --fig-h: min(46svh, 190px); }
+.sw-titelblock { left: auto; right: 20px; top: calc(var(--kopf-u) + 2px); max-width: 46vw; text-align: right; }
+.sw-logo { font-size: clamp(40px, 6.4vw, 58px); }
+.sw-unter { margin: 4px 0 0 auto; font-size: 15px; max-width: 19em; }
+.sw-figur--start { right: 12px; bottom: 0; transform: scaleX(-1); }
+.sw-blase--start, html:not([data-thema="thema2"]) .sw-blase--start { left: auto; right: calc(12px + var(--fig-h) * .62); bottom: calc(var(--fig-h) * .52); width: min(240px, 30vw);
+  font-size: 15px; padding: 8px 10px; }
+html:not([data-thema="thema2"]) .sw-blase--start p { padding-right: 0; }
+.sw-blase--start p::before { content: ""; float: right; width: 46px; height: 42px; margin-left: 4px; }
+.sw-blase--start .sw-vorlesen { width: 44px; height: 44px; }
+.sw-blase--start::after, html:not([data-thema="thema2"]) .sw-blase--start::after { left: auto; right: -14px; top: calc(50% - 11px); bottom: auto; transform: rotate(-45deg); }
+.sw-blase--kurz .sw-blase-lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-blase--kurz .sw-blase-kurz { display: block; margin: 0; }
+.sw-start-unten { left: 16px; right: auto; bottom: 12px; align-items: flex-start; gap: 8px; max-width: 52vw; }
+.sw-start-unten .wahl { align-self: flex-start; }
+.sw-los { min-width: 300px; min-height: 60px; font-size: 26px; }
+.sw-los-gruppe { font-size: 15px; }
+.sw-los-andere { align-self: flex-start; min-height: 44px; margin-bottom: 4px; }
+.sw-lehrkraft-link { align-self: flex-start; }
+.sw-start .sw-vermerk { left: auto; right: 12px; top: auto; bottom: 4px; }
+.sw-start .sw-vermerk-text { display: block; font-size: 13px; }
+.sw-start .sw-vermerk-i { display: none; }
+.sw-los-tafel { left: 12px; right: 12px; top: calc(var(--kopf-u) + 4px); bottom: 8px; width: auto; padding: 16px 20px; }
+[data-schritt="los"] .sw-titelblock, [data-schritt="los"] .sw-blase--start, [data-schritt="los"] .sw-figur--start { visibility: hidden; }
+
+/* ---------- Station (Bühne und alle Spielarten) ----------
+   Stationszeile nur links oben, die Spalte mit Aufgabe und Knöpfen rechts über die ganze Höhe; das Spielfeld links daneben
+   (gemeinsam.js freieFlaeche misst die Spalte). Auch die Schätzfrage steht als Spalte rechts statt als Bodenleiste. */
+.sw-station { --q-spalte: min(340px, 41vw); }
+.sw-station .sw-hud--station { top: 8px; left: 10px; right: auto; max-width: calc(100vw - var(--q-spalte) - 40px); gap: 6px; }
+.sw-station .sw-hud--station .sw-titel { display: none; }
+.sw-station .sw-aufgabe-kopf { flex: 0 1 auto; min-height: 48px; padding: 3px 6px 3px 14px; gap: 8px; }
+.sw-station .sw-aufgabe-kopf h1 { font-size: 19px; }
+.sw-station .sw-aufgabe-titel .kicker { font-size: 14px; }
+/* Fundstück (20.12.2026): neue Ausrüstung in einer Zeile, „Noch mal spielen“ als Symbol neben der Hauptaktion, damit die Karte nicht rollt */
+.sw-neuteil { padding: 3px 10px 3px 6px; gap: 8px; font-size: 14px; border-radius: 11px; }
+.sw-neuteil img { width: 26px; height: 26px; }
+.sw-station .ms[data-zustand="geschafft"] .ms-item { margin-top: 0; row-gap: 6px; }
+.sw-station .ms[data-zustand="geschafft"] .ms-item-saetze p { margin-top: 2px; }
+.sw-station .ms[data-lage="quer"][data-zustand="geschafft"] .ms-seite { gap: 4px; padding-bottom: 4px; }
+.sw-station .ms[data-lage="quer"][data-zustand="geschafft"] .ms-quelle { line-height: 1.15; }
+.sw-station .ms[data-zustand="geschafft"] .ms-quelle { font-size: 13px; line-height: 1.2; }
+.sw-station .ms[data-zustand="geschafft"] .ms-knoepfe { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.sw-station .ms[data-zustand="geschafft"] .ms-knoepfe .ms-neben { flex: none; width: 52px; min-width: 0; padding: 0; justify-content: center; }
+.sw-station .ms[data-zustand="geschafft"] .ms-knoepfe .ms-neben .ms-knopf-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-station .ms[data-zustand="geschafft"] .ms-knoepfe .ms-haupt { flex: 1 1 auto; min-width: 0; }
+.sw-station .sw-aufgabe-kopf .sw-modus { display: none; }
+.sw-station .sw-spiel-flaeche { --ms-kopf-top: 64px; --ms-rand: 10px; }
+.sw-station .ms-kopf { right: calc(var(--q-spalte) + 22px); }
+.sw-station .ms[data-lage="quer"] .ms-seite,
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-seite,
+.sw-station .ms[data-lage="quer"][data-zustand="geschafft"] .ms-seite,
+.sw-station .ms--dilemma[data-lage="quer"]:not([data-zustand="leer"]) .ms-seite {
+  left: auto; right: 10px; top: 10px; bottom: auto; translate: none; width: var(--q-spalte); max-height: calc(100% - 20px);
+  flex-direction: column; align-items: stretch; justify-content: space-between; gap: 8px; padding: 12px 14px 10px; }
+.sw-station .ms[data-lage="quer"] .ms-figur { width: 44px; height: 44px; }
+.sw-station .ms[data-lage="quer"] .ms-tafel { gap: 0 10px; }
+.sw-station .ms[data-lage="quer"] .ms-kicker { font-size: 14px; margin-bottom: 2px; }
+.sw-station .ms[data-lage="quer"] .ms-frage { font-size: 22px; margin-bottom: 2px; }
+.sw-station .ms[data-lage="quer"] .ms-satz { font-size: 15px; line-height: 1.35; margin-top: 2px; }
+.sw-station .ms[data-lage="quer"] .ms-satz--neben { display: none; }
+.sw-station .ms[data-lage="quer"] .ms-haupt { min-height: 52px; font-size: 19px; padding: 0 14px; }
+.sw-station .ms[data-lage="quer"] .ms-neben { min-height: 48px; font-size: 16px; padding: 0 12px; }
+.sw-station .ms[data-lage="quer"] .ms-rund { width: 48px; height: 48px; }
+.sw-station .ms[data-lage="quer"] .ms-quelle { font-size: 13px; }
+.sw-station .ms[data-lage="quer"] .ms-tipp { font-size: 15px; padding: 8px 10px; margin-top: 6px; }
+.sw-station .ms[data-lage="quer"] .ms-wer { min-height: 44px; font-size: 14px; }
+/* Schätzfrage als Spalte: Regler über dem Hauptknopf */
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-tafel { flex: none; align-items: start; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-figur { align-self: start; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-sprech { padding-right: 52px; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-sprech > .ms-vorlesen { top: -4px; translate: none; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-frage { font-size: 22px; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-satz { font-size: 15px; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-leiste { grid-template-columns: minmax(0, 1fr); grid-template-areas: "regler" "knoepfe" "quelle"; gap: 8px; justify-items: stretch; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-template-columns: 48px minmax(0, 1fr) 48px; justify-self: stretch; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-knoepfe .ms-haupt { min-width: 0; }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-quelle { justify-self: start; }
+/* Fundstück nach dem Spiel: liegt über dem Spielfeld, nie unter der Stationszeile */
+.sw-station .sw-belohnung { left: auto; right: 10px; top: 10px; bottom: 10px; width: var(--q-spalte); max-height: none; }
+/* Stationsschild in der Zeile neben den Knöpfen (nicht abgesetzt wie am Computer) */
+.sw-station .sw-hud--station .sw-aufgabe-kopf { position: relative; left: auto; top: auto; max-width: none; margin-left: 0; text-align: left; padding: 4px 14px 5px; }
+.sw-station .sw-aufgabe-titel { align-items: flex-start; }
+.sw-station .sw-aufgabe-kopf h1 { font-size: 19px; }
+.sw-station .sw-hud--station > .rund, .sw-station .sw-menue-knopf { width: 48px; height: 48px; }
+/* Puzzle: kleinere Siegel, damit alle drei Herren samt Namen in der Spalte stehen */
+.sw-station .pz-siegel { width: 54px; height: 54px; }
+.sw-station .pz-stein { min-height: 0; }
+/* Zuordnen: alle fünf Paare ohne Rollen im Brett */
+.sw-station .ms--zuordnen[data-lage="quer"] .zo-brett { padding: 8px; gap: 8px; }
+.sw-station .ms--zuordnen[data-lage="quer"] .zo-spalte { grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.sw-station .ms--zuordnen[data-lage="quer"] .zo-karte { font-size: 14px; line-height: 1.2; padding: 3px 8px; min-height: 44px; border-radius: 12px; }
+.sw-station .ms--zuordnen[data-lage="quer"] .zo-karte--wort { font-size: 16px; }
+/* Fundstück-Karte schmal: Aufkleber klein links */
+.sw-station .ms-item { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+.sw-station .ms-aufkleber { width: 64px; height: 64px; }
+.sw-station .ms-item-text > .ms-item-name { font-size: 20px; }
+.sw-station .ms-item-saetze p { font-size: 14px; line-height: 1.35; margin-top: 4px; }
+.sw-station .ms-item-weiter { font-size: 13px; }
+/* Teilung (Dilemma): Tafel unter der Stationszeile, Bildkarten ohne großes Bild, alles ohne Rollen */
+.sw-station .dl-vorhang { padding: 62px 10px 8px; place-items: safe center; }
+.sw-station .dl-vorhang-inhalt { width: min(100%, 760px); padding: 10px 14px 12px; gap: 8px; }
+.sw-station .dl-vorhang-inhalt .ms-frage { font-size: 22px; }
+.sw-station .dl-vorhang-inhalt .ms-satz { font-size: 15px; }
+.sw-station .dl-seite-bild { display: none; }
+.sw-station .dl-wahl-bild { width: min(100%, 120px); }
+.sw-station .dl-seite { padding: 8px 10px; gap: 4px; }
+.sw-station .dl-wahl-satz, .sw-station .dl-seite-text p { font-size: 15px; line-height: 1.3; }
+.sw-station .dl-wahl-kurz { font-size: 19px; }
+.sw-station .dl-karte { --dl-karte-b: min(100%, 300px); }
+/* Nach dem Spiel braucht die Spalte kein „Wer ist dran?“ */
+.sw-station .ms[data-zustand="geschafft"] .ms-wer { display: none; }
+
+/* ---------- Karte: Liste auch unter 768 px oben unter den Anzeigen ---------- */
+.sw-karte[data-sicht="liste"] .sw-seite { margin: 0; }
+.sw-karte[data-sicht="liste"] .sw-flaeche { display: block; }
+/* Zuordnen bei 740 px: fünf Paare passen ohne Rollen */
+@media (max-width: 799px) {
+  .sw-station .ms--zuordnen[data-lage="quer"] .zo-karte { font-size: 13px; min-height: 40px; padding: 2px 8px; }
+  .sw-station .ms--zuordnen[data-lage="quer"] .zo-karte--wort { font-size: 15px; }
+  .sw-station .ms--zuordnen[data-lage="quer"] .zo-spalte { gap: 5px; }
+}
+
+/* ---------- Bildbeitrag gesperrt: Bild links, Text und Weg rechts, alles im ersten Bildschirm ---------- */
+.finale-sperre { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; align-items: center; }
+.finale-bild { aspect-ratio: auto; height: min(calc(100svh - var(--kopf-u) - 60px), 260px); }
+.finale-text h1 { font-size: 26px; }
+.finale-text .satz { font-size: 15px; }
+
+/* ---------- Redaktion und Lehrkraft: schmaler Kopf, Hauptknopf im ersten Bildschirm ---------- */
+.arbeit-kopf .innen { padding-top: 6px; padding-bottom: 6px; }
+.arbeit-rahmen { padding-top: 12px; }
+.arbeit-rahmen.mit-seitenleiste { gap: 12px; }
+.vw-kopf { gap: 10px 24px; }
+.sw-karte .sw-hud h1.sw-titel { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+/* Quellen-Knopf auch unter 768 px unten links (dort sonst unter der Karte) */
+body.sw-karte .sw-vermerk { top: auto; bottom: 6px; transform: none; }
+.sw-liste .sw-listen-knoepfe .haupt, .sw-liste .haupt { min-height: 52px; font-size: 18px; padding: 0 14px; white-space: nowrap; }
+/* Bildbeitrag gesperrt: Stationsliste steht schon im Satz („noch 1: …“), der Weg dorthin bleibt im ersten Bildschirm */
+.bb-haupt { padding-top: 8px; padding-bottom: 12px; }
+.finale-sperre { padding: 14px 18px; }
+.finale-liste { display: none; }
+.finale-zahl { margin-top: 4px; }
+.finale-knoepfe { margin-top: 10px; }

@@ -1,6 +1,6 @@
 /* klasseSachsen · Spielstand der Gruppe auf diesem Gerät (ohne Konto, ohne Server im Demonstrator).
    Schlüssel localStorage „klassesachsen-spielstand“ (Fassung 3; 17.12. Albrechtsburg mit 5 Stationen, ältere Stände starten neu):
-   { v: 3, gruppe: { art: 'schulklasse'|'familie', code: 'C4X6-QSVK'|null, name: 'Die flinken Füchse' },
+   { v: 3, eigen: true (sobald die Gruppe selbst gespielt oder ihren Code eingegeben hat, fehlt im Beispielstand), gruppe: { art: 'schulklasse'|'familie', code: 'C4X6-QSVK'|null, name: 'Die flinken Füchse' },
      zeit: { start: <ms>, minuten: 120, ablauf: 'Ausflug' },
      orte: { '<ort>': <ms> }   (Ort per Code oder QR-Code vom Schild bestätigt, gilt am selben Tag),
      stationen: { '<ort>/<station>': { gespielt: <ms> } },
@@ -15,7 +15,7 @@
   var leer = function () { return { v: 3, gruppe: null, zeit: null, orte: {}, stationen: {}, items: [] }; };
   /* Beispielstand einer Schulklasse: ERZEUGT von _quelle/spielwelt/seiten.mjs aus _quelle/spielwelt/daten.mjs (BEISPIEL_GESPIELT),
      dieselbe Quelle wie die Sammlung. Ein neues Gerät beginnt mit diesem Stand (ein Spielstand für alle Ansichten). */
-  var BEISPIEL = /*BEISPIEL*/{"gruppe":{"art":"schulklasse","code":"TZAC-3295"},"zeit":{"ablauf":"Ausflug","minuten":120,"vorbei":70},"gespielt":[{"ort":"stolpen","station":"burgbrunnen","zeit":"2026-10-08T10:40:00","item":{"id":"basaltsaeule","name":"Basaltsäule","feld":"Raum","text":"Der Stein vom Vulkan bildet Säulen. Die meisten haben 5 oder 6 Ecken."}},{"ort":"stolpen","station":"coselturm","zeit":"2026-10-08T11:15:00","item":{"id":"coselturm","name":"Coselturm","feld":"Macht","text":"Die Gräfin Cosel war hier 49 Jahre lang gefangen."}},{"ort":"stolpen","station":"bischofsburg","zeit":"2026-10-08T11:40:00","item":{"id":"bischofsburg","name":"Bischofsburg","feld":"Glaube","text":"Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg."}},{"ort":"pillnitz","station":"wasserpalais","zeit":"2026-11-12T09:55:00","item":{"id":"geschwungenes-dach","name":"Geschwungenes Dach","feld":"Begegnung","text":"Die Dächer sind geschwungen wie in fernen Ländern."}},{"ort":"pillnitz","station":"kamelie","zeit":"2026-11-12T10:30:00","item":{"id":"kamelienhaus","name":"Fahrbares Kamelienhaus","feld":"Innovation","text":"Das Haus wiegt 54 Tonnen. Das ist so schwer wie etwa 9 Elefanten. Im Mai fährt es auf Schienen weg."}},{"ort":"pillnitz","station":"spielplatz","zeit":"2026-11-12T11:05:00","item":{"id":"riesenschaukel","name":"Riesenschaukel","feld":"Kultur","text":"Es gab sogar Riesenschaukeln."}},{"ort":"albrechtsburg","station":"schlosshof","zeit":"2026-12-16T09:20:00","item":{"id":"felsen-drei-herren","name":"Felsen der drei Herren","feld":"Macht","text":"Im Mittelalter teilten sich drei Herren den Felsen und die Macht: der Markgraf, der Burggraf und der Bischof."}},{"ort":"albrechtsburg","station":"wappensaal","zeit":"2026-12-16T09:40:00","item":{"id":"geteilte-karte","name":"Die geteilte Karte","feld":"Macht","text":"Vor über 500 Jahren teilten Ernst und Albrecht ihr Land. Meißen bekam Albrecht."}},{"ort":"albrechtsburg","station":"wendelstein","zeit":"2026-12-16T09:55:00","item":{"id":"burg-oder-schloss","name":"Burg oder Schloss?","feld":"Raum","text":"Sie heißt Burg, ist aber ein Schloss."}},{"ort":"albrechtsburg","station":"porzellan","zeit":"2026-12-16T10:08:00","item":{"id":"porzellan","name":"Porzellan","feld":"Innovation","text":"In den großen Sälen machte man Porzellan."}}]}/*ENDE*/;
+  var BEISPIEL = /*BEISPIEL*/{"gruppe":{"art":"schulklasse","code":"TZAC-3295"},"zeit":{"ablauf":"Ausflug","minuten":120,"vorbei":70},"gespielt":[{"ort":"stolpen","station":"burgbrunnen","zeit":"2026-10-08T10:40:00","item":{"id":"basaltsaeule","name":"Basaltsäule","feld":"Raum","text":"Der Stein vom Vulkan bildet Säulen. Die meisten haben 5 oder 6 Ecken."}},{"ort":"stolpen","station":"coselturm","zeit":"2026-10-08T11:15:00","item":{"id":"coselturm","name":"Coselturm","feld":"Macht","text":"Die Gräfin Cosel war hier 49 Jahre lang gefangen."}},{"ort":"stolpen","station":"bischofsburg","zeit":"2026-10-08T11:40:00","item":{"id":"bischofsburg","name":"Bischofsburg","feld":"Glaube","text":"Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg."}},{"ort":"pillnitz","station":"wasserpalais","zeit":"2026-11-12T09:55:00","item":{"id":"geschwungenes-dach","name":"Geschwungenes Dach","feld":"Begegnung","text":"Die Dächer sind geschwungen wie in fernen Ländern."}},{"ort":"pillnitz","station":"kamelie","zeit":"2026-11-12T10:30:00","item":{"id":"kamelienhaus","name":"Fahrbares Kamelienhaus","feld":"Innovation","text":"Das Haus ist über 13 Meter hoch und wiegt 54 Tonnen. Im Mai fährt es auf Schienen weg."}},{"ort":"pillnitz","station":"spielplatz","zeit":"2026-11-12T11:05:00","item":{"id":"riesenschaukel","name":"Riesenschaukel","feld":"Kultur","text":"Es gab sogar Riesenschaukeln."}},{"ort":"albrechtsburg","station":"schlosshof","zeit":"2026-12-16T09:20:00","item":{"id":"felsen-drei-herren","name":"Felsen der drei Herren","feld":"Macht","text":"Im Mittelalter teilten sich drei Herren den Felsen und die Macht: der Markgraf, der Burggraf und der Bischof."}},{"ort":"albrechtsburg","station":"wappensaal","zeit":"2026-12-16T09:40:00","item":{"id":"geteilte-karte","name":"Die geteilte Karte","feld":"Macht","text":"Vor über 500 Jahren teilten Ernst und Albrecht ihr Land. Meißen bekam Albrecht."}},{"ort":"albrechtsburg","station":"wendelstein","zeit":"2026-12-16T09:55:00","item":{"id":"burg-oder-schloss","name":"Burg oder Schloss?","feld":"Raum","text":"Sie heißt Burg, ist aber ein Schloss."}},{"ort":"albrechtsburg","station":"porzellan","zeit":"2026-12-16T10:08:00","item":{"id":"porzellan","name":"Porzellan","feld":"Innovation","text":"In den großen Sälen machte man Porzellan."}}]}/*ENDE*/;
   function beispielStand() {
     var st = leer(), jetzt = Date.now();
     var b = BEISPIEL || {};
@@ -66,6 +66,7 @@
     gruppeSetzen: function (art, code, name) {
       var st = lesen();
       var alt = st.gruppe || {};
+      st.eigen = true; /* eigener Spielstand (nicht das Beispiel): die Startseite bietet „Weiterspielen“ an (finale.js) */
       st.gruppe = { art: art, code: code || null,
         name: name || (alt.code === code && alt.name ? alt.name : (code ? nameAusCode(code) : zufallsName())) };
       return schreiben(st).gruppe;
@@ -79,7 +80,7 @@
     itemHinzu: function (item, herkunft) {
       var st = lesen();
       var ort = herkunft && herkunft.ort, station = herkunft && herkunft.station;
-      if (ort && station) st.stationen[ort + '/' + station] = { gespielt: Date.now() };
+      if (ort && station) { st.stationen[ort + '/' + station] = { gespielt: Date.now() }; st.eigen = true; }
       if (item && item.id && !st.items.some(function (i) { return i.id === item.id; })) {
         st.items.push({
           id: item.id, name: item.name || item.id, feld: item.feld || '', ort: ort || item.ort || '', station: station || '',
@@ -93,8 +94,8 @@
       if (!st.zeit) { st.zeit = { start: Date.now(), minuten: minuten || 120 }; schreiben(st); }
       return st.zeit;
     },
-    /** Ort bestätigt: heute per Code oder QR-Code vom Schild, oder die Gruppe hat dort schon gespielt (
-        wer am Ort gespielt hat, steht nicht wieder vor dem Schild) */
+    /** Ort bestätigt: heute per Code oder QR-Code vom Schild, oder die Gruppe hat dort schon gespielt (wer am Ort gespielt hat, steht nicht
+        wieder vor dem Schild) */
     ortBestaetigt: function (ort) {
       var st = lesen();
       var t = (st.orte || {})[ort];
@@ -110,7 +111,24 @@
     zeitRest: function () {
       var z = lesen().zeit;
       if (!z) return null;
-      return Math.max(0, Math.round(z.minuten - (Date.now() - z.start) / 60000));
+      return Math.max(0, Math.round(z.minuten - ((z.pause || Date.now()) - z.start) / 60000));
+    },
+    /* Pause im Minispiel: die Ausflugszeit steht still; beim Weiterspielen rückt der Start um die Pause vor */
+    zeitPause: function (an) {
+      var st = lesen();
+      if (!st.zeit) return;
+      if (an && !st.zeit.pause) st.zeit.pause = Date.now();
+      if (!an && st.zeit.pause) { st.zeit.start += Date.now() - st.zeit.pause; delete st.zeit.pause; }
+      schreiben(st);
+    },
+    /* Zwischenstand eines angefangenen Minispiels je '<ort>/<station>'; wert null löscht, ohne wert lesen */
+    zwischen: function (schluessel, wert) {
+      var st = lesen();
+      st.zwischen = st.zwischen || {};
+      if (wert === undefined) return st.zwischen[schluessel] || null;
+      if (wert === null) delete st.zwischen[schluessel]; else st.zwischen[schluessel] = wert;
+      schreiben(st);
+      return wert;
     },
     /** Beispielstand für Aufnahmen und Vorführung (Adresse ?spielstand=beispiel): setzt das Gerät auf den Beispielstand zurück */
     beispiel: function () { return schreiben(beispielStand()); },
@@ -118,24 +136,42 @@
   window.klasseSachsenSpielstand = api;
 
   /* Ortsstand der Redaktion (Teil C): „Veröffentlichen“ im Orts-Editor schreibt localStorage „klassesachsen-redaktion“
-     { ort, name, satz, einfach, zeit, stand }. Name, Satz und Dauer gelten dann auf Karte, Burg und Station (Felder mit
-     data-red-ort/data-red-feld). Läuft vor vorlesen.js, damit das Vorlesen den neuen Satz liest. */
+     { ort, name, satz, einfach, antwort, warum, warumEinfach, zeit, stand, orte: { <ort>: gleiche Felder } }. Name, Satz und Dauer
+     gelten dann auf Karte, Burg und Station, Antwort und Begründung in Sammlung und Finale (Felder mit data-red-ort/data-red-feld).
+     Läuft vor vorlesen.js, damit das Vorlesen den neuen Satz liest. */
   function redaktionAnwenden() {
-    var r = null;
-    try { r = JSON.parse(window.localStorage.getItem('klassesachsen-redaktion') || 'null'); } catch (fehler) { r = null; /* kein Speicher oder kaputter Eintrag: Grundfassung bleibt */ }
-    if (!r || typeof r.ort !== 'string' || !/^[a-z0-9-]{1,40}$/.test(r.ort)) return;
+    var stand = null;
+    try { stand = JSON.parse(window.localStorage.getItem('klassesachsen-redaktion') || 'null'); } catch (fehler) { stand = null; /* kein Speicher oder kaputter Eintrag: Grundfassung bleibt */ }
+    if (!stand) return;
     var text = function (w, max) { return typeof w === 'string' ? w.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
     var einfach = document.documentElement.getAttribute('data-einst-sprache') === 'einfach';
-    var werte = {
-      name: text(r.name, 60),
-      satz: (einfach && text(r.einfach, 180)) || text(r.satz, 180),
-      zeit: typeof r.zeit === 'number' && r.zeit >= 1 && r.zeit <= 240 ? 'etwa ' + Math.round(r.zeit) + ' Minuten' : '',
+    /* Begründung: beide Fassungen stehen in der Seite (data-fassung), die einfache je Satz in einer Zeile */
+    var begruenden = function (el, normal, leicht) {
+      var n = el.querySelector('[data-fassung="normal"]'), l = el.querySelector('[data-fassung="einfach"]');
+      if (!n || !l) { el.textContent = (einfach && leicht) || normal; return; }
+      n.textContent = normal; l.textContent = '';
+      ((leicht || normal).match(/[^.!?]+[.!?]*/g) || []).forEach(function (satz) {
+        var z = document.createElement('span'); z.className = 'bb-satzzeile'; z.textContent = satz.trim();
+        if (z.textContent) { l.appendChild(z); l.appendChild(document.createTextNode(' ')); }
+      });
     };
-    var felder = document.querySelectorAll('[data-red-ort="' + r.ort + '"]');
-    for (var i = 0; i < felder.length; i++) {
-      var wert = werte[felder[i].getAttribute('data-red-feld')];
-      if (wert) felder[i].textContent = wert;
-    }
+    var anwenden = function (ort, r) {
+      if (!r || typeof ort !== 'string' || !/^[a-z0-9-]{1,40}$/.test(ort)) return;
+      var werte = {
+        name: text(r.name, 60),
+        satz: (einfach && text(r.einfach, 180)) || text(r.satz, 180),
+        zeit: typeof r.zeit === 'number' && r.zeit >= 1 && r.zeit <= 240 ? 'etwa ' + Math.round(r.zeit) + ' Minuten' : '',
+        antwort: text(r.antwort, 40), warum: text(r.warum, 180),
+      };
+      var felder = document.querySelectorAll('[data-red-ort="' + ort + '"]');
+      for (var i = 0; i < felder.length; i++) {
+        var feld = felder[i].getAttribute('data-red-feld'), wert = werte[feld];
+        if (wert && feld === 'warum') begruenden(felder[i], wert, text(r.warumEinfach, 140));
+        else if (wert) felder[i].textContent = wert;
+      }
+    };
+    if (stand.orte && typeof stand.orte === 'object') Object.keys(stand.orte).forEach(function (ort) { anwenden(ort, stand.orte[ort]); });
+    else anwenden(stand.ort, stand);
   }
   /* Einfache Sprache: Sätze mit data-einfach bekommen ihre kurze Fassung; der Schalter lädt die Seite neu */
   function einfachAnwenden() {

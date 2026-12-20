@@ -1,11 +1,8 @@
-// klasseSachsen · Schnittbilder der Schätzfrage als SVG (Meter: x nach Osten, y = Tiefe unter dem Startpunkt der Skala).
-// Schacht Albrechtsburg: abstrakter Schnitt ohne Geschossnamen und ohne Dachform (Satteldach mit Gauben
-// und „1./2. Keller“ waren nicht belegt). Belegt und gezeigt: Schacht 32 m, höchster und zugleich tiefster Raum, Grube für acht Toiletten
-// (INHALTE-FAKTEN A43, A44); Ebenen und Wände schematisch. Gelände West–Ost aus dem DGM1 (Geodaten Sachsen). Brunnen Stolpen: schematisch, Tiefe rund 84 m (S11).
+// klasseSachsen · Szenen der Schätzfrage (Meter: x nach Osten, y = Tiefe unter dem Startpunkt der Skala). Alle drei Szenen sind
+// gemalte Bilder in Malweise v7 (flach, Konturen, wie Startbild und Karte), im Maßstab in
+// Metern platziert (bild/szene/). Grubenschacht: Belegt und gezeigt sind Schacht 32 m, höchster und zugleich tiefster Raum, Grube
+// für acht Toiletten (A44); Burg und Ebenen sind gemalt, nicht maßstäblich.
 import { s } from './gemeinsam.js';
-import { PROFIL } from './daten/burgberg.js';
-
-const NULL_NHN = 164.3; // 3. OG, Fußboden
 
 function grundDefs(id) {
   return s('defs', {},
@@ -13,6 +10,11 @@ function grundDefs(id) {
       s('stop', { offset: '0', class: 'sz-himmel-oben' }), s('stop', { offset: '1', class: 'sz-himmel-unten' })),
     s('linearGradient', { id: `${id}-dunkel`, x1: 0, y1: 0, x2: 0, y2: 1 },
       s('stop', { offset: '0', class: 'sz-dunkel-0' }), s('stop', { offset: '0.12', class: 'sz-dunkel-1' }), s('stop', { offset: '1', class: 'sz-dunkel-1' })),
+    // Tiefe ins Dunkle: unter
+    // der Oberfläche läuft alles in Dunkel über und endet erst weit unter der Lösung weich, damit kein Boden die Tiefe verrät
+    s('linearGradient', { id: `${id}-tiefe`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      s('stop', { offset: '0', class: 'sz-dunkel-0' }), s('stop', { offset: '0.14', class: 'sz-dunkel-voll' }),
+      s('stop', { offset: '0.8', class: 'sz-dunkel-voll' }), s('stop', { offset: '1', class: 'sz-dunkel-0' })),
     s('linearGradient', { id: `${id}-schacht`, x1: 0, y1: 0, x2: 1, y2: 0 },
       s('stop', { offset: '0', class: 'sz-schacht-rand' }), s('stop', { offset: '0.5', class: 'sz-schacht-mitte' }), s('stop', { offset: '1', class: 'sz-schacht-rand' })),
     s('pattern', { id: `${id}-quader`, width: 3, height: 1.4, patternUnits: 'userSpaceOnUse' },
@@ -22,192 +24,156 @@ function grundDefs(id) {
   );
 }
 
-function wolke(x, y, k) {
-  return s('path', { class: 'sz-wolke', 'vector-effect': 'non-scaling-stroke',
-    d: `M${x} ${y}h${12 * k}a${2.6 * k} ${2.6 * k} 0 0 0-${3 * k}-${3.4 * k}a${3.4 * k} ${3.4 * k} 0 0 0-${6 * k}-${1.4 * k}a${2.6 * k} ${2.6 * k} 0 0 0-${4.4 * k} ${2.2 * k}a${2.2 * k} ${2.2 * k} 0 0 0 ${1.4 * k} ${2.6 * k}z` });
+/** Gemaltes Szenenbild (Bildqualität auf das Niveau der gemalten Karte und Ortsbilder).
+ * Bild in Metern platziert (x, y, b, h), Breitbild; der Ausschnitt bleibt immer im Bild (cover), dahinter nur Himmel- und Bodenfarbe
+ * aus dem Bildrand als Sicherheitsfläche. Die Farben sind der gemessene Mittelwert der obersten und untersten Bildzeilen: am Handy
+ * hoch läuft das Bild ohne sichtbare Kante in sie aus (20.12.2026). KI-Bild, Herkunft im XMP. */
+const SZENE_ORDNER = new URL('../bild/szene/', import.meta.url).href;
+function gemalt(datei, { x, y, b, h, himmel, boden, horizont }) {
+  const g = s('g', { class: 'sz-gemalt' });
+  g.append(s('rect', { x: -400, y: y - 400, width: 1000, height: horizont - y + 400, fill: himmel }));
+  g.append(s('rect', { x: -400, y: horizont, width: 1000, height: 600, fill: boden }));
+  const bild = (extra = {}) => s('image', { href: SZENE_ORDNER + datei, x, y, width: b, height: h, preserveAspectRatio: 'none', ...extra });
+  // Keine gespiegelten oder wiederholten Kopien mehr. Das Spiel füllt den Bildschirm mit genau diesem
+  // einen Bild (schaetzfrage.js ordnen(): Ausschnitt nie größer als das Bild, wie CSS cover).
+  g.append(bild());
+  return { g, bild, rahmen: { x, y, b, h } };
 }
 
-function linie(cls, d) {
-  return s('path', { class: cls, d, 'vector-effect': 'non-scaling-stroke' });
+/** Gezeichneter Schacht über dem gemalten: Steinfutter in Schachtbreite, darin die Röhre, nach unten immer dunkler bis fast
+ * Schwarz, ohne Boden; oben eine Mauerkante. art „erde“: dahinter ein Schnitt durch die Erde (Erdbraun → fast Schwarz) in der
+ * Breite des Schnittfensters, damit die gemalte Grube nicht durchscheint. Alles mit harten Kanten in der Malweise der Szene
+ * (Kontur in Tinte). Gruppe mit Klasse sz-dunkelfeld: in der Auflösung blendet sie aus. Maße in Szene-Metern. */
+function schachtDeckel(id, { futterX, futterB, roehreX, roehreB, oben, unten, art, erde }) {
+  const hoehe = unten - oben;
+  const linie = { 'vector-effect': 'non-scaling-stroke' };
+  const verlauf = (name, stopps) => s('linearGradient', { id: `${id}-${name}`, x1: 0, y1: 0, x2: 0, y2: 1 },
+    ...stopps.map(([o, c]) => s('stop', { offset: String(o), 'stop-color': c })));
+  const g = s('g', { class: 'sz-dunkelfeld sz-schachtdeckel' },
+    s('defs', {},
+      verlauf('erde', [[0, '#c08a57'], [0.3, '#8a5a34'], [0.7, '#3b2716'], [1, '#160f0a']]),
+      verlauf('futter', art === 'basalt' ? [[0, '#a39a8e'], [0.4, '#5f5a55'], [1, '#1d1c1d']] : [[0, '#efe2c4'], [0.4, '#a5957a'], [1, '#2a241c']]),
+      verlauf('roehre', [[0, '#3a4257'], [0.3, '#1c2130'], [1, '#07080b']])));
+  if (erde) {
+    g.append(s('rect', { class: 'sz-erde', x: erde.x, y: oben, width: erde.b, height: hoehe, fill: `url(#${id}-erde)` }));
+    // zwei Erdschichten als feine Linien, weit weg von der Lösung (nur Bildsprache, keine Tiefenmarke)
+    for (const t of [oben + hoehe * 0.2, oben + hoehe * 0.62]) g.append(s('path', { class: 'sz-schicht', d: `M${erde.x} ${t}H${erde.x + erde.b}`, ...linie }));
+    // Mauerkante: Fundament der Burg über dem Schnitt
+    g.append(s('rect', { class: 'sz-mauerkante', x: erde.x, y: oben - 0.35, width: erde.b, height: 0.7, ...linie }));
+  }
+  g.append(s('rect', { class: 'sz-futter', x: futterX, y: oben, width: futterB, height: hoehe, fill: `url(#${id}-futter)`, ...linie }));
+  g.append(s('rect', { class: 'sz-roehre', x: roehreX, y: oben, width: roehreB, height: hoehe, fill: `url(#${id}-roehre)`, ...linie }));
+  // Rand oben am Schacht (Mauerkante des Schachts)
+  g.append(s('rect', { class: 'sz-mauerkante', x: futterX - 0.15, y: oben - 0.2, width: futterB + 0.3, height: 0.4, ...linie }));
+  return g;
 }
 
-/** Grubenschacht im Südflügel der Albrechtsburg. */
-export function szeneSchacht(id, max) {
-  const F = [-6, 0, 6, 12, 18, 25, 32];
-  const X = { w0: 16, w1: 18.4, t0: 31.6, t1: 32.4, n1: 36.6, sch1: 39.4, o1: 44 };
-  const svg = s('svg', { class: 'sz', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
-  svg.append(grundDefs(id));
-  svg.append(s('rect', { x: -300, y: -120, width: 800, height: 300, fill: `url(#${id}-himmel)` }));
-  svg.append(wolke(58, -16, 1.4), wolke(-18, -10, 1), wolke(110, -4, 1.2));
-
-  // Gelände aus dem DGM-Profil (y = 60 m, West–Ost)
-  const pkt = PROFIL.z.map((z, i) => [PROFIL.x0 + i * PROFIL.schritt, +(NULL_NHN - z).toFixed(2)]);
-  const boden = `M${pkt[0][0]} 200L${pkt.map(([x, d]) => `${x} ${d}`).join('L')}L${pkt[pkt.length - 1][0]} 200Z`;
-  svg.append(s('path', { class: 'sz-erde', d: boden }));
-  for (const tiefer of [6, 13, 22, 34]) {
-    svg.append(linie('sz-schicht', `M${pkt.filter(([x]) => x < X.w0 - 2 || x > X.o1 + 2).map(([x, d]) => `${x} ${d + tiefer + Math.sin(x / 9) * 0.8}`).join('L')}`));
-  }
-  // Steine im Fels: nur Bild, keine Aussage zur Gesteinsart; Lage in Metern unter dem Gelände
-  const bodenBei = (x) => pkt.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a))[1];
-  for (const [x, t, k] of [[-30, 7, 1.2], [-20, 17, 0.9], [-4, 12, 1], [8, 6, 0.8], [-36, 30, 1.4], [-12, 28, 1.1], [2, 36, 0.9], [-26, 44, 1], [-6, 50, 1.3], [12, 46, 1], [52, 8, 0.9], [62, 18, 1.2], [74, 9, 1], [58, 30, 1], [70, 38, 1.3], [80, 26, 0.9], [54, 48, 1.1], [76, 52, 1]]) {
-    svg.append(s('ellipse', { class: 'sz-stein', cx: x, cy: bodenBei(x) + t, rx: 1.9 * k, ry: 1.2 * k, 'vector-effect': 'non-scaling-stroke' }));
-  }
-  const elbeD = NULL_NHN - 96.7;
-  svg.append(s('rect', { class: 'sz-wasser', x: 210, y: elbeD, width: 200, height: 60 }));
-  svg.append(linie('sz-gras', `M${pkt.filter(([x]) => x < X.w0 || x > X.o1).map(([x, d]) => `${x} ${d}`).join('L')}`));
-
-  // Gebäude: Mauerwerk, Dach mit Zwerchhäusern, Räume mit Gewölbe, Aborte, Schacht
-  const g = s('g', { class: 'sz-bau' });
-  g.append(s('rect', { class: 'sz-mauer', x: X.w0 - 0.6, y: 32, width: X.o1 - X.w0 + 1.2, height: 2.6 }));
-  g.append(s('rect', { class: 'sz-mauer', x: X.w0, y: F[0] - 0.4, width: X.o1 - X.w0, height: 32.4 + 0.4 - F[0] }));
-  g.append(s('rect', { x: X.w0, y: F[0] - 0.4, width: X.o1 - X.w0, height: 39, fill: `url(#${id}-quader)`, opacity: 0.55 }));
-  // oben nur eine Mauerkrone, keine Dachform (nicht belegt)
-  g.append(s('rect', { class: 'sz-mauer', x: X.w0 - 0.6, y: F[0] - 1.6, width: X.o1 - X.w0 + 1.2, height: 1.4 }));
-  g.append(linie('sz-kontur', `M${X.w0 - 0.6} ${F[0] - 0.2}V${F[0] - 1.6}H${X.o1 + 0.6}V${F[0] - 0.2}`));
-  for (let i = 0; i < 6; i += 1) {
-    const oben = F[i] + 0.8; const unten = F[i + 1];
-    const keller = i >= 4;
-    raum(g, X.w1, X.t0, oben, unten, keller ? 3.2 : 2.2);
-    if (!keller) {
-      g.append(s('rect', { class: 'sz-fenster', x: X.w0 + 0.3, y: oben + 1.2, width: 1.8, height: 2.6, rx: 0.9 }));
-    }
-  }
-  // Abortkammern am Schacht (EG bis 3. OG, je ein Sitz im Schnitt sichtbar) und Schacht
-  for (const fl of [0, 6, 12, 18]) {
-    raum(g, X.t1, X.n1, fl - 3.4, fl, 1.2);
-    g.append(s('rect', { class: 'sz-sitz', x: X.t1 + 0.6, y: fl - 1.25, width: X.n1 - X.t1 - 0.6, height: 0.5 }));
-    g.append(s('rect', { class: 'sz-sitz-dunkel', x: X.t1 + 0.9, y: fl - 0.75, width: X.n1 - X.t1 - 0.9, height: 0.75 }));
-    g.append(s('ellipse', { class: 'sz-loch', cx: X.n1 - 0.9, cy: fl - 1.0, rx: 0.6, ry: 0.18 }));
-  }
-  g.append(s('rect', { x: X.n1, y: F[0] + 0.8, width: X.sch1 - X.n1, height: 32 - F[0] - 0.8, fill: `url(#${id}-schacht)` }));
-  g.append(s('rect', { class: 'sz-grube', x: X.t1, y: 29.2, width: X.sch1 - X.t1, height: 2.8 }));
-  g.append(linie('sz-kontur', `M${X.w0} ${F[0]}V32.4H${X.o1}V${F[0]}`));
-  svg.append(g);
-
-  // Seil mit Rolle
-  const seil = s('line', { class: 'sz-seil', x1: 38, y1: -4.4, x2: 38, y2: 0, 'vector-effect': 'non-scaling-stroke' });
-  svg.append(s('circle', { class: 'sz-rolle', cx: 38, cy: -4.6, r: 0.8, 'vector-effect': 'non-scaling-stroke' }), seil);
-
-  // Dunkel unter dem Hof, solange geschätzt wird
-  const dunkel = s('rect', { class: 'sz-dunkelfeld', x: X.w0 - 2.5, y: 18.6, width: X.o1 - X.w0 + 4.2, height: max + 30, fill: `url(#${id}-dunkel)` });
-  svg.append(dunkel);
-
-  return {
-    svg, seil, dunkel,
-    schachtX: 38, seilOben: -4.4, mitteX: 27.5, links: 2, rechts: 54, keyTop: -3, keyBottom: max + 2,
-    lineal: { x0: 45.2, x1: 48.4 },
-    marken: [
-      { text: 'Toilette', x: X.t0 - 1.4, d: -1.7, seite: 'links', art: 'hinweis', wann: 'immer' },
-      { text: 'Grube', x: X.t1 - 0.2, d: 30.4, seite: 'links', art: 'hinweis', wann: 'aufloesung' },
-      { text: 'Elbe', x: 226, d: elbeD - 2.2, seite: 'mitte', art: 'ort', wann: 'immer' },
-      { text: 'Schlosshof', x: 3, d: 21, seite: 'mitte', art: 'ort', wann: 'immer' },
-    ],
-  };
-}
-
-function raum(g, x0, x1, oben, unten, wolbung) {
-  const m = (x0 + x1) / 2;
-  g.append(s('rect', { class: 'sz-raum', x: x0, y: oben, width: x1 - x0, height: unten - oben }));
-  g.append(s('path', { class: 'sz-mauer', d: `M${x0} ${oben}V${oben + wolbung}Q${m} ${oben - wolbung * 0.35} ${x1} ${oben + wolbung}V${oben}Z` }));
-  g.append(s('path', { class: 'sz-gewoelbe', d: `M${x0} ${oben + wolbung}Q${m} ${oben - wolbung * 0.35} ${x1} ${oben + wolbung}`, 'vector-effect': 'non-scaling-stroke' }));
-  g.append(s('rect', { class: 'sz-boden', x: x0, y: unten - 0.35, width: x1 - x0, height: 0.35 }));
-}
-
-/** Kamelie Pillnitz (Höhe statt Tiefe): Boden bei y = max (Wert 0), Wert w liegt bei y = max − w. Krone 11,9 m breit,
- *  8,94 m hoch (P15); im Winter steht ein Haus auf Schienen über ihr, 13,20 m hoch (P16). Haus und Kamelie im selben Maßstab
- *  („Kamelie im Haus zeichnen, Höhe gegen Haus im Maßstab“): Die Kinder sehen die Pflanze durch das
- *  Glas und schätzen sie am Haus; das Glas blendet in der Auflösung aus (Klasse sz-dunkelfeld). */
+/** Kamelie Pillnitz (Höhe statt Tiefe): Boden bei y = max (Wert 0), Wert w liegt bei y = max − w. Krone 8,94 m hoch (P15); im
+ * Winter steht das Kamelienhaus auf Schienen über ihr, 13,20 m hoch (P16). Szenenbild in Malweise v7 (17.12.2026c), 4096 × 1738, 68,9
+ * Bildpunkte je Meter: Hausboden (Fuß des Stamms) bei Bildpunkt y 1312 = B, Krone y 692 (9,0 m),
+ * First y 408 (13,1 m), Haus x 1450–2633. Beim Schätzen ist das Glas beschlagen (nichts ablesen), in der
+ * Auflösung wird es klar (Klasse sz-dunkelfeld). */
 export function szeneKamelie(id, max) {
   const B = max; // Boden
-  const svg = s('svg', { class: 'sz', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
-  svg.append(grundDefs(id));
-  svg.append(s('rect', { x: -300, y: -120, width: 800, height: B + 120, fill: `url(#${id}-himmel)` }));
-  svg.append(wolke(44, 2, 1.1), wolke(-8, 5, 0.8), wolke(18, 0.5, 0.9));
-  // Hintergrund, blass: Elbhang mit Weinbergen, Schloss mit geschwungenem Dach, Parkbäume (kein leerer Himmel)
-  const fern = s('g', { class: 'sz-fern' });
-  fern.append(s('path', { class: 'sz-fern-hang', d: `M-300 ${B - 6}C-40 ${B - 15} 10 ${B - 19} 40 ${B - 13}S90 ${B - 9} 500 ${B - 12}V${B}H-300Z` }));
-  fern.append(s('rect', { class: 'sz-fern-bau', x: 36, y: B - 7.5, width: 22, height: 7.5 }));
-  fern.append(s('path', { class: 'sz-fern-dach', d: `M34 ${B - 7.5}Q40 ${B - 8.4} 42 ${B - 11.5}Q47 ${B - 13} 52 ${B - 11.5}Q54 ${B - 8.4} 60 ${B - 7.5}Z` }));
-  for (let x = 39; x < 57; x += 3) fern.append(s('rect', { class: 'sz-fern-fenster', x, y: B - 5.6, width: 1.2, height: 2.4 }));
-  [[-4, 3.2], [3, 2.6], [30, 2.8], [62, 3.4], [68, 2.6]].forEach(([x, r]) => fern.append(s('circle', { class: 'sz-fern-baum', cx: x, cy: B - r * 1.2, r })));
-  svg.append(fern);
-  svg.append(s('rect', { class: 'sz-wiese', x: -300, y: B, width: 800, height: 60 }));
-  svg.append(linie('sz-gras', `M-300 ${B}H500`));
-  // Schienen, auf denen das Haus im Mai wegfährt
-  svg.append(linie('sz-schiene', `M-6 ${B + 0.5}H52M-6 ${B + 1.3}H52`));
-  for (let x = -5; x < 52; x += 2.4) svg.append(s('rect', { class: 'sz-schwelle', x, y: B + 0.2, width: 0.9, height: 1.4 }));
-  // Kamelie: Stamm und Krone (11,9 m breit, 8,94 m hoch), rote Blüten
-  const g = s('g', { class: 'sz-bau' });
-  g.append(s('path', { class: 'sz-stamm', d: `M19 ${B}L19.4 ${B - 3.4}L18.2 ${B - 5.2}M20.4 ${B}L20.6 ${B - 3}L22.4 ${B - 4.8}`, 'vector-effect': 'non-scaling-stroke' }));
-  const krone = `M14.05 ${B - 4.4}C13.6 ${B - 7.6} 17 ${B - 8.94} 20 ${B - 8.94}C23 ${B - 8.94} 26.4 ${B - 7.6} 25.95 ${B - 4.4}C25.7 ${B - 2.4} 22.6 ${B - 2.2} 20 ${B - 2.4}C17.4 ${B - 2.2} 14.3 ${B - 2.4} 14.05 ${B - 4.4}Z`;
-  g.append(s('path', { class: 'sz-krone', d: krone }));
-  g.append(linie('sz-kontur', krone));
-  for (const [x, y] of [[16, 4.6], [18, 7.2], [20.6, 8], [23.4, 6.8], [24.8, 4.4], [17.2, 3.4], [21.6, 5.2], [19, 5.8], [22.8, 3.2], [15.4, 6.2]]) {
-    g.append(s('circle', { class: 'sz-bluete', cx: x, cy: B - y, r: 0.42, 'vector-effect': 'non-scaling-stroke' }));
-  }
+  const svg = s('svg', { class: 'sz sz--gemalt', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
+  const m = 68.9; // Bildpunkte je Meter
+  const lage = { x: -623.2 / m, y: B - (1312 + 900) / m, b: 4096 / m, h: 3238 / m }; // oben 900, unten 600 Bildpunkte Himmel bzw. Wiese angesetzt
+  const { g, rahmen } = gemalt('kamelienhaus.webp', { ...lage, himmel: '#77bdfc', boden: '#729039', horizont: B + 1.6 });
   svg.append(g);
-  // Haus über der Kamelie (schematisch): verdeckt sie beim Schätzen
-  const haus = s('g', { class: 'sz-dunkelfeld sz-haus' });
-  // Haus 13,20 m hoch bis zum First (P16): Wand bis 11,2 m, Dach bis 13,2 m
-  const W = B - 11.2; const FIRST = B - 13.2;
-  haus.append(s('rect', { class: 'sz-haus-wand', x: 12.4, y: W, width: 15.2, height: 11.2 }));
-  haus.append(s('path', { class: 'sz-haus-dach', d: `M11.6 ${W}L20 ${FIRST}L28.4 ${W}Z` }));
-  const sprossen = [];
-  for (let x = 14.9; x < 27.6; x += 2.5) sprossen.push(`M${x} ${W}V${B}`);
-  for (let y = W + 2.8; y < B; y += 2.8) sprossen.push(`M12.4 ${y}H27.6`);
-  haus.append(linie('sz-haus-sprosse', sprossen.join('')));
-  haus.append(linie('sz-kontur', `M12.4 ${B}V${W}H27.6V${B}M11.6 ${W}L20 ${FIRST}L28.4 ${W}`));
+  // Beschlagenes Glas über Wänden und Giebel: bild/szene/kamelienhaus-beschlagen.webp ist der Ausschnitt ab Bildpunkt 1384,5 × 268
+  // (Maßstab 2,067), nur auf dem Glas
+  const glas = `12,${B} 12,${B - 9.65} 13.46,${B - 13.12} 27.86,${B - 13.12} 29.17,${B - 9.65} 29.17,${B}`;
+  svg.append(s('defs', {}, s('clipPath', { id: `${id}-glas` }, s('polygon', { points: glas }))));
+  const haus = s('g', { class: 'sz-dunkelfeld sz-glas', 'clip-path': `url(#${id}-glas)` });
+  haus.append(s('image', { href: SZENE_ORDNER + 'kamelienhaus-beschlagen.webp', x: lage.x + 1384.5 / m, y: lage.y + (268 + 900) / m, width: 1322.7 / m, height: 1260.9 / m, preserveAspectRatio: 'none' }));
+  // Schleier: durch das beschlagene Glas ist auch der Umriss der Krone nicht abzulesen
+  haus.append(s('polygon', { class: 'sz-glas-schleier', points: glas }));
   svg.append(haus);
   // Maßband von der Wiese bis zur Marke
-  const seil = s('line', { class: 'sz-massband', x1: 29.2, y1: B, x2: 29.2, y2: B, 'vector-effect': 'non-scaling-stroke' });
+  const seil = s('line', { class: 'sz-massband', x1: 30.4, y1: B, x2: 30.4, y2: B, 'vector-effect': 'non-scaling-stroke' });
   svg.append(seil);
   return {
-    svg, seil, dunkel: haus,
+    svg, seil, dunkel: haus, rahmen,
     seilZu: (y) => seil.setAttribute('y2', String(Math.min(B, y))),
-    schachtX: 29.2, seilOben: 0, mitteX: 24, links: 8, rechts: 40, keyTop: -1.5, keyBottom: B + 2.5,
-    lineal: { x0: 31.4, x1: 34.6 },
+    schachtX: 30.4, seilOben: 0, mitteX: 25, links: 8, rechts: 41, sichtLinks: 11.6, keyTop: -1.5, keyBottom: B + 2.5,
+    figur: { x: 12, y: B + 1.2, seite: 'links', hoehe: 3.6 }, // Team-Figur links neben dem Glashaus auf der Wiese
+    lineal: { x0: 32.6, x1: 35.8 },
     marken: [
-      { text: 'Haus 13,2 m', x: 20, d: B - 14.4, seite: 'mitte', art: 'hinweis', wann: 'immer' },
-      { text: 'Schienen', x: 20, d: B + 2.2, seite: 'mitte', art: 'ort', wann: 'immer' },
-      { text: 'Kamelie', x: 20, d: B - 1.2, seite: 'mitte', art: 'hinweis', wann: 'immer' },
+      // Höhe des Hauses erst in der Auflösung (keine Zahl, aus der man die Antwort abliest)
+      { text: 'Kamelienhaus', x: 20.6, d: B - 14.2, seite: 'mitte', art: 'hinweis', wann: 'vorher' },
+      { text: 'Haus 13,2 m', x: 20.6, d: B - 14.2, seite: 'mitte', art: 'hinweis', wann: 'aufloesung' },
+      { text: 'Schienen', x: 20.6, d: B + 2.4, seite: 'mitte', art: 'hinweis', wann: 'immer' },
     ],
   };
 }
 
-/** Burgbrunnen Stolpen: Brunnenhaus, Schacht durch Basaltsäulen, Wasser unten. */
+/** Burgbrunnen Stolpen nach dem echten Ort in Malweise v7: oben groß der vierte Burghof mit Seigerturm, Coselturm und Basaltmauern, in der Mitte
+ * der Brunnen mit Haspel, darunter der Schnitt durch den Basalt. Bild 5120 × 2172, 100 Bildpunkte je Meter, Burghof bei y = 0
+ * (Bildpunkt 1370), Schacht bei x = 20 (Bildpunkt 2560). Die Tiefe ist im Bild verkürzt: 1 m Tiefe = 0,076 m Szene
+ * (tiefeFaktor), Wasser bei Bildpunkt 2008; Lineal, Eimer und Zahlen bleiben in echten Metern. Tiefe rund 84 m (S11); Schacht
+ * und Wasser bleiben beim Schätzen dunkel (Klasse sz-dunkelfeld). */
 export function szeneBrunnen(id, max) {
-  const svg = s('svg', { class: 'sz', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
+  const c = 0.076;
+  const svg = s('svg', { class: 'sz sz--gemalt', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
   svg.append(grundDefs(id));
-  svg.append(s('rect', { x: -300, y: -160, width: 800, height: 170, fill: `url(#${id}-himmel)` }));
-  svg.append(wolke(40, -14, 1.6), wolke(-14, -8, 1.1));
-  svg.append(s('rect', { class: 'sz-basalt', x: -300, y: 0, width: 800, height: max + 80 }));
-  const saeulen = [];
-  for (let x = -60; x < 120; x += 2.2) {
-    saeulen.push(`M${x} 0.6V${max + 80}`);
-    for (let y = 4 + ((x * 7) % 9 + 9) % 9; y < max + 70; y += 9 + ((x * 3) % 5 + 5) % 5) saeulen.push(`M${x} ${y}h2.2`);
-  }
-  svg.append(linie('sz-saeule', saeulen.join('')));
-  svg.append(linie('sz-gras', 'M-300 0H500'));
-  const g = s('g', { class: 'sz-bau' });
-  g.append(s('rect', { class: 'sz-mauer', x: 14.5, y: -1.4, width: 11, height: 1.4 }));
-  g.append(s('rect', { class: 'sz-holz', x: 15.4, y: -7.4, width: 0.8, height: 6 }), s('rect', { class: 'sz-holz', x: 23.8, y: -7.4, width: 0.8, height: 6 }));
-  g.append(s('path', { class: 'sz-dach', d: 'M13 -7.2L20 -11.8L27 -7.2Z' }));
-  g.append(linie('sz-kontur', 'M13 -7.2L20 -11.8L27 -7.2Z M14.5 0V-1.4H25.5V0'));
-  g.append(s('rect', { x: 18.5, y: 0, width: 3, height: 84, fill: `url(#${id}-schacht)` }));
-  g.append(s('rect', { class: 'sz-wasser', x: 18.5, y: 81.6, width: 3, height: 2.4 }));
+  const { g, rahmen } = gemalt('burgbrunnen.webp', { x: -5.6, y: -19.7, b: 51.2, h: 36.72, // oben 600 und unten 900 Bildpunkte Himmel bzw. Basalt angesetzt
+    himmel: '#8cc7fc', boden: '#45495a', horizont: 0 });
   svg.append(g);
-  const seil = s('line', { class: 'sz-seil', x1: 20, y1: -5.2, x2: 20, y2: 0, 'vector-effect': 'non-scaling-stroke' });
-  svg.append(s('circle', { class: 'sz-rolle', cx: 20, cy: -5.4, r: 1, 'vector-effect': 'non-scaling-stroke' }), seil);
-  const dunkel = s('rect', { class: 'sz-dunkelfeld', x: 15, y: 8, width: 10, height: max + 40, fill: `url(#${id}-dunkel)` });
+  // Beim Schätzen kein Wasser und kein Schachtende: über dem gemalten Schacht liegt ein sauber gezeichneter Schacht in
+  // gleicher Breite (Steinfutter Bildpunkte 2420–2710, Röhre 2500–2620; Bild 100 Bildpunkte je Meter, Burghof bei Bildpunkt 1970),
+  // harte Kanten, nach unten dunkler, ohne Boden bis zum Bildende (17 Szene-Meter, weit unter dem Skalenende 120 m = 9,1).
+  // Er deckt auch das breitere Wasserbecken; in der Auflösung blendet er aus (Klasse sz-dunkelfeld). Steuernder Chat 17.12.2026:
+  // vorher „verschwommener schwarzer Klecks“.
+  const dunkel = schachtDeckel(id, { futterX: 18.6, futterB: 2.9, roehreX: 19.4, roehreB: 1.2, oben: -0.25, unten: 17, art: 'basalt' });
   svg.append(dunkel);
+  // Seil vom Ende des gemalten Seils an der Haspel (Bildpunkt 2600 × 1142) bis zum Eimer, über dem Schacht
+  const seil = s('line', { class: 'sz-seil', x1: 20.4, y1: -2.28, x2: 20, y2: 0, 'vector-effect': 'non-scaling-stroke' });
+  svg.append(seil);
   return {
-    svg, seil, dunkel,
-    schachtX: 20, seilOben: -5.2, mitteX: 24, links: 6, rechts: 40, keyTop: -3, keyBottom: max + 2,
-    lineal: { x0: 27, x1: 30.4 },
+    svg, seil, dunkel, rahmen, tiefeFaktor: c, seilLuecke: 0.4,
+    figur: { x: 17.7, y: -0.35, seite: 'links', hoehe: 2.6 },
+    loesungText: 'Wasser', schachtX: 20, schachtB: 1.2, seilOben: -2.28, mitteX: 21, links: 12, rechts: 30, keyTop: -13.3, keyBottom: max * c + 0.8,
+    lineal: { x0: 23, x1: 26.4 },
+    // d in Szene-Metern (Burghof 0, Wasser 6,42)
     marken: [
-      { text: 'Brunnenrand', x: 14, d: -0.6, seite: 'links', art: 'hinweis', wann: 'immer' },
-      { text: 'Basalt', x: 8, d: 14, seite: 'links', art: 'ort', wann: 'immer' },
-      { text: 'Wasser', x: 18, d: 83, seite: 'links', art: 'hinweis', wann: 'aufloesung' },
+      { text: 'Brunnenrand', x: 17.7, d: -2.2, seite: 'links', art: 'hinweis', wann: 'immer' },
+      { text: 'Basalt', x: 14, d: 3, seite: 'links', art: 'hinweis', wann: 'immer' },
+      { text: 'Wasser', x: 18.6, d: 6.42, seite: 'links', art: 'hinweis', wann: 'aufloesung' },
+    ],
+  };
+}
+
+/** Grubenschacht im Südflügel der Albrechtsburg: die ganze Burg mit Dom im v7-Stil, der Südflügel im Schnitt (Bild 4096 × 1738,
+ * 14,28 Bildpunkte je Meter: Schacht innen x 1755–1785, oben y 740 = 0 m, Grube y 1197 = 32 m). Das Spiel zeigt nur den Ausschnitt
+ * um das Schnittfenster (x 1610–1920), ein heller Rand hebt es hervor. Beim Schätzen liegt alles unter der Burg im Dunkel. */
+export function szeneSchacht(id, max) {
+  const m = 14.28; const x0 = 1227.4; const y0 = 740;
+  const px = (x) => (x - x0) / m; const py = (y) => (y - y0) / m;
+  const svg = s('svg', { class: 'sz sz--gemalt', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
+  svg.append(grundDefs(id));
+  const { g, rahmen } = gemalt('grubenschacht.webp', { x: px(0), y: py(0), b: 4096 / m, h: 1738 / m, himmel: '#8ec5ee', boden: '#5f9de0', horizont: py(1560) });
+  svg.append(g);
+  // Schnittfenster hervorheben; es reicht bis unter das Ende der Skala (50 m), damit sein Rand die Tiefe nicht verrät
+  svg.append(s('rect', { class: 'sz-schnittrahmen', x: px(1610), y: py(690), width: (1920 - 1610) / m, height: 50 + 3.5 - py(690), rx: 0.8, 'vector-effect': 'non-scaling-stroke' }));
+  // Beim Schätzen weder Grube noch Ende des Schnitts. Unter dem Fundament (Bildpunkt 1063 = 22,6 m) liegt im Schnittfenster gezeichnete Erde
+  // mit Mauerkante, der
+  // Schacht läuft in gleicher Breite wie gemalt (Bildpunkte 1750–1790, Röhre 1757–1783) ohne Boden bis ans Ende des Fensters (53,5 m,
+  // unter dem Skalenende 50 m). Harte Kanten, kein Weichzeichner (steuernder Chat 17.12.2026: vorher „verschwommener schwarzer
+  // Klecks“). In der Auflösung blendet alles aus, dann sieht man Grube und Boden bei 32 m.
+  const fuss = py(1063);
+  const dunkel = schachtDeckel(id, { futterX: px(1750), futterB: 40 / m, roehreX: px(1757), roehreB: 26 / m, oben: fuss, unten: 53.5, art: 'erde',
+    erde: { x: px(1610) + 0.15, b: (1920 - 1610) / m - 0.3 } });
+  svg.append(dunkel);
+  const seil = s('line', { class: 'sz-seil', x1: 38, y1: -0.6, x2: 38, y2: 0, 'vector-effect': 'non-scaling-stroke' });
+  svg.append(seil);
+  return {
+    svg, seil, dunkel, rahmen,
+    schachtX: 38, schachtB: 2.1, seilOben: -0.6, seilLuecke: 0.8, mitteX: 37, links: 24, rechts: 52, keyTop: -3, keyBottom: max + 1,
+    lineal: { x0: 45.2, x1: 48.4 },
+    marken: [
+      { text: 'Toilette', x: 31.2, d: 3.6, seite: 'links', art: 'hinweis', wann: 'immer' },
+      { text: 'Grube', x: 33.8, d: 32, seite: 'links', art: 'hinweis', wann: 'aufloesung' },
+      { text: 'Elbe', x: 70, d: py(1620), seite: 'mitte', art: 'ort', wann: 'immer' },
     ],
   };
 }

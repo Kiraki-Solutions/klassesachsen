@@ -2,174 +2,221 @@
    stil/erscheinungsbild.css; Bilder nur über die Bild-Variablen. Karte, Pins und Tafeln der Karte: stil/spielwelt-karte.css.
    Bewegung höchstens 260 ms, bei „Bewegung reduzieren“ keine (rahmen.css). Ohne JavaScript: @media (scripting: none). */
 
-/* Unterkante der Kopfleiste: gemessene Werte als Grundwert, spielwelt/kopfmass.js setzt den genauen Wert */
-body { --kopf-u: 80px; }
-@media (max-width: 1279px) { body { --kopf-u: 140px; } }
-@media (max-width: 767px) { body { --kopf-u: 56px; } }
-@media (max-width: 359px) { body { --kopf-u: 106px; } }
+/* Maßeinheit --e: unter 1440 px genau 1 px; ab 1440 px
+   wächst sie mit dem Fenster (Breite/1440, Höhe/860, der kleinere Wert), damit Figur, Marken, Leisten und Tafeln bei 1920 und 2560 px
+   im selben Verhältnis zum Bild stehen wie bei 1440 px. Alle px-Maße der Spielwelt-Stile rechnen mit calc(N*var(--e,1px)). */
+:root { --e: 1px; }
+@media (min-width: 1440px) { :root { --e: clamp(1px, min(100vw / 1440, 100vh / 860), 2.4px); } }
 
-.sw-buehne { height: 100vh; height: 100svh; min-height: 600px; --fig-h: clamp(220px, 50vh, 560px); }
+/* Unterkante der Kopfleiste: gemessene Werte als Grundwert, spielwelt/kopfmass.js setzt den genauen Wert */
+body { --kopf-u: calc(80*var(--e,1px)); }
+@media (max-width: 1279px) { body { --kopf-u: calc(140*var(--e,1px)); } }
+@media (max-width: 767px) { body { --kopf-u: calc(56*var(--e,1px)); } }
+@media (max-width: 359px) { body { --kopf-u: calc(106*var(--e,1px)); } }
+
+.sw-buehne { height: 100vh; height: 100svh; min-height: calc(600*var(--e,1px)); --fig-h: clamp(calc(220*var(--e,1px)), 50vh, calc(560*var(--e,1px))); }
 .sw-buehne [hidden] { display: none !important; }
 
 /* ---------- Figur Ruprecht und Sprechblase ---------- */
 .sw-figur { position: absolute; z-index: 11; bottom: 0; height: var(--fig-h); aspect-ratio: 900 / 1125; pointer-events: none;
   background: var(--bild-figur) 50% 100% / contain no-repeat; }
-.sw-blase { position: absolute; z-index: 13; padding: 14px 18px; border-radius: 22px; background: #fff; color: var(--farbe-tinte);
-  border: 3px solid var(--farbe-tinte); box-shadow: 0 5px 0 var(--farbe-tinte), 0 14px 26px rgba(20, 12, 4, .28);
-  font-size: 18px; line-height: 1.4; font-weight: var(--schrift-text-gewicht-stark); }
-.sw-blase p { padding-right: 34px; }
-.sw-blase .sw-vorlesen { position: absolute; top: -16px; right: -14px; }
-.sw-blase::after { content: ""; position: absolute; width: 22px; height: 22px; background: #fff; border: 3px solid var(--farbe-tinte);
-  border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sw-blase { position: absolute; z-index: 13; padding: calc(14*var(--e,1px)) calc(18*var(--e,1px)); border-radius: calc(22*var(--e,1px)); background: #fff; color: var(--farbe-tinte);
+  border: calc(3*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(14*var(--e,1px)) calc(26*var(--e,1px)) rgba(20, 12, 4, .28);
+  font-size: calc(18*var(--e,1px)); line-height: 1.4; font-weight: var(--schrift-text-gewicht-stark); }
+.sw-blase p { padding-right: calc(52*var(--e,1px)); }
+.sw-blase .sw-vorlesen { position: absolute; top: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); }
+.sw-blase::after { content: ""; position: absolute; width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); background: #fff; border: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  border-width: 0 calc(3*var(--e,1px)) calc(3*var(--e,1px)) 0; transform: rotate(45deg); }
 
 /* ---------- Vorlesen: Knopf, mitleuchtendes Wort, Leiste mit Tempo ---------- */
-.sw-vorlesen { width: 48px; height: 48px; flex: none; }
+.sw-vorlesen { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); flex: none; }
 .sw-vorlesen[aria-pressed="true"] { background: var(--farbe-akzent); color: var(--haupt-text); }
-.sw-wort.ist-dran { background: var(--farbe-akzent-hell); color: var(--farbe-tinte); border-radius: 4px; box-shadow: 0 0 0 2px var(--farbe-akzent-hell); }
-.sw-leiste { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--leiste-h) + 12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 16px);
-  padding: 8px 10px 8px 16px; border-radius: 22px; background: var(--hud-flaeche); color: var(--hud-text); border: var(--hud-rand);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .35); font-size: 15px; font-weight: var(--schrift-text-gewicht-stark);
-  max-height: calc(100dvh - var(--leiste-h) - 80px); overflow-y: auto; }
+.sw-wort.ist-dran { background: var(--farbe-akzent-hell); color: var(--farbe-tinte); border-radius: calc(4*var(--e,1px)); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-akzent-hell); }
+.sw-leiste { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--leiste-h) + calc(12*var(--e,1px)) + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(8*var(--e,1px)); width: max-content; max-width: calc(100vw - calc(16*var(--e,1px)));
+  /* deckend (am Handy schien der Text darunter durch): HUD-Farbe über der Tintenfarbe statt halb durchsichtig */
+  padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)) calc(8*var(--e,1px)) calc(16*var(--e,1px)); border-radius: calc(22*var(--e,1px)); background: linear-gradient(var(--hud-flaeche), var(--hud-flaeche)), var(--farbe-tinte); color: var(--hud-text); border: var(--hud-rand);
+  box-shadow: 0 calc(10*var(--e,1px)) calc(26*var(--e,1px)) rgba(0, 0, 0, .35); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
+  max-height: calc(100dvh - var(--leiste-h) - calc(80*var(--e,1px))); overflow-y: auto; }
 .sw-leiste[hidden] { display: none; }
-@media (min-width: 768px) { .sw-leiste { bottom: 24px; left: calc(50% + var(--schiene-b) / 2); } }
+@media (min-width: 768px) { .sw-leiste { bottom: calc(24*var(--e,1px)); left: calc(50% + var(--schiene-b) / 2); } }
 .sw-start .sw-leiste { left: 50%; }
-.sw-leiste .sw-tempo { display: inline-flex; gap: 4px; padding: 3px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
-.sw-leiste button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--hud-text);
-  cursor: pointer; font-weight: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.sw-leiste .sw-tempo { display: inline-flex; gap: calc(4*var(--e,1px)); padding: calc(3*var(--e,1px)); border-radius: calc(14*var(--e,1px)); background: rgba(255, 255, 255, .08); }
+.sw-leiste button { min-height: calc(44*var(--e,1px)); min-width: calc(44*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); border: 0; border-radius: calc(11*var(--e,1px)); background: none; color: var(--hud-text);
+  cursor: pointer; font-weight: inherit; font-size: calc(15*var(--e,1px)); display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); }
 .sw-leiste button[aria-pressed="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); }
-.sw-leiste button svg.i { width: 20px; height: 20px; }
+.sw-leiste button svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
 
 /* ---------- Lizenzvermerk (Pflicht bei jedem Burg-Render) und Quellen ---------- */
-.sw-vermerk { position: absolute; z-index: 12; left: 12px; bottom: 8px; margin: 0; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--farbe-tinte); }
+.sw-vermerk { position: absolute; z-index: 12; left: calc(12*var(--e,1px)); bottom: calc(8*var(--e,1px)); margin: 0; font-size: calc(13*var(--e,1px)); line-height: 1.3; font-weight: 600; color: var(--farbe-tinte); }
 .sw-vermerk p { margin: 0; }
 /* Computer: leise Zeile ohne Fläche, lesbar durch einen hellen Saum */
-.sw-vermerk-text { text-shadow: 0 0 3px var(--farbe-flaeche), 0 0 6px var(--farbe-flaeche), 0 1px 0 var(--farbe-flaeche); }
+.sw-vermerk-text { text-shadow: 0 0 calc(3*var(--e,1px)) var(--farbe-flaeche), 0 0 calc(6*var(--e,1px)) var(--farbe-flaeche), 0 calc(1*var(--e,1px)) 0 var(--farbe-flaeche); }
 .sw-vermerk-i { display: none; }
 /* Handy: runder „i“-Knopf, der Vermerk klappt als Tafel auf */
 @media (max-width: 767px) {
   .sw-vermerk-text { display: none; }
   .sw-vermerk-i { display: block; position: relative; }
-  .sw-vermerk-i > summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .sw-vermerk-i > summary { list-style: none; display: grid; place-items: center; width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); cursor: pointer; }
   .sw-vermerk-i > summary::-webkit-details-marker { display: none; }
-  .sw-vermerk-i > summary::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); }
-  .sw-vermerk-i > summary { position: relative; font-family: var(--schrift-anzeige); font-size: 16px; color: var(--farbe-tinte); }
+  .sw-vermerk-i > summary::before { content: ""; position: absolute; inset: calc(8*var(--e,1px)); border-radius: 50%; background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
+  .sw-vermerk-i > summary { position: relative; font-family: var(--schrift-anzeige); font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte); }
   .sw-vermerk-i > summary { isolation: isolate; }
   .sw-vermerk-i > summary::before { z-index: -1; }
-  .sw-vermerk-i[open] > p { position: absolute; left: 0; bottom: 48px; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 12px;
-    border-radius: 10px; background: var(--farbe-flaeche); border: 2px solid var(--farbe-tinte); box-shadow: 0 3px 0 var(--farbe-tinte); }
-  .sw-start .sw-vermerk { left: 2px; right: auto; bottom: auto; top: calc(var(--kopf-u, 58px) + 150px); }
-  .sw-start .sw-vermerk-i[open] > p { left: 0; right: auto; bottom: auto; top: 48px; }
+  .sw-vermerk-i[open] > p { position: absolute; left: 0; bottom: calc(48*var(--e,1px)); width: max-content; max-width: min(calc(300*var(--e,1px)), calc(100vw - calc(24*var(--e,1px)))); padding: calc(8*var(--e,1px)) calc(12*var(--e,1px));
+    border-radius: calc(10*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); }
+  .sw-start .sw-vermerk { left: calc(2*var(--e,1px)); right: auto; bottom: auto; top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(150*var(--e,1px))); }
+  .sw-start .sw-vermerk-i[open] > p { left: 0; right: auto; bottom: auto; top: calc(48*var(--e,1px)); }
 }
 
 /* ---------- Startansicht ---------- */
 .sw-welt { position: absolute; inset: 0; z-index: 0; background: var(--farbe-buehne) var(--bild-start-quer) var(--bild-start-lage) / cover no-repeat; }
+/* Querbild: Elbe (untere 4 % des Bilds) unter den Rand schieben, Ruprecht steht am Rand auf der Wiese, nicht im Wasser */
+@media (min-aspect-ratio: 801/1000) { .sw-welt { bottom: -6%; } }
 @media (max-aspect-ratio: 4/5) { .sw-welt { background-image: var(--bild-start-hoch); background-position: var(--bild-start-welt-lage-hoch, var(--bild-start-lage-hoch));
   background-size: var(--bild-start-welt-groesse-hoch, cover); } }
 .sw-start-main { position: static; }
-.sw-titelblock { position: absolute; z-index: 10; left: 16px; right: 16px; top: calc(var(--kopf-u, 58px) + 12px); text-align: center; }
-.sw-logo { font-size: clamp(44px, 12.2vw, 64px); }
-.sw-unter { margin: 10px auto 0; max-width: 21em; font-size: 17px; line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark);
-  color: var(--start-text); text-shadow: var(--start-text-schatten), 0 0 14px color-mix(in srgb, var(--farbe-flaeche) 80%, transparent); }
+.sw-titelblock { position: absolute; z-index: 10; left: calc(16*var(--e,1px)); right: calc(16*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(12*var(--e,1px))); text-align: center; }
+.sw-logo { font-size: clamp(calc(44*var(--e,1px)), 12.2vw, calc(64*var(--e,1px))); }
+.sw-unter { margin: calc(10*var(--e,1px)) auto 0; max-width: 21em; font-size: calc(17*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark);
+  color: var(--start-text); text-shadow: var(--start-text-schatten), 0 0 calc(14*var(--e,1px)) color-mix(in srgb, var(--farbe-flaeche) 80%, transparent); }
 /* Handy: Blase links neben Ruprechts Kopf (über den Häusern, die Burg bleibt frei), Ruprecht steht hinter den Knöpfen */
-.sw-start .sw-buehne { --fig-h: clamp(170px, 27vh, 260px); }
-.sw-figur--start { right: 4px; bottom: 160px; transform: scaleX(-1); }
+.sw-start .sw-buehne { --fig-h: clamp(calc(170*var(--e,1px)), 27vh, calc(260*var(--e,1px))); }
+.sw-figur--start { right: calc(4*var(--e,1px)); bottom: calc(160*var(--e,1px)); transform: scaleX(-1); }
 /* Handy und Tablet: kurze Blase über Ruprechts Kopf, höchstens zwei Zeilen; Burgfuß und Ruprecht bleiben frei */
-.sw-blase--start { left: auto; right: 8px; bottom: calc(160px + var(--fig-h) - 4px); width: min(212px, calc(100vw - 24px)); font-size: 16px; padding: 10px 12px; }
-.sw-blase--start::after { right: 34%; left: auto; top: auto; bottom: -13px; transform: rotate(45deg); }
+.sw-blase--start { left: auto; right: calc(8*var(--e,1px)); bottom: calc(calc(160*var(--e,1px)) + var(--fig-h) - calc(4*var(--e,1px))); width: min(calc(212*var(--e,1px)), calc(100vw - calc(24*var(--e,1px)))); font-size: calc(16*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); }
+.sw-blase--start::after { right: 34%; left: auto; top: auto; bottom: calc(-13*var(--e,1px)); transform: rotate(45deg); }
 .sw-blase-kurz { display: none; }
 /* Handy, Thema Burgberg (Bild v7: Burg kleiner und rechts): Blase links neben Ruprecht statt über seinem Kopf, damit der Hauptbau frei bleibt */
 @media (max-width: 767px) {
-  html:not([data-thema="thema2"]) .sw-blase--start { right: auto; left: 10px; bottom: calc(160px + var(--fig-h) * .36);
-    width: min(230px, calc(100vw - var(--fig-h) * .8 - 28px)); }
-  html:not([data-thema="thema2"]) .sw-blase--start p { padding-right: 14px; }
-  html:not([data-thema="thema2"]) .sw-blase--start::after { left: auto; right: -14px; bottom: auto; top: calc(50% - 11px); transform: rotate(-45deg); }
+  html:not([data-thema="thema2"]) .sw-blase--start { right: auto; left: calc(10*var(--e,1px)); bottom: calc(calc(160*var(--e,1px)) + var(--fig-h) * .36);
+    width: min(calc(230*var(--e,1px)), calc(100vw - var(--fig-h) * .8 - calc(28*var(--e,1px)))); }
+  html:not([data-thema="thema2"]) .sw-blase--start p { padding-right: 0; }
+  /* Platz für den Vorlesen-Knopf nur neben den ersten Zeilen: Text fließt darunter wieder über die ganze Breite, nichts angeschnitten */
+  html:not([data-thema="thema2"]) .sw-blase--start p::before { content: ""; float: right; width: calc(46*var(--e,1px)); height: calc(42*var(--e,1px)); margin-left: calc(4*var(--e,1px)); }
+  html:not([data-thema="thema2"]) .sw-blase--start::after { left: auto; right: calc(-14*var(--e,1px)); bottom: auto; top: calc(50% - calc(11*var(--e,1px))); transform: rotate(-45deg); }
 }
 @media (max-width: 1023px) {
-  .sw-blase--kurz .sw-blase-lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-blase--kurz .sw-blase-lang { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .sw-blase--kurz .sw-blase-kurz { display: block; margin: 0; }
 }
 @media (max-width: 359px) {
-  .sw-blase--start { font-size: 15px; padding: 8px 10px; }
-  .sw-start .sw-start-unten { bottom: 50px; }
+  .sw-blase--start { font-size: calc(15*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)); }
+  .sw-start .sw-start-unten { bottom: calc(50*var(--e,1px)); }
 }
-@media (max-height: 700px) and (max-width: 1023px) { .sw-start .sw-buehne { --fig-h: 150px; } .sw-titelblock { top: calc(var(--kopf-u, 58px) + 4px); } .sw-logo { font-size: 42px; } .sw-unter { font-size: 16px; margin-top: 6px; } }
-.sw-start-unten { position: absolute; z-index: 12; left: 12px; right: 12px; bottom: 32px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+@media (max-height: 700px) and (max-width: 1023px) { .sw-start .sw-buehne { --fig-h: calc(150*var(--e,1px)); } .sw-titelblock { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); } .sw-logo { font-size: calc(42*var(--e,1px)); } .sw-unter { font-size: calc(16*var(--e,1px)); margin-top: calc(6*var(--e,1px)); } }
+.sw-start-unten { position: absolute; z-index: 12; left: calc(12*var(--e,1px)); right: calc(12*var(--e,1px)); bottom: calc(32*var(--e,1px)); display: flex; flex-direction: column; align-items: stretch; gap: calc(10*var(--e,1px)); }
 .sw-start-unten .wahl { align-self: center; }
-.sw-los { min-height: 72px; font-size: 28px; }
+/* Einstieg für Lehrkräfte am Handy (Kopf zeigt ihn erst ab 1024 px) */
+.sw-lehrkraft-link { align-self: center; display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(44*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); border-radius: calc(999*var(--e,1px));
+  background: var(--hud-flaeche); color: var(--hud-text); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); text-decoration: underline; text-underline-offset: calc(3*var(--e,1px)); }
+.sw-lehrkraft-link svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
+[data-schritt="los"] .sw-lehrkraft-link { visibility: hidden; }
+@media (min-width: 1024px) { .sw-lehrkraft-link { display: none; } }
+.sw-los { min-height: calc(72*var(--e,1px)); font-size: calc(28*var(--e,1px)); }
+/* Weiterspielen (20.12.2026): mit Spielstand auf dem Gerät (html[data-weiterspielen], finale.js im Kopf) steht „Weiterspielen“ mit dem
+   Gruppennamen statt „Losspielen“, darunter „Andere Gruppe“ statt der Wahl Schulklasse oder Familie (die steht in der Los-Tafel) */
+.sw-los-text { display: grid; justify-items: start; line-height: 1.1; text-align: left; }
+.sw-los-gruppe { font-family: var(--schrift-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); line-height: 1.25; }
+.sw-los-andere { align-self: center; min-height: calc(48*var(--e,1px)); }
+@media (min-width: 1024px) { .sw-los-andere { align-self: flex-start; } .sw-los-gruppe { font-size: calc(19*var(--e,1px)); } }
+html:not([data-weiterspielen]) :is(.sw-los--weiter, .sw-los-andere) { display: none; }
+html[data-weiterspielen] .sw-start-unten > :is(.sw-los--neu, .wahl) { display: none; }
+/* Kopf am schmalen Handy (360 px) in einer Zeile: „Einfach“ nur als Symbol wie unter 360 px, sonst steht der Stockwerk-Kasten auf den Domspitzen */
+@media (max-width: 379px) { .einfach-knopf { width: calc(44*var(--e,1px)); padding: 0; justify-content: center; } .einfach-knopf .kurz { display: none; } .einfach-knopf svg.i { display: block; } }
+/* Neue Ausrüstung im Fundstück (station.js) */
+.sw-neuteil { display: flex; align-items: center; gap: calc(10*var(--e,1px)); margin: calc(10*var(--e,1px)) 0 0; padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)) calc(6*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(14*var(--e,1px));
+  background: color-mix(in srgb, var(--farbe-akzent) 30%, var(--farbe-flaeche)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); color: var(--farbe-tinte); font-size: calc(16*var(--e,1px)); line-height: 1.25; }
+.ms-item > .sw-neuteil { grid-column: 1 / -1; margin-top: 0; }
+/* Fundstück: der Vorlesen-Knopf steht hier im Text, der freie Streifen rechts für den der Aufgabe entfällt (vorher schob er den Knopf auf „Feld Innovation“) */
+.sw-station .ms[data-lage][data-zustand="geschafft"] .ms-sprech { padding-right: 0; }
+.sw-station .ms[data-lage][data-zustand="geschafft"] .ms-sprech-inhalt::before { display: none; }
+.sw-station .ms[data-lage="hoch"][data-zustand="geschafft"] .ms-sprech > .ms-sprech-inhalt, .sw-station .ms[data-lage="hoch"][data-zustand="geschafft"] .ms-sprech-inhalt > .ms-item { margin-right: 0; }
+.sw-neuteil img { flex: none; width: calc(36*var(--e,1px)); height: calc(36*var(--e,1px)); object-fit: contain; }
+.sw-neuteil img:is([src*="hand-links"], [src*="kartenstab"], [src*="fahne"]) { rotate: 40deg; scale: 1.25; } /* lange schmale Teile schräg, sonst nur ein Strich */
 @media (min-width: 1024px) {
-  .sw-start .sw-buehne { --fig-h: clamp(300px, 50vh, 560px); }
-  .sw-titelblock { left: auto; right: clamp(32px, 5vw, 96px); top: clamp(96px, 12vh, 150px); max-width: 48vw; text-align: right; }
-  .sw-logo { font-size: clamp(64px, 5.8vw, 132px); }
-  .sw-unter { margin: 16px 0 0 auto; font-size: clamp(20px, 1.55vw, 28px); max-width: 19em; }
-  .sw-figur--start { right: clamp(16px, 3vw, 64px); bottom: 0; }
-  .sw-blase--start { left: auto; right: clamp(16px, 3vw, 64px); bottom: calc(var(--fig-h) + 14px); width: min(380px, 28vw); font-size: 19px; padding: 16px 20px; }
-  .sw-blase--start::after { right: auto; top: auto; left: 34%; bottom: -13px; transform: rotate(45deg); }
-  .sw-start-unten { left: clamp(32px, 5vw, 96px); right: auto; bottom: clamp(40px, 7vh, 72px); align-items: flex-start; gap: 14px; }
+  .sw-start .sw-buehne { --fig-h: clamp(calc(300*var(--e,1px)), 50vh, calc(560*var(--e,1px))); }
+  .sw-titelblock { left: auto; right: clamp(calc(32*var(--e,1px)), 5vw, calc(96*var(--e,1px))); top: clamp(calc(96*var(--e,1px)), 12vh, calc(150*var(--e,1px))); max-width: 48vw; text-align: right; }
+  .sw-logo { font-size: clamp(calc(64*var(--e,1px)), 5.8vw, calc(132*var(--e,1px))); }
+  .sw-unter { margin: calc(16*var(--e,1px)) 0 0 auto; font-size: clamp(calc(20*var(--e,1px)), 1.55vw, calc(28*var(--e,1px))); max-width: 19em; }
+  .sw-figur--start { right: clamp(calc(16*var(--e,1px)), 3vw, calc(64*var(--e,1px))); bottom: 0; }
+  .sw-blase--start { left: auto; right: clamp(calc(16*var(--e,1px)), 3vw, calc(64*var(--e,1px))); bottom: calc(var(--fig-h) + calc(14*var(--e,1px))); width: min(calc(380*var(--e,1px)), 28vw); font-size: calc(19*var(--e,1px)); padding: calc(16*var(--e,1px)) calc(20*var(--e,1px)); }
+  .sw-blase--start::after { right: auto; top: auto; left: 34%; bottom: calc(-13*var(--e,1px)); transform: rotate(45deg); }
+  .sw-start-unten { left: clamp(calc(32*var(--e,1px)), 5vw, calc(96*var(--e,1px))); right: auto; bottom: clamp(calc(40*var(--e,1px)), 7vh, calc(72*var(--e,1px))); align-items: flex-start; gap: calc(14*var(--e,1px)); }
   .sw-start-unten .wahl { align-self: flex-start; }
-  .sw-los { min-width: 372px; min-height: 84px; font-size: 34px; }
+  .sw-los { min-width: calc(372*var(--e,1px)); min-height: calc(84*var(--e,1px)); font-size: calc(34*var(--e,1px)); }
 }
 
 /* Schritt „Los geht’s“: Code ohne Konto, drei Schritte. Ohne JavaScript steht die Tafel unter dem ersten Bildschirm. */
-.sw-los-tafel { display: none; position: absolute; z-index: 30; left: 8px; right: 8px; top: calc(var(--kopf-u, 58px) + 4px); bottom: 8px; overflow: auto; overscroll-behavior: contain; }
+.sw-los-tafel { display: none; position: absolute; z-index: 30; left: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); bottom: calc(8*var(--e,1px)); overflow: auto; overscroll-behavior: contain; }
 [data-schritt="los"] .sw-los-tafel { display: block; }
 [data-schritt="los"] .sw-start-unten, [data-schritt="los"] .sw-titelblock, [data-schritt="los"] .sw-blase--start, [data-schritt="los"] .sw-figur--start { visibility: hidden; }
 @media (min-width: 1024px) {
-  .sw-los-tafel { left: clamp(32px, 5vw, 96px); right: auto; top: 96px; bottom: 32px; width: min(600px, 46vw); padding: 30px 32px; }
+  .sw-los-tafel { left: clamp(calc(32*var(--e,1px)), 5vw, calc(96*var(--e,1px))); right: auto; top: calc(96*var(--e,1px)); bottom: calc(32*var(--e,1px)); width: min(calc(600*var(--e,1px)), 46vw); padding: calc(30*var(--e,1px)) calc(32*var(--e,1px)); }
   [data-schritt="los"] .sw-titelblock, [data-schritt="los"] .sw-blase--start, [data-schritt="los"] .sw-figur--start { visibility: visible; }
 }
-.sw-los-tafel h2 { font-size: clamp(30px, 3vw, 42px); line-height: 1.05; }
-.sw-code { margin-top: 18px; display: grid; gap: 8px; }
-.sw-code label, .sw-qr-form label { font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
-.sw-code-hilfe { font-size: 16px; color: var(--farbe-tinte-leise); }
-.sw-code-zeile { display: flex; flex-wrap: wrap; gap: 10px; }
-.sw-code-zeile input { flex: 1 1 180px; min-width: 0; min-height: 60px; padding: 0 16px; border: 3px solid var(--farbe-tinte); border-radius: 14px;
-  background: #fff; color: var(--farbe-tinte); font: 700 24px/1 var(--schrift-text); letter-spacing: .08em; text-transform: uppercase; }
+.sw-los-tafel h2 { font-size: clamp(calc(30*var(--e,1px)), 3vw, calc(42*var(--e,1px))); line-height: 1.05; }
+.sw-code { margin-top: calc(18*var(--e,1px)); display: grid; gap: calc(8*var(--e,1px)); }
+.sw-code label, .sw-qr-form label { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(18*var(--e,1px)); }
+.sw-code-hilfe { font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.sw-code-zeile { display: flex; flex-wrap: wrap; gap: calc(10*var(--e,1px)); }
+.sw-code-zeile input { flex: 1 1 calc(180*var(--e,1px)); min-width: 0; min-height: calc(60*var(--e,1px)); padding: 0 calc(16*var(--e,1px)); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(14*var(--e,1px));
+  background: #fff; color: var(--farbe-tinte); font: 700 calc(24*var(--e,1px))/1 var(--schrift-text); letter-spacing: .08em; text-transform: uppercase; }
 .sw-code-zeile input::placeholder { color: color-mix(in srgb, var(--farbe-tinte) 45%, #fff); }
-.sw-code-zeile .neben { min-height: 60px; }
-.sw-code-meldung { min-height: 1.4em; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); }
+.sw-code-zeile .neben { min-height: calc(60*var(--e,1px)); }
+.sw-code-meldung { min-height: 1.4em; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
 .sw-code-meldung[data-art="fehler"] { color: var(--farbe-kicker); }
 /* Fehler am Feld: roter Rand am Feld, Meldung mit Zeichen direkt darunter */
-.sw-code-zeile input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 2px var(--farbe-kicker); }
-.sw-code-meldung[data-art="fehler"]::before { content: "!"; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 6px;
+.sw-code-zeile input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-kicker); }
+.sw-code-meldung[data-art="fehler"]::before { content: "!"; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: calc(6*var(--e,1px));
   border-radius: 50%; background: var(--farbe-kicker); color: #fff; font-size: .85em; vertical-align: .05em; }
 .sw-code-meldung[data-art="gut"] { color: var(--farbe-gruen); }
-.sw-textlink { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: var(--schrift-text-gewicht-stark);
-  color: var(--farbe-tinte); text-underline-offset: 4px; }
-.sw-familie { margin-top: 16px; font-size: 18px; }
-.sw-name { margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
-.sw-name legend { padding: 0; font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
-.sw-name-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.sw-name-knopf { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--farbe-tinte); background: var(--farbe-flaeche);
-  color: var(--farbe-tinte); font: inherit; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
-.sw-name-knopf[aria-pressed="true"] { background: var(--farbe-akzent); box-shadow: 0 3px 0 var(--farbe-tinte); }
-.sw-name-mehr { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 4px; border: 0; background: none;
-  color: var(--farbe-tinte); font: inherit; font-size: 16px; font-weight: var(--schrift-text-gewicht-stark); text-decoration: underline; cursor: pointer; }
-.sw-name-mehr svg.i { width: 18px; height: 18px; rotate: 180deg; transform: scaleX(-1); }
-.sw-name label { display: block; margin-top: 10px; font-weight: var(--schrift-text-gewicht-stark); font-size: 17px; }
-.sw-name input { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--farbe-tinte); border-radius: 12px; font: inherit; font-size: 18px;
+.sw-textlink { justify-self: start; display: inline-flex; align-items: center; min-height: calc(44*var(--e,1px)); font-size: calc(17*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
+  color: var(--farbe-tinte); text-underline-offset: calc(4*var(--e,1px)); }
+.sw-familie { margin-top: calc(16*var(--e,1px)); font-size: calc(18*var(--e,1px)); }
+.sw-name { margin: calc(14*var(--e,1px)) 0 0; padding: 0; border: 0; min-width: 0; }
+.sw-name legend { padding: 0; font-weight: var(--schrift-text-gewicht-stark); font-size: calc(18*var(--e,1px)); }
+.sw-name-wahl { display: flex; flex-wrap: wrap; gap: calc(8*var(--e,1px)); margin-top: calc(8*var(--e,1px)); }
+.sw-name-knopf { min-height: calc(44*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); border-radius: calc(999*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche);
+  color: var(--farbe-tinte); font: inherit; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); cursor: pointer; }
+.sw-name-knopf[aria-pressed="true"] { background: var(--farbe-akzent); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); }
+.sw-name-mehr { display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); min-height: calc(44*var(--e,1px)); margin-top: calc(6*var(--e,1px)); padding: 0 calc(4*var(--e,1px)); border: 0; background: none;
+  color: var(--farbe-tinte); font: inherit; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); text-decoration: underline; cursor: pointer; }
+.sw-name-mehr svg.i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); rotate: 180deg; transform: scaleX(-1); }
+.sw-name label { display: block; margin-top: calc(10*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(17*var(--e,1px)); }
+.sw-name input { width: 100%; min-height: calc(48*var(--e,1px)); margin-top: calc(6*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(12*var(--e,1px)); font: inherit; font-size: calc(18*var(--e,1px));
   background: #fff; color: var(--farbe-tinte); }
-.sw-name input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 2px var(--farbe-kicker); }
-@media (forced-colors: active) { .sw-name-knopf[aria-pressed="true"] { outline: 3px solid Highlight; } }
-.sw-so-titel { margin-top: 18px; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 22px; }
-.sw-schritte { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-.sw-schritte li { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
-  padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--farbe-flaeche-2) 55%, #fff); }
-.sw-schritt-bild { grid-row: span 2; position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+.sw-name input[aria-invalid="true"] { border-color: var(--farbe-kicker); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-kicker); }
+/* Teamname vorbelegt, daneben „Anderer Vorschlag“; Wahl Schulklasse/Familie auch in der Tafel */
+.sw-name > label { margin-top: calc(4*var(--e,1px)); }
+.sw-name-zeile { margin-top: calc(8*var(--e,1px)); }
+.sw-name .sw-name-zeile input { width: 0; margin-top: 0; min-height: calc(60*var(--e,1px)); text-transform: none; letter-spacing: normal; font: inherit; font-size: calc(19*var(--e,1px)); }
+.sw-name-zeile .neben { min-height: calc(60*var(--e,1px)); }
+.sw-name-zeile .neben svg.i { rotate: 180deg; transform: scaleX(-1); }
+.sw-wer { margin: calc(14*var(--e,1px)) 0 calc(18*var(--e,1px)); }
+.sw-wer-frage { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(17*var(--e,1px)); margin-bottom: calc(6*var(--e,1px)); }
+.sw-wer .wahl { display: inline-flex; }
+.sw-wer .sw-code-hilfe { margin-top: calc(6*var(--e,1px)); }
+@media (forced-colors: active) { .sw-name-knopf[aria-pressed="true"] { outline: calc(3*var(--e,1px)) solid Highlight; } }
+.sw-so-titel { margin-top: calc(18*var(--e,1px)); font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(22*var(--e,1px)); }
+.sw-schritte { list-style: none; margin: calc(10*var(--e,1px)) 0 0; padding: 0; display: grid; gap: calc(10*var(--e,1px)); }
+.sw-schritte li { display: grid; grid-template-columns: calc(56*var(--e,1px)) 1fr; grid-template-rows: auto auto; column-gap: calc(12*var(--e,1px)); align-items: center;
+  padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(16*var(--e,1px)); background: color-mix(in srgb, var(--farbe-flaeche-2) 55%, #fff); }
+.sw-schritt-bild { grid-row: span 2; position: relative; display: grid; place-items: center; width: calc(56*var(--e,1px)); height: calc(56*var(--e,1px)); border-radius: 50%;
   background: var(--farbe-tinte); color: var(--farbe-akzent-hell); }
-.sw-schritt-bild b { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--farbe-akzent); color: var(--haupt-text); font-size: 14px; border: 2px solid var(--farbe-tinte); }
-.sw-schritt-titel { font-weight: var(--schrift-text-gewicht-stark); font-size: 18px; }
-.sw-schritt-text { font-size: 16px; color: var(--farbe-tinte-leise); }
-.sw-los-knoepfe { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-.sw-los-knoepfe .haupt { flex: 1 1 240px; min-height: 64px; font-size: 24px; }
-@media (min-width: 1024px) { .sw-los-knoepfe .haupt { flex: 0 1 auto; min-width: 280px; } }
+.sw-schritt-bild b { position: absolute; right: calc(-4*var(--e,1px)); top: calc(-4*var(--e,1px)); display: grid; place-items: center; width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); border-radius: 50%;
+  background: var(--farbe-akzent); color: var(--haupt-text); font-size: calc(14*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
+.sw-schritt-titel { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(18*var(--e,1px)); }
+.sw-schritt-text { font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.sw-los-knoepfe { margin-top: calc(18*var(--e,1px)); display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(18*var(--e,1px)); }
+.sw-los-knoepfe .haupt { flex: 1 1 calc(240*var(--e,1px)); min-height: calc(64*var(--e,1px)); font-size: calc(24*var(--e,1px)); }
+@media (min-width: 1024px) { .sw-los-knoepfe .haupt { flex: 0 1 auto; min-width: calc(280*var(--e,1px)); } }
 
 /* ---------- Station ---------- */
-/* kein zweiter Ausschnitt neben dem Spiel. Die Seite ist eine feste Spielfläche zwischen Kopf und Leiste:
+/* Kein zweiter Ausschnitt neben dem Spiel. Die Seite ist eine feste Spielfläche zwischen Kopf und Leiste:
    oben eine knappe Aufgabenzeile, darunter das Spielfeld über die ganze Breite (quer: Spielfeld links, Aufgabe rechts im Spiel).
    Die Hauptaktion des Spiels liegt so im ersten Bildschirm, nichts liegt unter der Leiste. */
-.sw-station { --spiel-min: 340px; }
+.sw-station { --spiel-min: calc(340*var(--e,1px)); }
 .sw-station .sw-buehne { height: 100vh; height: 100svh; min-height: 0; background: var(--farbe-buehne); }
 /* Spieltisch statt Dunkelblau: die Station liegt auf
    demselben Holztisch wie die Minispiele (spiele/minispiele.css .ms --spiel-tisch), je Thema eigener Ton */
@@ -177,79 +224,135 @@ body { --kopf-u: 80px; }
 [data-thema="thema2"] .sw-station { --spiel-tisch: #BBA587; --spiel-tisch-maser: rgba(60, 46, 30, .10); }
 .sw-station .sw-buehne { background:
   radial-gradient(130% 100% at 50% 40%, transparent 50%, rgba(60, 30, 8, .26) 100%),
-  repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 2px, transparent 2px 19px, var(--spiel-tisch-maser) 19px 20px, transparent 20px 47px),
+  repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 calc(2*var(--e,1px)), transparent calc(2*var(--e,1px)) calc(19*var(--e,1px)), var(--spiel-tisch-maser) calc(19*var(--e,1px)) calc(20*var(--e,1px)), transparent calc(20*var(--e,1px)) calc(47*var(--e,1px))),
   var(--spiel-tisch); }
-.sw-station .sw-hud--station { position: relative; top: auto; left: auto; right: auto; flex: none; margin: 6px 10px 0; }
-.sw-hud--station .sw-titel { font-size: 18px; }
-.sw-station-main { position: relative; z-index: 10; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 8px;
+.sw-station .sw-hud--station { position: relative; top: auto; left: auto; right: auto; flex: none; margin: calc(6*var(--e,1px)) calc(10*var(--e,1px)) 0; }
+.sw-hud--station .sw-titel { font-size: calc(18*var(--e,1px)); }
+.sw-station-main { position: relative; z-index: 10; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: calc(8*var(--e,1px));
   overflow: auto; overscroll-behavior: contain; }
-.sw-station .sw-aufgabe { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.sw-aufgabe-kopf { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; padding: 10px 14px; }
-.sw-aufgabe h1 { font-size: 26px; line-height: 1.05; }
-.sw-aufgabe .sw-tafel-kopf .kicker { font-size: 14px; }
-.sw-modus { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-gruen); }
-.sw-modus svg.i { width: 20px; height: 20px; }
+.sw-station .sw-aufgabe { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); }
+.sw-aufgabe-kopf { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(4*var(--e,1px)) calc(16*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)); }
+.sw-aufgabe h1 { font-size: calc(26*var(--e,1px)); line-height: 1.05; }
+.sw-aufgabe .sw-tafel-kopf .kicker { font-size: calc(14*var(--e,1px)); }
+.sw-modus { display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); font-size: calc(14*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-gruen); }
+.sw-modus svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
 .sw-aufgabe .sw-satz-zeile { margin-top: 0; align-items: center; }
-.sw-satz--aufgabe { font-size: 17px; line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark); }
+.sw-satz--aufgabe { font-size: calc(17*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark); }
 /* Die Frage steht einmal: im Spiel; der Aufgabensatz bleibt für Vorlesen und Screenreader */
 .sw-aufgabe-kopf { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .sw-aufgabe .sw-satz-zeile { display: contents; }
-.sw-satz--aufgabe { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sw-spiel { margin-top: 16px; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--farbe-flaeche-2) 50%, #fff);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+.sw-satz--aufgabe { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-spiel { margin-top: calc(16*var(--e,1px)); padding: calc(14*var(--e,1px)); border-radius: calc(18*var(--e,1px)); background: color-mix(in srgb, var(--farbe-flaeche-2) 50%, #fff);
+  box-shadow: inset 0 0 0 calc(2*var(--e,1px)) color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
 /* In der Station füllt das Spiel den Rest der Höhe; --ms-hoehe: 100 % der Fläche (minispiele.css) */
 .sw-station .sw-spiel[data-minispiel] { flex: 1 1 auto; min-height: var(--spiel-min); display: flex; flex-direction: column; margin: 0; padding: 0;
   background: none; box-shadow: none; border-radius: 0; }
 .sw-station .sw-spiel-flaeche { flex: 1 1 auto; min-height: 0; margin: 0; --ms-hoehe: 100%; }
 .sw-station .sw-spiel-flaeche .ms { min-height: var(--spiel-min); }
 .sw-station .sw-spiel-art { display: none; }
-.sw-spiel-art { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-tinte-leise); }
-.sw-spiel-art svg.i { width: 20px; height: 20px; }
+.sw-spiel-art { display: flex; align-items: center; gap: calc(8*var(--e,1px)); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-tinte-leise); }
+.sw-spiel-art svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
 .sw-spiel-flaeche:empty { display: none; }
-.sw-spiel-flaeche { margin-top: 10px; }
-.sw-spiel-meldung { margin-top: 10px; font-size: 17px; }
+.sw-spiel-flaeche { margin-top: calc(10*var(--e,1px)); }
+.sw-spiel-meldung { margin-top: calc(10*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
 .sw-spiel-meldung:empty { display: none; }
 /* Meldung (nur „lädt gerade nicht“) als helle Plakette auf dem Tisch, nie Grau auf Dunkel */
-.sw-station .sw-spiel-meldung { align-self: flex-start; margin: 0; padding: 8px 14px; border-radius: 12px; background: var(--tafel-flaeche); color: var(--farbe-tinte);
-  border: 2px solid var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
-.sw-spiel .neben { margin-top: 10px; }
-.sw-belohnung { flex: none; margin-top: 16px; padding: 18px; border-radius: 18px; background: var(--farbe-tinte); color: #fff; text-align: center; }
+.sw-station .sw-spiel-meldung { align-self: flex-start; margin: 0; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(12*var(--e,1px)); background: var(--tafel-flaeche); color: var(--farbe-tinte);
+  border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
+.sw-spiel .neben { margin-top: calc(10*var(--e,1px)); }
+.sw-belohnung { flex: none; margin-top: calc(16*var(--e,1px)); padding: calc(18*var(--e,1px)); border-radius: calc(18*var(--e,1px)); background: var(--farbe-tinte); color: #fff; text-align: center; }
 .sw-belohnung .kicker { color: var(--farbe-akzent-hell); }
-.sw-belohnung h2 { font-size: 32px; line-height: 1.05; margin-top: 4px; }
-.sw-belohnung p { font-size: 18px; margin-top: 8px; }
+.sw-belohnung h2 { font-size: calc(32*var(--e,1px)); line-height: 1.05; margin-top: calc(4*var(--e,1px)); }
+.sw-belohnung p { font-size: calc(18*var(--e,1px)); margin-top: calc(8*var(--e,1px)); }
 .sw-belohnung .sw-knoepfe { justify-content: center; }
 /* Handy: eine Zeile für Ort und Zurück, die Aufgabe als Titel mit Vorlesen; der Aufgabensatz steht im Spiel selbst noch einmal
    (Frage und Anleitung) und bleibt für das Vorlesen und Screenreader erhalten */
 @media (max-width: 767px) {
   .sw-hud--station .sw-zaehler { display: none; }
   .sw-hud--station { flex-wrap: nowrap; }
-  .sw-hud--station .sw-titel { min-width: 0; font-size: 16px; }
+  .sw-hud--station .sw-titel { min-width: 0; font-size: calc(16*var(--e,1px)); }
   .sw-hud--station .sw-titel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sw-aufgabe h1 { font-size: 24px; }
+  .sw-aufgabe h1 { font-size: calc(24*var(--e,1px)); }
 }
 /* Handy: das Spiel nimmt die ganze Höhe zwischen Ortszeile und Leiste (sonst klappt die Welt über
    der Aufgabenkarte zusammen); der Stationskopf steht darunter, die Seite rollt */
 @media (max-width: 767px) {
   /* Stationskopf (Station n von m, „Schon gespielt“ / Ort-Zustand) steht über dem Spiel;
      das Spiel nimmt die Höhe darunter bis zur Leiste */
-  .sw-station { --spiel-min: max(460px, calc(100svh - var(--kopf-u, 58px) - 66px - 118px - var(--leiste-h, 64px) - env(safe-area-inset-bottom) - 14px)); }
+  .sw-station { --spiel-min: max(calc(460*var(--e,1px)), calc(100svh - var(--kopf-u, calc(58*var(--e,1px))) - calc(66*var(--e,1px)) - calc(118*var(--e,1px)) - var(--leiste-h, calc(64*var(--e,1px))) - env(safe-area-inset-bottom) - calc(14*var(--e,1px)))); }
   .sw-station .sw-aufgabe-kopf { order: 0; }
   .sw-station .sw-spiel[data-minispiel] { order: 1; }
   .sw-station .sw-belohnung { order: 3; }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  .sw-aufgabe h1 { font-size: 22px; }
-  .sw-station { --spiel-min: 560px; }
+  .sw-aufgabe h1 { font-size: calc(22*var(--e,1px)); }
+  .sw-station { --spiel-min: calc(560*var(--e,1px)); }
 }
-@media (min-width: 768px) { .sw-station .sw-hud--station { margin: 14px 24px 0; } .sw-station-main { padding: 10px 24px 20px; } }
+@media (min-width: 768px) { .sw-station .sw-hud--station { margin: calc(14*var(--e,1px)) calc(24*var(--e,1px)) 0; } .sw-station-main { padding: calc(10*var(--e,1px)) calc(24*var(--e,1px)) calc(20*var(--e,1px)); } }
 @media (min-width: 1024px) {
-  .sw-station { --spiel-min: 480px; }
-  .sw-aufgabe-kopf { padding: 12px 16px 12px 20px; }
-  .sw-aufgabe h1 { font-size: 32px; }
+  .sw-station { --spiel-min: calc(480*var(--e,1px)); }
+  .sw-aufgabe-kopf { padding: calc(12*var(--e,1px)) calc(16*var(--e,1px)) calc(12*var(--e,1px)) calc(20*var(--e,1px)); }
+  .sw-aufgabe h1 { font-size: calc(32*var(--e,1px)); }
 }
 
+/* ---------- Station als randlose Bühne ----------
+   Die gemalte Szene ist die ganze Spielfläche zwischen Seitenkopf und Leiste, ohne Rahmen und Rand. Stationszeile (Zurück, Ort,
+   Station mit Titel, Ort-Zustand, Ortsbild als Knopf) liegt knapp über der Szene; das Spiel rückt seine Knöpfe darunter
+   (--ms-kopf-top). Aufbau in allen Phasen gleich, nichts rollt. */
+.sw-station-main { padding: 0 !important; overflow: hidden; }
+.sw-station .sw-aufgabe { position: relative; gap: 0; flex: 1 1 auto; }
+.sw-station .sw-spiel[data-minispiel] { min-height: 0; }
+.sw-station .sw-spiel-flaeche, .sw-station .sw-spiel-flaeche .ms { height: 100%; min-height: 0; }
+.sw-station .sw-spiel-flaeche { --ms-hoehe: 100%; --ms-radius: 0; --ms-kopf-top: calc(70*var(--e,1px)); }
+.sw-station [data-minispiel] { min-height: 0; }
+.sw-station .sw-hud--station { position: absolute; z-index: 12; top: calc(10*var(--e,1px)); left: calc(12*var(--e,1px)); right: calc(12*var(--e,1px)); margin: 0; display: flex; flex-wrap: nowrap;
+  align-items: center; gap: calc(8*var(--e,1px)); pointer-events: none; }
+.sw-station .sw-hud--station > * { pointer-events: auto; }
+.sw-station .sw-aufgabe-kopf { display: flex; align-items: center; gap: calc(12*var(--e,1px)); min-width: 0; min-height: calc(52*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(6*var(--e,1px)) calc(4*var(--e,1px)) calc(16*var(--e,1px));
+  border-radius: calc(999*var(--e,1px)); grid-template-columns: none; }
+.sw-station .sw-aufgabe-titel { display: flex; flex-direction: column; min-width: 0; }
+.sw-station .sw-aufgabe-titel .kicker { font-size: calc(13*var(--e,1px)); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-station .sw-aufgabe h1, .sw-station .sw-aufgabe-kopf h1 { font-size: calc(22*var(--e,1px)); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-station .sw-aufgabe-kopf .sw-modus { flex: none; padding-left: calc(12*var(--e,1px)); border-left: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 16%, transparent); }
+.sw-station .sw-aufgabe-kopf .sw-satz-zeile { display: contents; }
+.sw-station .sw-aufgabe-kopf .sw-vorlesen { flex: none; width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); }
+/* Ersatz (Klassenzimmer, zuhause): Ortsbild als kleiner Knopf, klappt als Tafel auf (statt einer Karte über der Szene) */
+.sw-station .sw-ersatz { position: relative; display: block; flex: none; margin: 0 0 0 auto; padding: 0; background: none; border: 0; box-shadow: none; }
+.sw-station .sw-ersatz[hidden] { display: none; }
+.sw-station .sw-ersatz > summary { list-style: none; display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(52*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(16*var(--e,1px)) calc(4*var(--e,1px)) calc(4*var(--e,1px)); cursor: pointer;
+  border-radius: calc(999*var(--e,1px)); background: var(--tafel-flaeche); border: var(--tafel-rand); box-shadow: var(--tafel-schatten);
+  font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px)); color: var(--farbe-tinte); }
+.sw-station .sw-ersatz > summary::-webkit-details-marker { display: none; }
+.sw-station .sw-ersatz > summary img { width: calc(60*var(--e,1px)); height: calc(40*var(--e,1px)); object-fit: cover; border-radius: calc(999*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
+.sw-station .sw-ersatz-tafel { position: absolute; right: 0; top: calc(100% + calc(8*var(--e,1px))); width: min(calc(360*var(--e,1px)), calc(100vw - calc(24*var(--e,1px)))); margin: 0; padding: calc(10*var(--e,1px));
+  display: grid; gap: calc(8*var(--e,1px)); z-index: 30; }
+.sw-station .sw-ersatz-tafel img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(12*var(--e,1px)); }
+.sw-station .sw-ersatz-tafel figcaption { display: grid; gap: calc(2*var(--e,1px)); font-size: calc(15*var(--e,1px)); line-height: 1.4; }
+/* Im Ersatz sagt der Ortsbild-Knopf „Klassenzimmer“; der Ort-Zustand daneben entfällt */
+.sw-station .sw-modus[data-von="klassenzimmer"], .sw-station .sw-modus[data-von="zuhause"] { display: none; }
+/* Ortsbestätigung offen: die Stationszeile steht über der Tafel, nicht darauf */
+body.sw-station[data-ort-offen] .sw-hud--station { position: relative; top: auto; left: auto; right: auto; margin: calc(10*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); }
+body.sw-station[data-ort-offen] .sw-station-main { overflow: auto; }
+body.sw-station[data-ort-offen] .sw-ortpruefung { margin: 0 calc(12*var(--e,1px)) calc(12*var(--e,1px)); }
+.sw-station .sw-belohnung { position: absolute; z-index: 15; left: calc(12*var(--e,1px)); right: calc(12*var(--e,1px)); bottom: calc(12*var(--e,1px)); margin: 0; max-height: calc(100% - calc(24*var(--e,1px))); overflow: auto; }
+@media (max-width: 767px) {
+  /* Handy: Bühne genau zwischen Seitenkopf und Leiste; Ort steckt im Stationsnamen, Ortsbild als runder Knopf */
+  .sw-station .sw-buehne { height: 100svh; }
+  .sw-station .sw-hud--station { top: calc(8*var(--e,1px)); left: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .sw-station .sw-hud--station .sw-titel { display: none; }
+  .sw-station .sw-aufgabe-kopf { flex: 1 1 auto; min-height: calc(48*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(4*var(--e,1px)) calc(3*var(--e,1px)) calc(14*var(--e,1px)); gap: calc(8*var(--e,1px)); }
+  .sw-station .sw-aufgabe-kopf h1 { font-size: calc(19*var(--e,1px)); }
+  .sw-station .sw-aufgabe-titel .kicker { font-size: calc(13*var(--e,1px)); }
+  .sw-station .sw-aufgabe-kopf .sw-modus { display: none; }
+  .sw-station .sw-ersatz > summary { min-height: calc(48*var(--e,1px)); padding: calc(3*var(--e,1px)); }
+  .sw-station .sw-ersatz > summary img { width: calc(40*var(--e,1px)); height: calc(40*var(--e,1px)); }
+  .sw-station .sw-ersatz-chip { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-station .sw-spiel-flaeche { --ms-kopf-top: calc(64*var(--e,1px)); }
+}
+@media (min-width: 768px) { .sw-station .sw-hud--station { top: calc(14*var(--e,1px)); left: calc(16*var(--e,1px)); right: calc(16*var(--e,1px)); } .sw-station .sw-spiel-flaeche { --ms-kopf-top: calc(78*var(--e,1px)); } }
+
 /* ---------- Wahrzeichen der Orte ---------- */
-.sw-emblem { display: block; width: 42px; height: auto; overflow: visible; }
+.sw-emblem { display: block; width: calc(42*var(--e,1px)); height: auto; overflow: visible; }
 .sw-emblem path { stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
 .sw-emblem .e-berg { fill: var(--emblem-berg); } .sw-emblem .e-wand { fill: var(--emblem-wand); } .sw-emblem .e-dach { fill: var(--emblem-dach); }
 .sw-emblem .e-dach2 { fill: var(--emblem-dach2); } .sw-emblem .e-dunkel { fill: var(--emblem-dunkel); } .sw-emblem .e-basalt { fill: var(--emblem-basalt); }
@@ -257,35 +360,35 @@ body { --kopf-u: 80px; }
 .sw-emblem--gross path { stroke-width: 2.4; }
 
 /* ---------- Gemeinsame Tafel-Bausteine ---------- */
-.sw-tafel-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.sw-tafel-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(6*var(--e,1px)) calc(12*var(--e,1px)); }
 .sw-tafel-kopf .kicker { margin: 0; }
-.sw-satz-zeile { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
-.sw-satz { flex: 1; font-size: 18px; line-height: 1.45; }
-.sw-meta { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.sw-meta li { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 16px;
+.sw-satz-zeile { display: flex; align-items: flex-start; gap: calc(12*var(--e,1px)); margin-top: calc(10*var(--e,1px)); }
+.sw-satz { flex: 1; font-size: calc(18*var(--e,1px)); line-height: 1.45; }
+.sw-meta { list-style: none; margin: calc(12*var(--e,1px)) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(8*var(--e,1px)); }
+.sw-meta li { display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); min-height: calc(34*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(12*var(--e,1px)) calc(2*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(999*var(--e,1px)); font-size: calc(16*var(--e,1px));
   font-weight: var(--schrift-text-gewicht-stark); background: color-mix(in srgb, var(--farbe-flaeche-2) 65%, #fff); }
-.sw-meta svg.i { width: 20px; height: 20px; color: var(--farbe-kicker); }
-.sw-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-.sw-knoepfe .haupt { flex: 1 1 220px; min-height: 64px; font-size: 24px; }
+.sw-meta svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); color: var(--farbe-kicker); }
+.sw-knoepfe { display: flex; flex-wrap: wrap; gap: calc(10*var(--e,1px)); margin-top: calc(16*var(--e,1px)); align-items: center; }
+.sw-knoepfe .haupt { flex: 1 1 calc(220*var(--e,1px)); min-height: calc(64*var(--e,1px)); font-size: calc(24*var(--e,1px)); }
 .sw-knoepfe .neben { flex: 1 1 auto; }
 
 /* ---------- Ohne JavaScript: alles untereinander lesbar ---------- */
 @media (scripting: none) {
   .sw-buehne { height: auto !important; }
-  .sw-start .sw-los-tafel { display: block; position: relative; inset: auto; width: auto; margin: calc(100svh - 40px) 12px 24px; }
+  .sw-start .sw-los-tafel { display: block; position: relative; inset: auto; width: auto; margin: calc(100svh - calc(40*var(--e,1px))) calc(12*var(--e,1px)) calc(24*var(--e,1px)); }
   .sw-vorlesen { display: none; }
 }
 
 /* ---------- Kontrastmodus und Druck ---------- */
 @media (forced-colors: active) {
   .sw-welt, .sw-figur, .sw-ortsbild { display: none; }
-  .sw-blase, .sw-leiste, .sw-schritte li, .sw-spiel, .sw-belohnung, .sw-meta li, .sw-vermerk { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+  .sw-blase, .sw-leiste, .sw-schritte li, .sw-spiel, .sw-belohnung, .sw-meta li, .sw-vermerk { border: calc(2*var(--e,1px)) solid CanvasText; background: Canvas; color: CanvasText; }
   .sw-blase::after { display: none; }
   .sw-wort.ist-dran { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .sw-vorlesen[aria-pressed="true"], .sw-leiste button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .sw-code-zeile input { border-color: CanvasText; }
 }
-.sw-ohne-skript { margin-top: 10px; font-size: 17px; }
+.sw-ohne-skript { margin-top: calc(10*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
 @media (scripting: none) { .sw-spiel-meldung { display: none; } }
 @media print {
   .sw-welt, .sw-figur, .sw-blase, .sw-leiste, .sw-vorlesen, .sw-ortsbild, .sw-start-unten { display: none !important; }
@@ -306,47 +409,50 @@ body { --kopf-u: 80px; }
   html:not([data-einst-bewegung="ruhig"]) [data-schritt="los"] .sw-los-tafel { animation: sw-tafel-auftritt 200ms ease-out both; }
   html:not([data-einst-bewegung="ruhig"]) .sw-pin { animation: sw-blase-auftritt 150ms ease-out both; }
 }
-@keyframes sw-figur-auftritt { from { translate: 0 24px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes sw-figur-auftritt { from { translate: 0 calc(24*var(--e,1px)); opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @keyframes sw-blase-auftritt { from { scale: .9; opacity: 0; } to { scale: 1; opacity: 1; } }
-@keyframes sw-tafel-auftritt { from { translate: 0 12px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes sw-tafel-auftritt { from { translate: 0 calc(12*var(--e,1px)); opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .haupt:hover { filter: brightness(1.06); }
-/* Übergang zwischen den Spielansichten (Burg → Station, Karte → Burg): Überblendung 300 ms statt hartem Seitenwechsel */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; } }
+/* Seitenwechsel ohne Überblendung:
+   die frühere Überblendung (@view-transition) zeigte 150–300 ms die alte Seite halb durchsichtig über der neuen.
+   Jetzt erscheint die Zielseite direkt; die Ansichten bewegen sich nur innerhalb der Seite. */
+@view-transition { navigation: none; }
 
-/* ---------- Ortsbestätigung und Ersatzvariante (Grobkonzept 2.1: „ein QR-Code bestätigt den Ort“) ---------- */
+/* ---------- Ortsbestätigung und Ersatzvariante ---------- */
 /* Vor der Ortsbestätigung: Bild des Orts und Code-Formular füllen die Fläche unter dem Stationskopf;
    Handy: Stationskopf, dann Bild als Band, dann Formular; ab 768 px Bild links in voller Höhe, Formular rechts */
 .sw-ortpruefung { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; }
 .sw-ortpruefung-bild { margin: 0; min-height: 0; border-bottom: var(--tafel-rand); }
 .sw-ortpruefung-bild img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: 28svh; object-fit: cover; object-position: 50% 55%; }
-.sw-ortpruefung-inhalt { display: grid; gap: 10px; align-content: center; padding: 16px 16px 14px; min-width: 0; }
+.sw-ortpruefung-inhalt { display: grid; gap: calc(10*var(--e,1px)); align-content: center; padding: calc(16*var(--e,1px)) calc(16*var(--e,1px)) calc(14*var(--e,1px)); min-width: 0; }
 .sw-ortpruefung-inhalt > * { min-width: 0; }
 @media (max-width: 767px) { .sw-station .sw-ortpruefung { order: 3; } }
 @media (min-width: 768px) {
-  .sw-station .sw-ortpruefung { flex: 1 1 auto; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); }
+  .sw-station .sw-ortpruefung { flex: 1 1 auto; grid-template-columns: minmax(0, 1.15fr) minmax(calc(340*var(--e,1px)), 1fr); }
   .sw-ortpruefung-bild { border-bottom: 0; border-right: var(--tafel-rand); }
-  .sw-ortpruefung-bild img { aspect-ratio: auto; max-height: none; min-height: 320px; }
-  .sw-ortpruefung-inhalt { gap: 14px; padding: 28px 32px; }
+  .sw-ortpruefung-bild img { aspect-ratio: auto; max-height: none; min-height: calc(320*var(--e,1px)); }
+  .sw-ortpruefung-inhalt { gap: calc(14*var(--e,1px)); padding: calc(28*var(--e,1px)) calc(32*var(--e,1px)); }
 }
 .sw-ortpruefung { gap: 0; }
 .sw-ortpruefung[hidden], .sw-ersatz[hidden] { display: none; }
-.sw-ortpruefung .kicker { display: inline-flex; align-items: center; gap: 8px; }
-.sw-ortpruefung .kicker svg.i { width: 20px; height: 20px; }
-.sw-ortpruefung h2 { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(24px, 3vw, 32px); line-height: 1.1; margin: 0; }
-.sw-ortpruefung-satz { font-size: 18px; line-height: 1.45; margin: 0; max-width: 60ch; }
+.sw-ortpruefung .kicker { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); }
+.sw-ortpruefung .kicker svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
+.sw-ortpruefung h2 { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(24*var(--e,1px)), 3vw, calc(32*var(--e,1px))); line-height: 1.1; margin: 0; }
+.sw-ortpruefung-satz { font-size: calc(18*var(--e,1px)); line-height: 1.45; margin: 0; max-width: 60ch; }
 .sw-ortpruefung .sw-code-zeile input { text-transform: uppercase; }
-.sw-ortpruefung-ersatz { font-size: 16px; margin: 0; }
-.sw-textlink { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--schrift-text-gewicht-stark); color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
-.sw-textlink svg.i { width: 20px; height: 20px; }
+.sw-ortpruefung-ersatz { font-size: calc(16*var(--e,1px)); margin: 0; }
+.sw-textlink { display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); color: inherit; text-decoration: underline; text-underline-offset: calc(3*var(--e,1px)); min-height: calc(44*var(--e,1px)); }
+.sw-textlink svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
 .sw-modus[data-von="offen"] { color: var(--farbe-kicker); }
 .sw-modus[data-von="klassenzimmer"], .sw-modus[data-von="zuhause"] { color: var(--farbe-tinte); }
-.sw-ersatz { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 14px; align-items: center; padding: 12px; margin: 0; }
-.sw-ersatz img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
-.sw-ersatz figcaption { display: grid; gap: 4px; font-size: 16px; line-height: 1.4; }
-.sw-ersatz figcaption b { font-size: 18px; }
-@media (max-width: 479px) { .sw-ersatz { grid-template-columns: 96px 1fr; gap: 10px; padding: 10px; } .sw-ersatz figcaption { font-size: 15px; } }
+.sw-ersatz { display: grid; grid-template-columns: minmax(calc(120*var(--e,1px)), calc(220*var(--e,1px))) 1fr; gap: calc(14*var(--e,1px)); align-items: center; padding: calc(12*var(--e,1px)); margin: 0; }
+.sw-ersatz img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(12*var(--e,1px)); }
+.sw-ersatz figcaption { display: grid; gap: calc(4*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.4; }
+.sw-ersatz figcaption b { font-size: calc(18*var(--e,1px)); }
+@media (max-width: 479px) { .sw-ersatz { grid-template-columns: calc(96*var(--e,1px)) 1fr; gap: calc(10*var(--e,1px)); padding: calc(10*var(--e,1px)); } .sw-ersatz figcaption { font-size: calc(15*var(--e,1px)); } }
+/* Handy: der Ersatz-Hinweis steht unter dem Spiel (der Stationskopf sagt schon „Ihr spielt im Klassenzimmer“), damit das Spielfeld
+   die Hauptfläche bekommt */
+@media (max-width: 767px) { .sw-station .sw-ersatz { order: 2; } }
 .sw-weitere { margin: 0; }
 @media (max-width: 767px) { .sw-weitere { display: none; } }
 .sw-los-weiter[aria-disabled="true"] { opacity: .5; filter: grayscale(.6); cursor: not-allowed; box-shadow: none; }
@@ -354,34 +460,176 @@ body { --kopf-u: 80px; }
 /* 320 px: Eingabe darf schrumpfen (Mindestbreite sonst aus size=20, Tafel lief 29 px über) */
 .sw-code-zeile input { width: 0; } .sw-code, .sw-code-zeile, .sw-ortpruefung > *, .sw-ortpruefung-inhalt > * { min-width: 0; }
 @media (max-width: 479px) { .sw-code-zeile input { flex-basis: 100%; } }
-.sw-textlink .sw-lang { margin-left: -6px; }
-/* Handy: Code-Formular samt „Code prüfen“ im ersten Bildschirm (Hauptaktion, Regel 1i): Ortsbild als flaches Band, Feld und Knopf in einer Zeile */
+.sw-textlink .sw-lang { margin-left: calc(-6*var(--e,1px)); }
+/* Handy: Code-Formular samt „Code prüfen“ im ersten Bildschirm (Hauptaktion): Ortsbild als flaches Band, Feld und Knopf in einer Zeile */
 @media (max-width: 767px) {
-  .sw-ortpruefung-bild img { aspect-ratio: auto; height: clamp(72px, 13svh, 130px); max-height: none; object-position: 50% 60%; }
-  .sw-ortpruefung-inhalt { gap: 8px; padding: 12px 14px 10px; }
+  .sw-ortpruefung-bild img { aspect-ratio: auto; height: clamp(calc(72*var(--e,1px)), 13svh, calc(130*var(--e,1px))); max-height: none; object-position: 50% 60%; }
+  .sw-ortpruefung-inhalt { gap: calc(8*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(14*var(--e,1px)) calc(10*var(--e,1px)); }
   .sw-ortpruefung-inhalt > .kicker { display: none; }
-  .sw-ortpruefung h2 { font-size: 22px; }
-  .sw-ortpruefung-satz { font-size: 16px; line-height: 1.4; }
+  .sw-ortpruefung h2 { font-size: calc(22*var(--e,1px)); }
+  .sw-ortpruefung-satz { font-size: calc(16*var(--e,1px)); line-height: 1.4; }
   .sw-ortpruefung .sw-code-zeile { flex-wrap: nowrap; }
   .sw-ortpruefung .sw-code-zeile input { flex: 1 1 0; }
-  .sw-ortpruefung .sw-code-zeile .haupt { flex: none; padding-inline: 14px; font-size: 19px; }
-  .sw-ortpruefung-ersatz { font-size: 15px; }
+  .sw-ortpruefung .sw-code-zeile .haupt { flex: none; padding-inline: calc(14*var(--e,1px)); font-size: calc(19*var(--e,1px)); }
+  .sw-ortpruefung-ersatz { font-size: calc(15*var(--e,1px)); }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  .sw-ortpruefung-bild img { height: 56px; }
-  .sw-ortpruefung-inhalt { gap: 6px; padding-top: 10px; }
-  .sw-ortpruefung h2 { font-size: 20px; }
-  .sw-ortpruefung-satz { font-size: 15px; line-height: 1.35; }
-  .sw-ortpruefung .sw-code-zeile input, .sw-ortpruefung .sw-code-zeile .haupt { min-height: 54px; }
+  .sw-ortpruefung-bild img { height: calc(56*var(--e,1px)); }
+  .sw-ortpruefung-inhalt { gap: calc(6*var(--e,1px)); padding-top: calc(10*var(--e,1px)); }
+  .sw-ortpruefung h2 { font-size: calc(20*var(--e,1px)); }
+  .sw-ortpruefung-satz { font-size: calc(15*var(--e,1px)); line-height: 1.35; }
+  .sw-ortpruefung .sw-code-zeile input, .sw-ortpruefung .sw-code-zeile .haupt { min-height: calc(54*var(--e,1px)); }
 }
 /* 320–379 px: Feld breit genug für „XXX-0“, Knopf ohne Haken */
 @media (max-width: 379px) {
-  .sw-ortpruefung .sw-code-zeile input { min-width: 118px; padding: 0 12px; }
-  .sw-ortpruefung .sw-code-zeile .haupt { padding-inline: 12px; font-size: 18px; }
+  .sw-ortpruefung .sw-code-zeile input { min-width: calc(118*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); }
+  .sw-ortpruefung .sw-code-zeile .haupt { padding-inline: calc(12*var(--e,1px)); font-size: calc(18*var(--e,1px)); }
   .sw-ortpruefung .sw-code-zeile .haupt svg.i { display: none; }
 }
-/* Belohnung der letzten Station der finalen Quest: der Bildbeitrag öffnet sich sichtbar (LV Z. 711) */
-.sw-finale-auf { margin-top: 14px; padding: 14px; border-radius: 14px; border: 2px solid var(--farbe-akzent-hell); }
+/* Belohnung der letzten Station der finalen Quest: der Bildbeitrag öffnet sich sichtbar */
+.sw-finale-auf { margin-top: calc(14*var(--e,1px)); padding: calc(14*var(--e,1px)); border-radius: calc(14*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-akzent-hell); }
 .sw-finale-auf p { margin-top: 0; }
-.sw-finale-auf .haupt { margin-top: 12px; }
-.sw-finale-rest { font-size: 16px !important; opacity: .9; }
+.sw-finale-auf .haupt { margin-top: calc(12*var(--e,1px)); }
+.sw-finale-rest { font-size: calc(16*var(--e,1px)) !important; opacity: .9; }
+
+/* ---------- Station als Spielbühne ----------
+   Über der Welt liegen während einer Station nur zwei Bedienelemente: Zurück und Menü. Kopfleiste (Einfache Sprache, Redaktion,
+   Hilfe), Spielnavigation, Ortsbild sowie Tipp und Pause des Spiels stehen im Menü (details/summary, per Tastatur und ohne Skript
+   bedienbar). Die Stationszeile ist ein schmales Schild ohne Knöpfe; die Aufgabe steht mit Vorlesen in der Tafel unten. */
+.sw-station .sw-buehne { padding: 0; }
+.sw-station .sw-hud--station { align-items: flex-start; }
+.sw-station .sw-hud--station .sw-titel,
+.sw-station .sw-aufgabe-kopf .sw-modus,
+.sw-station .sw-aufgabe-kopf .sw-satz-zeile,
+.sw-station .ms-kopf { display: none !important; }
+.sw-station .sw-hud--station > .rund, .sw-menue-knopf { width: calc(52*var(--e,1px)); height: calc(52*var(--e,1px)); background: var(--tafel-flaeche); border: var(--tafel-rand);
+  box-shadow: 0 calc(3*var(--e,1px)) 0 color-mix(in srgb, var(--farbe-tinte) 55%, transparent), 0 calc(6*var(--e,1px)) calc(16*var(--e,1px)) rgba(20, 12, 4, .28); }
+.sw-station .sw-hud--station > .rund svg.i, .sw-menue-knopf svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); stroke-width: 2.6; }
+/* Stationsschild: gemaltes Bändchen, nur Text */
+.sw-station .sw-aufgabe-kopf { flex: 0 1 auto; min-height: 0; padding: calc(6*var(--e,1px)) calc(18*var(--e,1px)) calc(7*var(--e,1px)); gap: 0; border-radius: calc(14*var(--e,1px));
+  background: color-mix(in srgb, var(--tafel-flaeche) 92%, transparent); box-shadow: 0 calc(3*var(--e,1px)) calc(10*var(--e,1px)) rgba(20, 12, 4, .22); }
+.sw-station .sw-aufgabe-titel .kicker { font-size: calc(14*var(--e,1px)); letter-spacing: .04em; }
+.sw-station .sw-aufgabe-kopf h1 { font-size: calc(26*var(--e,1px)); line-height: 1.1; }
+@media (min-width: 768px) {
+  /* Schild links neben den runden Knöpfen statt mittig: die Mitte der Szene (Turm, Schacht, Blüte) bleibt frei */
+  .sw-station .sw-aufgabe-kopf { position: absolute; left: calc(136*var(--e,1px)); top: calc(6*var(--e,1px)); max-width: min(calc(420*var(--e,1px)), calc(100% - calc(300*var(--e,1px)))); text-align: left; padding: calc(7*var(--e,1px)) calc(18*var(--e,1px)) calc(8*var(--e,1px)); }
+  .sw-station .sw-aufgabe-titel { align-items: flex-start; }
+}
+@media (max-width: 767px) {
+  .sw-station .sw-hud--station { gap: calc(8*var(--e,1px)); }
+  .sw-station .sw-aufgabe-kopf { margin-left: auto; padding: calc(5*var(--e,1px)) calc(14*var(--e,1px)) calc(6*var(--e,1px)); text-align: right; }
+  .sw-station .sw-aufgabe-titel { align-items: flex-end; }
+  .sw-station .sw-aufgabe-kopf h1 { font-size: calc(22*var(--e,1px)); }
+  /* Ortszeile nie abgeschnitten: bricht in eine zweite Zeile um */
+  .sw-station .sw-aufgabe-titel .kicker { font-size: calc(14*var(--e,1px)); letter-spacing: 0; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+  .sw-station .sw-spiel-flaeche { --ms-kopf-top: calc(62*var(--e,1px)); }
+}
+@media (min-width: 768px) { .sw-station .sw-spiel-flaeche { --ms-kopf-top: calc(70*var(--e,1px)); } }
+
+/* Menü: eine Tafel unter dem Knopf mit allem, was sonst über der Welt stünde */
+.sw-menue { position: relative; }
+.sw-menue > summary { list-style: none; }
+.sw-menue > summary::-webkit-details-marker { display: none; }
+.sw-menue-wort { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-menue[open] > .sw-menue-knopf { background: var(--farbe-akzent); }
+.sw-menue-tafel { position: absolute; z-index: 40; left: calc(-60*var(--e,1px)); top: calc(100% + calc(10*var(--e,1px))); width: min(calc(380*var(--e,1px)), calc(100vw - calc(16*var(--e,1px)))); max-height: calc(100svh - calc(84*var(--e,1px)));
+  overflow: auto; overscroll-behavior: contain; display: grid; gap: calc(12*var(--e,1px)); padding: calc(16*var(--e,1px)); border-radius: calc(22*var(--e,1px));
+  background: var(--tafel-flaeche); background-image: var(--tafel-muster); background-size: calc(7*var(--e,1px)) calc(7*var(--e,1px)); border: var(--tafel-rand);
+  box-shadow: 0 calc(18*var(--e,1px)) calc(40*var(--e,1px)) rgba(20, 12, 4, .4); color: var(--farbe-tinte); }
+@media (max-width: 767px) { .sw-menue-tafel { left: calc(-56*var(--e,1px)); width: calc(100vw - calc(16*var(--e,1px))); } }
+.sw-menue-titel { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(22*var(--e,1px)); line-height: 1.1; }
+.sw-menue-spiel { display: flex; flex-wrap: wrap; gap: calc(8*var(--e,1px)); }
+.sw-menue-spiel:not(:has(> :not([hidden]))) { display: none; }
+.sw-menue-spiel .neben svg.i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+/* Kopfleiste im Menü: eine Zeile mit Marke, darunter die Schalter */
+.sw-menue-tafel .kopf { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)); padding: calc(12*var(--e,1px)) 0 0; margin: 0;
+  border-top: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 12%, transparent); background: none; }
+.sw-menue-tafel .kopf .la-marke { flex: 1 0 100%; margin: 0; }
+.sw-menue-tafel .kopf .gruppe { flex-wrap: wrap; gap: calc(8*var(--e,1px)); }
+.sw-menue-tafel .kopf .plakette:not([data-verbindung="aus"]) { display: none; }
+.sw-menue-tafel .menue-tafel { position: static; width: auto; margin-top: calc(8*var(--e,1px)); box-shadow: none; }
+.sw-menue-tafel .kopf .demo-schublade[open] { flex: 1 0 100%; }
+/* Ortsbild (Klassenzimmer, zuhause) als Zeile im Menü */
+.sw-station .sw-menue-tafel .sw-ersatz { margin: 0; }
+.sw-station .sw-menue-tafel .sw-ersatz > summary { box-shadow: none; }
+.sw-station .sw-menue-tafel .sw-ersatz-chip { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.sw-station .sw-menue-tafel .sw-ersatz-tafel { position: static; width: auto; margin-top: calc(8*var(--e,1px)); box-shadow: none; }
+/* Spielnavigation im Menü: Kacheln statt Leiste */
+.sw-menue-tafel .spielnav { position: static; inset: auto; z-index: auto; width: auto; height: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(4*var(--e,1px)); padding: calc(6*var(--e,1px)); border-radius: calc(16*var(--e,1px)); flex-direction: row; }
+.sw-menue-tafel .spielnav a { min-height: calc(64*var(--e,1px)); max-width: none; font-size: calc(13*var(--e,1px)); padding: 0 calc(2*var(--e,1px)); }
+.sw-menue-tafel .spielnav a svg.i { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); }
+.sw-menue-tafel .spielnav .zeichen { position: static; transform: none; display: grid; place-items: center; width: auto; height: auto; min-height: calc(64*var(--e,1px));
+  border-radius: calc(12*var(--e,1px)); font-size: calc(20*var(--e,1px)); }
+@media (max-width: 379px) { .sw-menue-tafel .spielnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Team-Figur in der Szene (spiele/schaetzfrage.js setzt sie an Brunnenrand bzw. Glashaus): steht im Vordergrund, jubelt bei der Auflösung */
+.sw-szenenfigur[hidden] { display: none; }
+.ms .sw-szenenfigur { position: absolute; z-index: 1; left: 0; top: 0; width: var(--fig-b, calc(90*var(--e,1px))); height: var(--fig-h, calc(130*var(--e,1px))); pointer-events: none;
+  transform-origin: 50% 100%; filter: drop-shadow(0 calc(6*var(--e,1px)) calc(6*var(--e,1px)) rgba(20, 12, 4, .35)); }
+.ms .sw-szenenfigur .fg-figur { height: 100%; }
+.ms .sw-szenenfigur::after { content: ""; position: absolute; z-index: -1; left: 12%; right: 12%; bottom: -4%; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 12, 4, .42), transparent); }
+.ms .sw-szenenfigur[data-spiegel] .fg-figur { transform: scaleX(-1); }
+.sw-funkeln { position: absolute; inset: -18% -22% 40%; pointer-events: none; opacity: 0; }
+.sw-funkeln i { position: absolute; width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); background: var(--farbe-akzent, #F5C400);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 calc(3*var(--e,1px)) #fff); }
+.sw-funkeln i:nth-child(1) { left: 4%; top: 30%; } .sw-funkeln i:nth-child(2) { left: 22%; top: 2%; width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); }
+.sw-funkeln i:nth-child(3) { left: 62%; top: 0; width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); } .sw-funkeln i:nth-child(4) { left: 86%; top: 26%; width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); }
+.sw-funkeln i:nth-child(5) { left: 46%; top: 18%; width: calc(12*var(--e,1px)); height: calc(12*var(--e,1px)); }
+.ms .sw-szenenfigur[data-jubel] .sw-funkeln { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-einst-bewegung="ruhig"]) .ms .sw-szenenfigur[data-jubel] { animation: sw-jubel 280ms cubic-bezier(.3, 1.6, .5, 1) 2 alternate; }
+  html:not([data-einst-bewegung="ruhig"]) .ms .sw-szenenfigur[data-jubel] .sw-funkeln i { animation: sw-funkeln 280ms ease-out both; }
+  html:not([data-einst-bewegung="ruhig"]) .ms .sw-szenenfigur[data-jubel] .sw-funkeln i:nth-child(2n) { animation-delay: 120ms; }
+}
+@keyframes sw-jubel { to { transform: translateY(-14%) scale(1.04, .97); } }
+@keyframes sw-funkeln { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+@media (forced-colors: active) { .sw-funkeln { display: none; } }
+.sw-menue-tafel .spielnav .zeichen { display: none; }
+.sw-menue-tafel .spielnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sw-menue-tafel .spielnav a { flex-direction: row; justify-content: flex-start; gap: calc(10*var(--e,1px)); min-height: calc(52*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); font-size: calc(16*var(--e,1px)); text-align: left; }
+.sw-menue-tafel .spielnav a .finale-schloss { left: calc(26*var(--e,1px)); top: calc(4*var(--e,1px)); }
+@media (max-width: 379px) { .sw-menue-tafel .spielnav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sw-menue-tafel .spielnav a { font-size: calc(14*var(--e,1px)); padding: 0 calc(8*var(--e,1px)); gap: calc(6*var(--e,1px)); } }
+
+/* Aufgabentafel der Station als gemalte Tafel: Pergament mit dunklem Rand und feiner Innenlinie, schmaler
+   als zuvor; am Computer eine schwebende Bodenleiste, am Handy eine Karte, deren Hauptknopf immer im Bild bleibt */
+.sw-station .ms-seite { border-radius: calc(26*var(--e,1px)); border: calc(3*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 88%, transparent);
+  background-color: var(--ms-karte);
+  background-image: radial-gradient(120% 140% at 50% 40%, transparent 55%, rgba(120, 80, 30, .16) 100%), var(--tafel-muster);
+  background-size: auto, calc(7*var(--e,1px)) calc(7*var(--e,1px));
+  box-shadow: inset 0 0 0 calc(4*var(--e,1px)) var(--ms-karte), inset 0 0 0 calc(5.5*var(--e,1px)) color-mix(in srgb, var(--farbe-tinte) 22%, transparent),
+    0 calc(5*var(--e,1px)) 0 color-mix(in srgb, var(--farbe-tinte) 70%, transparent), 0 calc(14*var(--e,1px)) calc(30*var(--e,1px)) rgba(20, 12, 4, .32); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-seite { width: min(calc(1140*var(--e,1px)), calc(100% - 2 * var(--ms-rand))); padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)) calc(10*var(--e,1px)) calc(14*var(--e,1px)); gap: calc(18*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-figur { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-frage { font-size: clamp(calc(20*var(--e,1px)), 1.8cqw, calc(24*var(--e,1px))); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-satz { font-size: calc(15.5*var(--e,1px)); line-height: 1.35; }
+/* 132 statt 96: „30 m“ lief unter den Plus-Knopf; dreistellig („120 m“ am Burgbrunnen) etwas kleiner (20.12.2026) */
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-template-columns: calc(54*var(--e,1px)) calc(132*var(--e,1px)) calc(54*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-wert { font-size: clamp(calc(40*var(--e,1px)), 4.6cqw, calc(62*var(--e,1px))); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-wert[data-dreistellig] { font-size: calc(48*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-regler .ms-rund--gross { width: calc(54*var(--e,1px)); height: calc(54*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-knoepfe .ms-haupt { min-width: calc(220*var(--e,1px)); min-height: calc(60*var(--e,1px)); }
+.sw-station .ms--schaetzfrage[data-lage="quer"] .ms-quelle { font-size: calc(13*var(--e,1px)); }
+@media (max-width: 767px) {
+  .sw-station .ms[data-lage="hoch"] .ms-seite { left: calc(6*var(--e,1px)); right: calc(6*var(--e,1px)); bottom: calc(6*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); gap: calc(8*var(--e,1px)); border-radius: calc(22*var(--e,1px)); }
+  .sw-station .ms[data-lage="hoch"] .ms-frage { font-size: calc(19*var(--e,1px)); }
+  .sw-station .ms[data-lage="hoch"] .ms-satz { font-size: calc(15*var(--e,1px)); line-height: 1.35; }
+  .sw-station .ms[data-lage="hoch"] .ms-kicker { font-size: calc(13*var(--e,1px)); }
+  .sw-station .ms--schaetzfrage[data-lage="hoch"] .ms-regler .ms-rund--gross { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); }
+  .sw-station .ms--schaetzfrage[data-lage="hoch"] .ms-haupt { min-height: calc(54*var(--e,1px)); }
+  .sw-station .ms--schaetzfrage[data-lage="hoch"] .ms-quelle { font-size: calc(13*var(--e,1px)); }
+}
+/* schmale Handys (360 px): Stationsschild nie abgeschnitten, die Ortszeile bricht um (nicht mehr abschneiden) */
+@media (max-width: 767px) {
+  .sw-station .sw-aufgabe-kopf { min-width: 0; max-width: calc(100% - calc(128*var(--e,1px))); }
+  .sw-station .sw-aufgabe-titel { min-width: 0; max-width: 100%; }
+  .sw-station .sw-aufgabe-titel .kicker { display: block; max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; }
+}
+@media (max-width: 380px) { .sw-station .sw-aufgabe-titel .kicker { letter-spacing: 0; font-size: calc(14*var(--e,1px)); } .sw-station .sw-aufgabe-kopf h1 { font-size: calc(20*var(--e,1px)); } }
+/* „Wer ist dran?“ steht in der Station oben auf der Tafel; bei der Schätzfrage sagt die Zeile „Alle schätzen“ dasselbe */
+.sw-station .ms-seite > .ms-wer { align-self: flex-start; flex: none; min-height: calc(34*var(--e,1px)); font-size: calc(14*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(12*var(--e,1px)) calc(3*var(--e,1px)) calc(9*var(--e,1px)); }
+.sw-station .ms--schaetzfrage .ms-seite > .ms-wer { display: none; }
+/* Startansicht ist Vollbild wie Karte und Station: kein Seitenfuß unter der Bühne; seine Links stehen in der Hilfe (Kopfleiste) */
+body.sw-start > .fuss { display: none; }
+@media (min-width: 768px) { html:has(> body.sw-start), body.sw-start { overflow: hidden; } }

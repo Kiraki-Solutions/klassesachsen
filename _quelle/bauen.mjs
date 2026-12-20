@@ -1,4 +1,4 @@
-// klasseSachsen · Erzeuger der HTML-Ansichten des Demonstrators.
+// klasseSachsen · Erzeuger der HTML-Ansichten des Demonstrators (Stufe P2 Gerüst).
 // Aufruf aus der Repo-Wurzel: node _quelle/bauen.mjs
 // Schreibt nur die HTML-Dateien in app/. CSS, JS, Bilder und Schriften liegen dort von Hand.
 // Inhalte und Navigation: seiten.mjs. Farben, Schriften, Bilder: app/stil/erscheinungsbild.css (zentrale Konfiguration).
@@ -29,6 +29,7 @@ const SYMBOLE = {
   raster: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   ort: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   hoch: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  treppe: '<path d="M3 20h5v-4h4v-4h4V8h5"/><path d="M14 3h6v6M20 3l-7 7"/>',
   stern: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
   puls: '<path d="M3 12h4l2-6 4 12 2-6h6"/>',
   schild: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -110,7 +111,7 @@ ${themenwahl('demo', 'Erscheinungsbild (im Produkt zentral bei der SBG)', true)}
 </div>
 </details>`;
 
-/* Marke der 5. Sächsischen Landesausstellung als ruhiger Schriftsatz, bis die SBG das Erscheinungsbild liefert (Q1 2027, LV 4.10);
+/* Marke der 5. Sächsischen Landesausstellung als ruhiger Schriftsatz, bis die SBG das Erscheinungsbild liefert (Q1 2027);
    Schrift, Farbe, Grund und ein späteres Bild kommen nur aus Tokens (--la-marke-*, stil/erscheinungsbild.css), nie ein fremdes Logo. */
 const laPlatz = () =>
   `<p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>`;
@@ -123,7 +124,7 @@ const hilfeKnopf = () => `<a class="rund" href="hilfe.html" aria-label="Hilfe">$
 
 function spielnav(aktiv) {
   const punkte = SPIEL_NAV.map(
-    /* Bildbeitrag erst nach der finalen Quest (LV Z. 711): spielwelt/finale.js setzt data-gesperrt und den Satz für Vorleseprogramme */
+    /* Bildbeitrag erst nach der finalen Quest: spielwelt/finale.js setzt data-gesperrt und den Satz für Vorleseprogramme */
     (p) => `<a href="${p.href}"${p.id === aktiv ? ' aria-current="page"' : ''}${p.id === 'bildbeitrag' ? ' data-finale-tor' : ''}>${icon(p.icon)}<span>${esc(p.text)}</span>`
       + `${p.id === 'bildbeitrag' ? `<span class="finale-schloss" aria-hidden="true">${icon('schloss')}</span><span class="sr" data-finale-sr></span>` : ''}</a>`,
   ).join('\n');
@@ -278,8 +279,8 @@ for (const [name, html] of Object.entries(dateien)) {
 }
 console.log(`${Object.keys(dateien).length} Ansichten geschrieben nach ${ZIEL}`);
 
-// Nachläufe der Teile C (Lehrkraft, Redaktion) und D (Sammlung, Bildbeitrag): füllen ihre Seiten im Gerüst (idempotent,
-// Absprache in _zwischenstand/schnittstellen.md); ohne sie setzt jeder Lauf diese Seiten auf das leere Gerüst zurück.
+// Nachläufe der Teile C (Lehrkraft, Redaktion) und D (Sammlung, Bildbeitrag): füllen ihre Seiten im Gerüst (idempotent); ohne sie setzt
+// jeder Lauf diese Seiten auf das leere Gerüst zurück.
 // hilfe.mjs: Inhalt von Hilfe, KI, Datenschutz, Barrierefreiheit; robust.mjs zuletzt: noscript, Geräteprüfung, Offline-Kern in sw.js
 for (const teil of ['./verwaltung/bauen.mjs', './bildbeitrag/bauen.mjs', './hilfe.mjs', './robust.mjs']) {
   if (existsSync(new URL(teil, import.meta.url))) await import(teil);

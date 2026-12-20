@@ -12,6 +12,8 @@ Bereiche: Felsfläche (Höhe >= 136 m) an zwei Linien in drei Teile geteilt. Ver
 Grabungsplan. Belegt sind nur: Markgraf im nordöstlichen Drittel (heute Albrechtsburg), Bischof bei Dom und Bischofsschloss,
 Burggraf auf dem Grundstück des heutigen Burgkellers (SIB 2010 Z. 219). Lage Burgkeller: OpenStreetMap (Abruf 16.12.2026,
 51.1658233 N / 13.4700172 E, umgerechnet nach EPSG:25833).
+Haus Burgkeller: LoD2 DESNATPU1000EynR, Domplatz 11, der Punkt liegt darin (20.12.2026 berichtigt; vorher DESNATPU1000BHyK,
+das ist laut LoD2 gml:name und OpenStreetMap das Kerstinghaus, Domplatz 10).
 """
 import json
 import sys
@@ -32,7 +34,7 @@ MARKEN = {  # Beschriftungen (Mitte der LoD2-Grundrisse bzw. OSM-Punkt)
     'albrechtsburg': None, 'dom': None, 'bischofsschloss': None, 'burgkeller': (-72.4, -22.0),
 }
 WICHTIG = {'DESNATPU1000HYX6': 'albrechtsburg', 'DESNATPU1000JagU': 'dom', 'DESNATPU1000BIXK': 'bischofsschloss',
-           'DESNATPU1000CEUR': 'bischofsschloss', 'DESNATPU1000BHyK': 'burgkeller'}
+           'DESNATPU1000CEUR': 'bischofsschloss', 'DESNATPU1000EynR': 'burgkeller'}
 
 
 def gelaende():

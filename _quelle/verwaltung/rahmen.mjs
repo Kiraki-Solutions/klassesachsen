@@ -7,12 +7,13 @@ import { esc, icon, spriteVw, zahl } from './bausteine.mjs';
 export const APP = fileURLToPath(new URL('../../app/', import.meta.url));
 const MARKE_AUF = '<!--vw-->', MARKE_ZU = '<!--/vw-->';
 
+// Die Zahlen bei „Übersicht“ und „Orte und Minispiele“ setzt redaktion-inhalt.mjs aus den Daten (eine Wahrheit mit der Aufgabenliste)
 export const NAV = {
   redaktion: {
     titel: 'Redaktion', start: 'redaktion.html',
     punkte: [
-      { id: 'uebersicht', datei: 'redaktion.html', text: 'Übersicht', icon: 'raster', zahl: [5, 'offene Aufgaben'] },
-      { id: 'orte', datei: 'redaktion-orte.html', text: 'Orte und Minispiele', icon: 'ort', zahl: [2, 'in Prüfung'] },
+      { id: 'uebersicht', datei: 'redaktion.html', text: 'Übersicht', icon: 'raster', zahl: [0, 'offene Aufgaben'] },
+      { id: 'orte', datei: 'redaktion-orte.html', text: 'Orte und Minispiele', icon: 'ort', zahl: [0, 'Entwürfe'] },
       { id: 'import', datei: 'redaktion-import.html', text: 'Import', icon: 'hoch', zahl: [2, 'Fehler'] },
       { id: 'items', datei: 'redaktion-items.html', text: 'Items und Vorlagen', icon: 'stern' },
       { id: 'gestaltung', datei: 'redaktion-gestaltung.html', text: 'Gestaltung', icon: 'palette' },
@@ -56,8 +57,8 @@ function seitenleiste(bereich, aktiv, zusatz = '') {
   return `<nav class="seitenleiste vw-seitenleiste" aria-label="${esc(n.titel)}"><p class="titel">${esc(n.titel)}</p><ul>\n${li}\n</ul>${zusatz}</nav>`;
 }
 
-// Anmeldung über Schullogin (SPI); die Lehrkraft ist angemeldet, die Klasse 7b ist offen
-const LEHRKRAFT_ZUSATZ = `<div class="vw-anmeldung">${icon('person')}<p><b>Klasse 7b</b><span>Angemeldet über Schullogin</span></p></div>`;
+// Anmeldung mit Zugangscode, der Schullogin ist nur vorbereitet; die Lehrkraft ist angemeldet, die Klasse 7b ist offen
+const LEHRKRAFT_ZUSATZ = `<div class="vw-anmeldung">${icon('person')}<p><b>Klasse 7b</b><span>Angemeldet mit Zugangscode</span></p></div>`;
 
 /** Ganze Seite: bereich 'redaktion' | 'lehrkraft', aktiv = Navigationspunkt, titel für <title>, inhalt = Inhalt von #inhalt */
 export function seite({ datei, bereich, aktiv, titel, inhalt, breite }) {

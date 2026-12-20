@@ -2,7 +2,7 @@
 // Startet einen eigenen statischen Server auf app/ (wird am Ende gestoppt), spielt jedes Spiel ganz durch (Maus, Finger, Tastatur),
 // misst je Zustand und Breite (Konsole, Überlauf, Zielgrößen, Schriftgröße, verdeckte Spielteile, axe) und nimmt auf.
 // Aufruf aus der Repo-Wurzel über den Platzwächter:
-//   node _quelle/spiele/pruefen.mjs <zielordner> [nur=<spiel>]
+// node _quelle/spiele/pruefen.mjs <zielordner> [nur=<spiel>]
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, extname, normalize, dirname } from 'node:path';
@@ -208,7 +208,7 @@ async function schaetzfrage(geraet, thema, art, variante = 'grubenschacht', spra
   const name = `sf-${variante === 'burgbrunnen' ? 'stolpen-' : ''}${thema}-${geraet}${zusatz(sprache)}`;
   const lauf = { spiel: 'schaetzfrage', variante, thema, geraet, art, zustaende: [], konsole };
   await aufnahme(lauf, seite, `${name}-1-leer`, { mitAxe: true });
-  // Schritt „Alle schätzen gleichzeitig“, dann setzt die Gruppe (Grobkonzept 2.1); Eimer ist bis dahin gesperrt
+  // Schritt „Alle schätzen gleichzeitig“, dann setzt die Gruppe; Eimer ist bis dahin gesperrt
   if (await seite.locator('.ms-eimer[aria-disabled="true"]').count() !== 1) lauf.zustaende[0].befunde.push({ art: 'eimer-vor-gleichzeitig-frei' });
   if (art === 'tastatur') { await seite.locator('.ms-leiste [data-hauptaktion]').focus(); await seite.keyboard.press('Enter'); }
   else await seite.locator('.ms-leiste [data-hauptaktion]').click();
@@ -232,6 +232,8 @@ async function schaetzfrage(geraet, thema, art, variante = 'grubenschacht', spra
   await seite.locator('.ms-tafel ~ .ms-leiste [data-hauptaktion], .ms-leiste [data-hauptaktion]').first().click();
   await aufnahme(lauf, seite, `${name}-3-einig`);
   if (art === 'tastatur') await seite.keyboard.press('Enter'); else await seite.locator('.ms-leiste [data-hauptaktion]').click();
+  // erst fällt der Eimer an der Schätzung vorbei, dann steht die Auflösung
+  await seite.locator('[data-zustand="aufloesung"]').waitFor({ timeout: 8000 });
   await aufnahme(lauf, seite, `${name}-4-aufloesung`, { mitAxe: true });
   if (art === 'tastatur') await seite.keyboard.press('Enter'); else await seite.locator('.ms-leiste [data-hauptaktion]').click();
   await seite.waitForTimeout(500);
@@ -319,7 +321,7 @@ async function puzzle46(geraet, thema, art) {
   return lauf;
 }
 
-// Puzzle ohne Wahl der Lehrkraft auf diesem Gerät: Stufe der Beispielklasse 7b (Klasse 7–8), R2 Nr. 5
+// Puzzle ohne Wahl der Lehrkraft auf diesem Gerät: Stufe der Beispielklasse 7b (Klasse 7–8)
 async function puzzleStandard(geraet) {
   const { ctx, seite, konsole } = await seiteOeffnen(geraet, 'spiel=puzzle&thema=start');
   const lauf = { spiel: 'puzzle', variante: 'ohne-stufe', thema: 'start', geraet, art: 'maus', zustaende: [], konsole };
@@ -333,7 +335,7 @@ async function puzzleStandard(geraet) {
 
 // Teilung 1485: beide Seiten und Brief ansehen, beraten, gemeinsam entscheiden, Folge, Geschichte
 async function dilemma(geraet, thema, art, sprache = '', entscheidung = 'teilen') {
-  // Ablauf ohne Rollen je Kind (LV): Lage → beide Seiten → Brief des Boten → beraten → entscheiden → Folge → So war es wirklich
+  // Ablauf ohne Rollen je Kind: Lage → beide Seiten → Brief des Boten → beraten → entscheiden → Folge → So war es wirklich
   const { ctx, seite, konsole } = await seiteOeffnen(geraet, `spiel=dilemma&thema=${thema}${sprache}`);
   const name = `dl-${thema}-${geraet}${zusatz(sprache)}-${entscheidung}`;
   const lauf = { spiel: 'dilemma', thema, geraet, art, zustaende: [], konsole };
@@ -350,7 +352,9 @@ async function dilemma(geraet, thema, art, sprache = '', entscheidung = 'teilen'
   await enter(seite.locator('.dl-vorhang [data-hauptaktion]'));
   await aufnahme(lauf, seite, `${name}-4-beraten`, { mitAxe: true });
   await enter(seite.locator('.ms-leiste [data-hauptaktion]'));
-  await klick(seite.locator(`.dl-wahl[data-wahl="${entscheidung}"]`));
+  // Hände zählen: die gewählte Seite bekommt zwei Hände, die andere eine
+  for (const eine of await seite.locator('.dl-wahl .dl-mehr').all()) await klick(eine);
+  await klick(seite.locator(`.dl-wahl[data-wahl="${entscheidung}"] .dl-mehr`));
   await aufnahme(lauf, seite, `${name}-5-entscheiden`, { mitAxe: true });
   await enter(seite.locator('.dl-vorhang [data-hauptaktion]'));
   await seite.waitForTimeout(500);

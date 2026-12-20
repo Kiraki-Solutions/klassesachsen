@@ -1,8 +1,8 @@
 // klasseSachsen · Teil D: Messung, Aufnahmen und Kernwege für Sammlung, Bildbeitrag, Freigabe, Einstellungen.
 // Aufruf (Repo-Wurzel, statischer Server auf prototypen/klassesachsen):
-//   node _quelle/bildbeitrag/pruefen.mjs <basis> <zielordner> [--nur-wege]
+// node _quelle/bildbeitrag/pruefen.mjs <basis> <zielordner> [--nur-wege]
 // Misst je Seite, Thema und Breite (1440, 820, 390, 320): Konsole, axe, Querlauf, Trefferflächen (elementFromPoint), kleinste Schrift.
-// Spielt keinen Ton ab: play wird abgefangen und nur gezählt.
+// Spielt keinen Ton ab: play() wird abgefangen und nur gezählt (kein Ton auf dem Rechner).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,7 +107,7 @@ const hash = (p) => p.evaluate(() => { const c = document.querySelector('.bb-can
 const mitte = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 function pruef(weg, ok, text) { bericht.wege.push(`${ok ? 'ok  ' : 'NEIN'} ${weg}: ${text}`); if (!ok) befund(`${weg}: ${text}`); }
 
-/* (LV 09.12. Z. 711: „Ein Bildbeitrag kann nur nach Abschluss der finalen Quest erstellt werden“): im Startstand
+/* Sperre bis zum Abschluss der finalen Quest: im Startstand
    (Grubenschacht der Albrechtsburg offen) sind Bild bauen und Bild abgeben nirgends erreichbar, der Weg führt zur offenen Station;
    nach der letzten Station öffnet sich der Bildbeitrag. */
 async function wegFinale(g) {
@@ -250,7 +250,7 @@ async function wegCollage(g) {
     await p.click('[data-freigabe-form] button[type="submit"]');
     pruef(w, (await p.isVisible('[data-code-fehler]')) && (await p.textContent('[data-code-fehler]')).includes('haken'), `ohne Haken: „${(await p.textContent('[data-code-fehler]')).trim()}“`);
   }
-  for (const h of await p.$$('input[name="pruef"]')) await h.check({ force: true });
+  for (const h of await p.$$('input[name="pruef"]')) if (await h.isVisible()) await h.check({ force: true });
   await p.fill('#freigabe-code', '1234'); await p.click('[data-freigabe-form] button[type="submit"]');
   pruef(w, (await p.textContent('[data-code-fehler]')).includes('Code'), `falscher Code: „${(await p.textContent('[data-code-fehler]')).trim()}“`);
   await p.fill('#freigabe-code', '3815'); await p.click('[data-freigabe-form] button[type="submit"]');
@@ -278,7 +278,9 @@ async function wegAndere(g) {
   const knopf = p.locator('main [data-vorlesen-knopf]').first();
   await knopf.click(); await p.waitForTimeout(500);
   const v = await p.evaluate(() => ({ gespielt: window.__gespielt.slice(), worte: document.querySelectorAll('.bb-wort').length, gedrueckt: document.querySelector('main [data-vorlesen-knopf]').getAttribute('aria-pressed') }));
-  pruef(w, v.gespielt.some((s) => /ton\/collage-anleitung-normal\.mp3/.test(s)) && v.worte > 10 && v.gedrueckt === 'true', `Vorlesen lädt ${v.gespielt.join(', ')}, ${v.worte} Wörter markierbar`);
+  // collage-anleitung hat keine Tondatei: Gerätestimme, keine mp3; am Knopf kein Vermerk zur Stimme
+  const stimme = (await knopf.textContent()).trim();
+  pruef(w, !v.gespielt.some((s) => /collage-anleitung/.test(s)) && v.worte > 10 && !/Stimme/.test(stimme), `Vorlesen ohne Tondatei (Knopf: ${stimme}), ${v.worte} Wörter markierbar`);
   // Einstellungen wirken auf alle Seiten
   p = await seiteOeffnen(ctx, 'einstellungen.html?thema=start', fehler);
   for (const [n, wert] of [['sprache', 'einfach'], ['vorlesetempo', 'langsam'], ['kontrast', 'hoch'], ['schrift', 'gross']]) {

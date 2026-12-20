@@ -148,9 +148,9 @@ export function wahlbildSvg(art) {
 }
 
 /** Bildkarten der beiden Seiten und des Boten (200 × 130), klar verschieden:
- *  Rat von Ernst „Land teilen“: Blatt in zwei Stücke gerissen, je Stück eine Krone, Lücke dazwischen.
- *  Rat von Albrecht „Land bleibt ganz“: ein ganzes Blatt mit Elbe, zwei Kronen nebeneinander, ein Band darunter (wie Wahlkarte „Nicht teilen“).
- *  Bote: Brief mit Siegel. Nur Formen, keine Schrift im Bild. */
+ * Rat von Ernst „Land teilen“: Blatt in zwei Stücke gerissen, je Stück eine Krone, Lücke dazwischen.
+ * Rat von Albrecht „Land bleibt ganz“: ein ganzes Blatt mit Elbe, zwei Kronen nebeneinander, ein Band darunter (wie Wahlkarte „Nicht teilen“).
+ * Bote: Brief mit Siegel. Nur Formen, keine Schrift im Bild. */
 export function rolleSvg(art) {
   const inhalt = {
     ernst: `<g transform="rotate(-8 52 66)"><path class="wb-papier" d="M14 22h70l-7 14 9 14-9 16 9 16-9 16 7 14H14z"/>

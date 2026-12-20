@@ -1,5 +1,5 @@
-// klasseSachsen · Inhalte der Spielwelt (Start, Quest-Karte, Stationen). Jede Sachaussage aus
-// Arbeitsordner (nicht im Repo) Prototyp/docs/INHALTE-FAKTEN-2026-12-16.md (Kürzel in „belege“); nichts aus dem Kopf.
+// klasseSachsen · Inhalte der Spielwelt (Start, Quest-Karte, Stationen). Jede Sachaussage aus einer Faktensammlung mit Quellen (Kürzel in
+// „belege“; nicht im Repo); nichts aus dem Kopf.
 // Pinlage der Burg: karte-punkte.json (Blender-Kamera, Anteile der Bildbreite und -höhe, beide Themen gleich).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,13 +10,19 @@ export const PUNKTE = JSON.parse(readFileSync(join(HIER, 'karte-punkte.json'), '
 /* Überblick: Pins im Raum statt auf dem Dach: der Schacht an der Fassade des Südflügels auf Höhe
    des 3. Stocks (dort ist der Abort), der Wappensaal auf Höhe des 2. Stocks; Lage aus derselben Projektion des Modells */
 PUNKTE.ganz = { ...PUNKTE.ganz, grubenschacht: PUNKTE['3og'].grubenschacht, wappensaal: PUNKTE['2og'].wappensaal };
-/* Porzellan: im Modell die Große Hofstube im 1. Stock des Ostflügels (Prototyp/docs/3d/skripte/render.py: hofstube „1. OG“), einer
+/* Porzellan: im Modell die Große Hofstube im 1. Stock des Ostflügels (hofstube „1. OG“), einer
    der großen Säle, in denen die Manufaktur arbeitete (A33); im Überblick über dem Ostflügel, weil der Pin auf Höhe des 1. Stocks den
    Wappensaal verdeckt */
 for (const g of Object.keys(PUNKTE)) PUNKTE[g].porzellan = PUNKTE[g].hofstube;
 /* Spielnamen nur aus den Inhalten der Minispiele (app/spiele/inhalte.js, Feld name): ein Name je Spiel überall */
-import { DILEMMA, PUZZLE, SCHAETZFRAGE } from '../../app/spiele/inhalte.js';
+import { DILEMMA, DILEMMA_WEITERE, PUZZLE, SCHAETZFRAGE, SUCHBILD, ZUORDNEN } from '../../app/spiele/inhalte.js';
 export const SACHSEN = JSON.parse(readFileSync(join(HIER, 'sachsen-karte.json'), 'utf8'));
+
+/** Weg zum Ziel auf der Burgkarte: Start am Eingang im Schlosshof, Stockwerke wechselt die Gruppe über die große
+    Wendeltreppe (treppeName im Dativ für „zum …“) im Mittelbau am Schlosshof (A24). Eingang in Anteilen der Bildbreite und -höhe, im Hof
+    vor dem Mittelbau (beide Bilder:
+    Überblick und Stockwerke). Im Produkt pflegt die Redaktion Eingang und Wegpunkte je Ort. */
+export const WEG = { eingang: [0.66, 0.2], eingangName: 'Eingang am Schlosshof', treppe: 'wendelstein', treppeName: 'Großen Wendelstein' };
 
 /** Gesamtzahl der Quest-Orte im Produkt (Auftrag Stufe 1: Zähler „x von 15 Orten“); gezeigt werden nur die Beispielorte. */
 export const ORTE_GESAMT = 15;
@@ -52,13 +58,13 @@ export const ORTE = [
 
 /** Minispiel-Arten: Name der Moduldatei unter app/spiele/<modul>.js (Schnittstelle start(el, daten), Ereignis „minispiel-fertig“) */
 export const SPIELARTEN = {
-  schaetzfrage: 'Schätzfrage', puzzle: 'Puzzle', dilemma: 'Gemeinsam entscheiden',
+  schaetzfrage: 'Schätzfrage', puzzle: 'Puzzle', dilemma: 'Gemeinsam entscheiden', quellenraetsel: 'Quellenrätsel', suchbild: 'Suchbild', zuordnen: 'Zuordnen gegen die Uhr',
 };
 
 /**
  * Stationen. geschosse: auf welchen Ebenen des Geschossreiters der Pin steht (ganz = Überblick).
- * Die Große Hofstube aus dem Blender-Modell bleibt weg: Lage und Inhalt sind in INHALTE-FAKTEN nicht belegt.
- * Je Ort höchstens 5 Minispiele (LV 09.12. Z. 671): Albrechtsburg mit 5 Stationen. Die Station Wandbilder
+ * Die Große Hofstube aus dem Blender-Modell bleibt weg: Lage und Inhalt sind nicht belegt.
+ * Je Ort höchstens 5 Minispiele: Albrechtsburg mit 5 Stationen. Die Station Wandbilder
  * (Suchbild) ist gestrichen: ohne belegten Raum und Stockwerk, ohne eindeutige Lösung, und ihr Inhalt
  * (Geschichtsbild von 1873) trägt die Leitfrage „Was ist sächsisch?“ am wenigsten.
  * inhalt: wird dem Minispiel als daten übergeben (Format von app/spiele/inhalte.js); fehlt ein Feld, nimmt das Spiel seinen Bestand.
@@ -115,84 +121,102 @@ export const STATIONEN = [
     tipp: 'Vor über 200 Jahren pflanzte ein Gärtner diese Kamelie. Sie blüht bis heute.', tippBelege: 'P14',
     spiel: 'schaetzfrage', dauer: 5,
     aufgabe: 'Wie hoch ist die Kamelie? Schätzt gemeinsam!',
-    item: { id: 'kamelienhaus', name: 'Fahrbares Kamelienhaus', feld: 'Innovation', text: 'Das Haus wiegt 54 Tonnen. Das ist so schwer wie etwa 9 Elefanten. Im Mai fährt es auf Schienen weg.', belege: 'P16' },
+    item: { id: 'kamelienhaus', name: 'Fahrbares Kamelienhaus', feld: 'Innovation', text: 'Das Haus ist über 13 Meter hoch und wiegt 54 Tonnen. Im Mai fährt es auf Schienen weg.', belege: 'P16' },
     inhalt: { ort: 'Schloss und Park Pillnitz', name: 'Schätzfrage an der Kamelie', titel: 'Kamelie', frage: 'Wie hoch ist die Kamelie?', min: 0, max: 15, start: 0, loesung: 8.94, einheit: 'Meter', szene: 'kamelie',
-      anleitung: ['Die Kamelie ist ein Strauch mit roten Blüten.', 'Zieht die Blüte so hoch, wie ihr schätzt.', 'Oder tippt auf eine Zahl am Rand.'],
-      quelle: 'Kamelie und Haus im Maßstab · Haus 13,20 m hoch',
-      tipp: ['Sie ist höher als ein Haus mit 2 Stockwerken.'],
+      anleitung: ['Die Kamelie ist ein Strauch mit roten Blüten.', 'Zieht die Blüte so hoch, wie ihr schätzt.', 'Oder drückt Plus und Minus.'],
+      quelle: 'Kamelie und Kamelienhaus im Maßstab',
+      tipp: ['Im Winter passt sie unter ihr Haus. Das Haus ist etwa 13 Meter hoch.'],
       rueck: { genau: 'Genau getroffen!', ganzKnapp: 'Ganz knapp!', nah: 'Nah dran!', richtung: 'Gute Richtung!', weitTiefer: 'Ganz schön hoch, oder?',
-        weitFlacher: 'Gar nicht so hoch, oder?', tiefer: 'Sie ist noch {abstand} Meter höher.', flacher: 'Ihr wart {abstand} Meter zu hoch.',
+        weitFlacher: 'Gar nicht so hoch, oder?', tiefer: 'Sie ist noch {abstand} höher.', flacher: 'Ihr wart {abstand} zu hoch.',
         einigFrage: 'Seid ihr euch einig?', einigSatz: 'Eure Schätzung: {wert} Meter.' },
-      aufloesung: ['Fast 9 Meter! Das ist etwa so hoch wie ein Haus mit 3 Stockwerken.', 'Sie blüht von Mitte Februar bis Mitte April.'],
-      item: { id: 'kamelienhaus', name: 'Fahrbares Kamelienhaus', feld: 'Innovation', bild: 'kamelienhaus', ort: 'Schloss und Park Pillnitz', saetze: ['Das Haus wiegt 54 Tonnen. Das ist so schwer wie etwa 9 Elefanten.', 'Im Mai fährt es auf Schienen weg.'] },
+      aufloesung: ['Fast 9 Meter! Ihre Krone ist sogar fast 12 Meter breit.', 'Sie blüht von Mitte Februar bis Mitte April.'],
+      item: { id: 'kamelienhaus', name: 'Fahrbares Kamelienhaus', feld: 'Innovation', bild: 'kamelienhaus', ort: 'Schloss und Park Pillnitz', saetze: ['Das Haus ist über 13 Meter hoch und wiegt 54 Tonnen.', 'Im Mai fährt es auf Schienen weg.'] },
       einfach: {
-        anleitung: ['Die Kamelie ist ein Strauch.', 'Sie hat rote Blüten.', 'Zieht die Blüte nach oben.', 'Oder tippt auf eine Zahl.'],
-        tipp: ['Sie ist höher als ein Haus mit 2 Stockwerken.'],
+        anleitung: ['Die Kamelie ist ein Strauch.', 'Sie hat rote Blüten.', 'Zieht die Blüte nach oben.', 'Oder drückt Plus und Minus.'],
+        tipp: ['Im Winter passt sie unter ihr Haus. Das Haus ist etwa 13 Meter hoch.'],
         aufloesung: ['Die Kamelie ist fast 9 Meter hoch.', 'Sie blüht von Februar bis April.'],
-        item: { saetze: ['Das Haus ist so schwer wie 9 Elefanten.', 'Im Mai fährt es weg.'] },
+        item: { saetze: ['Das Haus ist sehr schwer. Es wiegt 54 Tonnen.', 'Im Mai fährt es weg.'] },
       } },
     bild: { art: 'nahkarte', emblem: 'pillnitz' },
   },
-  /* Weitere Stationen je Ort: im Spiel live wie die übrigen; ihr Minispiel (format) läuft im Produkt, in diesem Stand hat die
-     Beispielgruppe sie schon gespielt (BEISPIEL_GESPIELT). spiel: null = kein Spielmodul unter app/spiele/. Texte für die
-     Redaktion (aufgabe, aufgabeEinfach, aufloesung) aus INHALTE-FAKTEN wie bei den Minispielen. */
+  /* Weitere Stationen je Ort: jede gezählte
+     Station hat ein spielbares Minispiel mit eigenem Inhalt je Station (app/spiele/inhalte.js, Fakten mit Kürzel). Seit 17.12.2026
+     wiederholt keine Quest eine Spielart: Wendelstein und Coselturm Suchbild (SUCHBILD), Porzellan und
+     Wasserpalais Zuordnen gegen die Uhr (ZUORDNEN), Bischofsburg Gemeinsam entscheiden (DILEMMA_WEITERE), der Platz im Schlosspark
+     Quellenrätsel (quellenraetsel.js). Im Beispielstand hat die Gruppe sie schon gespielt (BEISPIEL_GESPIELT),
+     sie lassen sich wieder spielen. Texte für die Redaktion (aufgabe, aufgabeEinfach, aufloesung) passen zum Spiel. */
   {
     id: 'wendelstein', ort: 'albrechtsburg', nr: 4, name: 'Großer Wendelstein', teil: 'Mittelbau', geschosse: ['ganz', 'eg'], geschossText: 'Erdgeschoss',
     satzEinfach: 'Die große Wendeltreppe steht am Schlosshof. Sie ist sehr berühmt.',
     satz: 'Die große Wendeltreppe steht am Schlosshof. Fachleute nennen sie den schönsten Treppenturm der deutschen Gotik.', belege: 'A24, A25',
-    tipp: '', spiel: null, format: 'Suchbild', titel: 'Burg oder Schloss?', dauer: 6,
-    aufgabe: 'Burg oder Schloss? Sucht am Treppenturm drei Hinweise: große Fenster, Schmuck am Stein, Platz für den Hof. Was spricht wofür?', aufgabeEinfach: 'Burg oder Schloss? Sucht drei Hinweise am Turm.',
-    aufloesung: 'Sie heißt Burg, ist aber ein Schloss: gebaut für Fürsten und ihren Hof. Sie gilt als erster Schlossbau in Deutschland.',
+    tipp: 'Sie heißt Burg. Ist sie auch eine?', tippBelege: 'A19', spiel: 'suchbild', dauer: 6,
+    aufgabe: 'Seht euch den ganzen Burgberg an. Drei Hinweise führen euch zu drei Dingen im Bild.', aufgabeEinfach: 'Sucht drei Dinge im Bild.',
+    aufloesung: 'Sie heißt Burg, ist aber ein Schloss. Daneben steht der Dom, unten fließt die Elbe. Sie gilt als erster Schlossbau in Deutschland.',
     item: { id: 'burg-oder-schloss', name: 'Burg oder Schloss?', feld: 'Raum', text: 'Sie heißt Burg, ist aber ein Schloss.', belege: 'A19–A21' },
+    inhalt: {},
+    bild: { art: 'karte', geschoss: 'eg' },
   },
   {
     id: 'porzellan', ort: 'albrechtsburg', nr: 5, name: 'Porzellan', teil: 'Große Hofstube', geschosse: ['ganz', '1og'], geschossText: '1. Stock',
     satzEinfach: 'Hier war die erste Porzellan-Werkstatt in Europa.',
     satz: 'Vor über 300 Jahren begann hier die erste Porzellan-Werkstatt Europas.', belege: 'A32',
-    tipp: '', spiel: null, format: 'Zuordnen', titel: 'Warum gerade hier?', dauer: 8,
-    aufgabe: 'Warum machte man das Porzellan auf dem Burgberg? Ordnet die drei Gründe zu.', aufgabeEinfach: 'Warum gerade hier? Ordnet die Gründe zu.',
+    tipp: 'Das Rezept für Porzellan war geheim.', tippBelege: 'A33', spiel: 'zuordnen', dauer: 6,
+    aufgabe: 'Warum kam die Porzellan-Werkstatt gerade hierher? Ordnet jedem Wort den passenden Satz zu. Die Uhr läuft mit.', aufgabeEinfach: 'Was gehört zusammen? Ordnet zu.',
     aufloesung: 'Den Burgberg konnte man gut bewachen, denn das Rezept war geheim. Und die großen Säle boten Platz.',
     item: { id: 'porzellan', name: 'Porzellan', feld: 'Innovation', text: 'In den großen Sälen machte man Porzellan.', belege: 'A31–A33' },
+    inhalt: {},
+    bild: { art: 'karte', geschoss: '1og' },
   },
   {
     id: 'coselturm', ort: 'stolpen', nr: 2, name: 'Coselturm', teil: 'Burg Stolpen', geschosse: [], geschossText: '',
     satzEinfach: 'Eine Gräfin war hier fast 50 Jahre gefangen.',
     satz: 'Die Gräfin Cosel war hier 49 Jahre lang gefangen. Der Turm erinnert an sie.', belege: 'S14, S15',
-    tipp: '', spiel: null, format: 'Puzzle', titel: 'Der Coselturm', dauer: 7,
-    aufgabe: 'Setzt den Coselturm aus seinen Teilen zusammen.', aufgabeEinfach: 'Baut den Turm.',
+    tipp: '', spiel: 'suchbild', dauer: 6,
+    aufgabe: 'Seht euch den Burghof an. Drei Hinweise führen euch zu drei Dingen im Bild.', aufgabeEinfach: 'Sucht drei Dinge im Bild.',
     aufloesung: 'Ab Weihnachten 1716 war die Gräfin Cosel hier gefangen, bis sie 1765 starb. Der Coselturm erinnert an ihr Schicksal.',
     item: { id: 'coselturm', name: 'Coselturm', feld: 'Macht', text: 'Die Gräfin Cosel war hier 49 Jahre lang gefangen.', belege: 'S13–S15' },
+    inhalt: {},
+    bild: { art: 'nahkarte', emblem: 'stolpen' },
   },
   {
     id: 'bischofsburg', ort: 'stolpen', nr: 3, name: 'Bischofsburg', teil: 'Burg Stolpen', geschosse: [], geschossText: '',
     satzEinfach: 'Bischöfe aus Meißen bauten hier eine Burg.',
     satz: 'Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg.', belege: 'S01',
-    tipp: '', spiel: null, format: 'Zeitleiste', titel: 'Wem gehörte die Burg?', dauer: 6,
-    aufgabe: 'Wem gehörte die Burg zuerst? Legt die Bilder in die richtige Reihenfolge.', aufgabeEinfach: 'Wem gehörte die Burg? Legt die Bilder hin.',
-    aufloesung: 'Um 1200 bauten die Bischöfe von Meißen hier eine Burg. Bis 1559 gehörte sie den Bischöfen.',
+    tipp: '', spiel: 'dilemma', dauer: 6,
+    aufgabe: 'Was soll auf dem Schild der Burg stehen: Burg der Bischöfe oder Gefängnis der Gräfin Cosel? Lest beide Geschichten. Dann entscheidet ihr gemeinsam.', aufgabeEinfach: 'Was kommt aufs Schild? Entscheidet zusammen.',
+    aufloesung: 'Beides ist hier geschehen. Um 1200 bauten die Bischöfe von Meißen hier eine Burg. Die Gräfin Cosel war hier 49 Jahre lang gefangen.',
     item: { id: 'bischofsburg', name: 'Bischofsburg', feld: 'Glaube', text: 'Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg.', belege: 'S01, S02' },
+    inhalt: {},
+    bild: { art: 'nahkarte', emblem: 'stolpen' },
   },
   {
     id: 'wasserpalais', ort: 'pillnitz', nr: 2, name: 'Wasserpalais', teil: 'Schloss Pillnitz', geschosse: [], geschossText: '',
     satzEinfach: 'Die Dächer sind geschwungen.',
     satz: 'Die Dächer sind geschwungen wie in fernen Ländern.', belege: 'P02–P07',
-    tipp: '', spiel: null, format: 'Puzzle', titel: 'Geschwungenes Dach', dauer: 7,
-    aufgabe: 'Setzt die Dachteile auf das Wasserpalais.', aufgabeEinfach: 'Setzt das Dach auf das Schloss.',
-    aufloesung: 'Berühmt sind die geschwungenen Dächer, gebaut ab 1721.',
+    tipp: '', spiel: 'zuordnen', dauer: 6,
+    aufgabe: 'Woher kommt die Form der Dächer? Ordnet jedem Wort den passenden Satz zu. Die Uhr läuft mit.', aufgabeEinfach: 'Was gehört zusammen? Ordnet zu.',
+    aufloesung: 'Das Schloss sollte aussehen wie aus fernen Ländern. Berühmt sind die geschwungenen Dächer.',
     item: { id: 'geschwungenes-dach', name: 'Geschwungenes Dach', feld: 'Begegnung', text: 'Die Dächer sind geschwungen wie in fernen Ländern.', belege: 'P02–P07' },
+    inhalt: {},
+    bild: { art: 'nahkarte', emblem: 'pillnitz' },
   },
   {
-    id: 'spielplatz', ort: 'pillnitz', nr: 3, name: 'Spielplatz der Fürsten', teil: 'Schlosspark Pillnitz', geschosse: [], geschossText: '',
-    satzEinfach: 'Die Fürsten spielten hier gern. Es gab Riesenschaukeln.',
-    satz: 'Zum Vergnügen der Fürsten gab es Spiele und Schaukeln. Es gab sogar Riesenschaukeln.', belege: 'P08, P09',
-    tipp: '', spiel: null, format: 'Suchbild', titel: 'Spiele der Fürsten', dauer: 6,
-    aufgabe: 'Sucht im Bild alle Spiele der Fürsten.', aufgabeEinfach: 'Sucht die Spiele im Bild.',
+    id: 'spielplatz', ort: 'pillnitz', nr: 3, name: 'Platz im Schlosspark', teil: 'Schlosspark Pillnitz', geschosse: [], geschossText: '',
+    satzEinfach: 'Was machten die Fürsten hier?',
+    satz: 'Was machten die Fürsten auf diesem Platz im Park?', belege: 'P08, P09',
+    tipp: '', spiel: 'quellenraetsel', dauer: 6,
+    aufgabe: 'Wofür war dieser Platz im Park? Seht euch zwei Hinweise an und lest einen Brief. Dann sagt ihr, was ihr vermutet.', aufgabeEinfach: 'Wofür war der Platz? Was vermutet ihr?',
     aufloesung: 'Zum Vergnügen der Fürsten gab es Brettspiele und Schaukeln. Es gab Spielflächen, Spielhäuser und Riesenschaukeln.',
     item: { id: 'riesenschaukel', name: 'Riesenschaukel', feld: 'Kultur', text: 'Es gab sogar Riesenschaukeln.', belege: 'P08, P09' },
+    inhalt: {},
+    bild: { art: 'nahkarte', emblem: 'pillnitz' },
   },
 ];
 
 const SPIELNAMEN = {
+  ...Object.fromEntries(Object.entries(DILEMMA_WEITERE).map(([id, d]) => [id, d.name])),
+  ...Object.fromEntries(Object.entries(SUCHBILD).map(([id, d]) => [id, d.name])),
+  ...Object.fromEntries(Object.entries(ZUORDNEN).map(([id, d]) => [id, d.name])),
   schlosshof: PUZZLE.name, wappensaal: DILEMMA.name, grubenschacht: SCHAETZFRAGE.grubenschacht && SCHAETZFRAGE.grubenschacht.name,
   burgbrunnen: (SCHAETZFRAGE.burgbrunnen && SCHAETZFRAGE.burgbrunnen.name) || 'Schätzfrage am Burgbrunnen', kamelie: 'Schätzfrage an der Kamelie',
 };
@@ -217,8 +241,8 @@ export const BEISPIEL_GESPIELT = [
   ['schlosshof', '2026-12-16T09:20:00'], ['wappensaal', '2026-12-16T09:40:00'], ['wendelstein', '2026-12-16T09:55:00'],
   ['porzellan', '2026-12-16T10:08:00'],
 ];
-/* Finale Quest = Albrechtsburg Meißen (Grobkonzept 2.1 Z. 51 „Nach der finalen Quest …“). Ein Bildbeitrag entsteht erst, wenn alle ihre
-   Stationen gespielt sind (LV 09.12. Z. 711: „Ein Bildbeitrag kann nur nach Abschluss der finalen Quest erstellt werden“); Sperre in
+/* Finale Quest = Albrechtsburg Meißen. Ein Bildbeitrag entsteht erst, wenn alle ihre
+   Stationen gespielt sind; Sperre in
    app/spielwelt/finale.js, Daten von seiten.mjs dort eingetragen. */
 export const FINALE_ORT = 'albrechtsburg';
 export const BEISPIEL_ZEIT = { ablauf: ABLAUF_AUSFLUG.name, minuten: ABLAUF_AUSFLUG.minuten, vorbei: 70 };

@@ -17,13 +17,16 @@ softwareType: "standalone/web"
 description:
   de:
     shortDescription: >-
-      Demonstrator einer Web-App für Schulklassen zu Orten der Staatlichen Schlösser,
-      Burgen und Gärten Sachsen: Quest-Karte, Minispiele, Sammlung, Bildbeitrag.
+      Demonstrator einer Web-App für Schulklassen zu Schlössern und Burgen in Sachsen:
+      Quest-Karte, sechs Arten von Minispielen, Sammlung, Bildbeitrag.
     longDescription: >-
       Lauffähiger Demonstrator einer Web-App für Schulklassen (10 bis 13 Jahre) und Familien.
-      Die Spielwelt führt über eine Quest-Karte zu Stationen an drei Beispielorten; an jeder
-      Station löst die Gruppe ein Minispiel (Schätzfrage, Puzzle, Dilemma) und sammelt
-      Fundstücke, aus denen sie zum Abschluss gemeinsam einen Bildbeitrag (Collage) gestaltet.
+      Die Spielwelt führt über eine Quest-Karte zu elf Stationen an drei Beispielorten der
+      Staatlichen Schlösser, Burgen und Gärten Sachsen (Albrechtsburg Meißen, Burg Stolpen,
+      Schloss und Park Pillnitz). An jeder Station löst die Gruppe ein Minispiel in einer von
+      sechs Spielarten (Puzzle, Abstimmung, Schätzfrage, Suchbild, Zuordnen, Quellenrätsel)
+      und sammelt Fundstücke, aus denen sie zum Abschluss gemeinsam einen Bildbeitrag
+      (Collage) gestaltet.
       Texte lassen sich vorlesen und in einfacher Sprache anzeigen. Lehrkräfte legen Gruppen an
       und geben Bildbeiträge frei; die Redaktion pflegt Orte, Fundstücke, Gestaltung und Betrieb.
       Der Demonstrator besteht aus statischen Seiten (HTML, CSS, JavaScript) ohne Server-Logik
@@ -31,12 +34,12 @@ description:
       Browser. Alle Daten sind Beispieldaten.
     features:
       - Quest-Karte mit Stationen und Ortsbestätigung per Code oder QR-Code
-      - Drei Minispiel-Arten für die ganze Gruppe
-      - Sammlung und gemeinsamer Bildbeitrag (Collage)
+      - Sechs Spielarten (Puzzle, Abstimmung, Schätzfrage, Suchbild, Zuordnen, Quellenrätsel)
+      - Sammlung, Spielfigur der Gruppe und gemeinsamer Bildbeitrag (Collage)
       - Vorlesen und einfache Sprache
       - Lehrkraft-Ansichten (Gruppen, Freigabe)
       - Redaktion (Orte, Fundstücke, Bildbeiträge, Gestaltung, Import, Betrieb, Rollen, Auswertung)
-      - Nutzung ohne Netz
+      - Nutzung ohne Netz, als Web-App auf dem Home-Bildschirm ablegbar
 
 legal:
   license: EUPL-1.2

@@ -3,16 +3,19 @@
    Speicher: localStorage „klassesachsen-collage“ (Bauplan), beim Abgeben „klassesachsen-beitrag“ {kennung, zeitpunkt, bauplan, zustand}. */
 (function () {
   'use strict';
-  var I = window.klasseSachsenItems, C = window.klasseSachsenCollage;
+  var I = window.klasseSachsenItems, C = window.klasseSachsenCollage, A = window.klasseSachsenAntworten;
   var wurzel = document.querySelector('.bb-werkstatt');
-  if (!I || !C || !wurzel) return;
+  if (!I || !C || !A || !wurzel) return;
   var SPEICHER = 'klassesachsen-collage', BEITRAG = 'klassesachsen-beitrag';
   var HERZ = { wappen: 'In der Mitte', burgfenster: 'In der Rosette', teller: 'In der Mitte' };
+  // Einfache Sprache: der Schalter lädt die Seite neu, darum reicht der Stand beim Laden
+  var EINFACH = document.documentElement.getAttribute('data-einst-sprache') === 'einfach';
+  var T = function (normal, einfach) { return EINFACH ? einfach : normal; };
   var $ = function (s, w) { return (w || document).querySelector(s); };
   var $$ = function (s, w) { return [].slice.call((w || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var feld = function (id) { return I.felder.filter(function (f) { return f.id === id; })[0]; };
-  var canvas = $('.bb-canvas', wurzel), ctx = canvas.getContext('2d');
+  var canvas = $('.bb-canvas', wurzel), ctx = canvas.getContext('2d'), rahmen = $('.bb-rahmen', wurzel);
   var plan = laden(), zurueck = [], vor = [], aufgenommen = null, bilder = {};
 
   function laden() {
@@ -30,12 +33,15 @@
   function merken() { zurueck.push(JSON.stringify(plan)); if (zurueck.length > 60) zurueck.shift(); vor = []; plan.beispiel = false; plan.ki = null; }
 
   // ------------------------------------------------------------ Zeichnen und Anzeige
+  // Form und schon geladene Fundstücke stehen sofort da, fehlende Bilder kommen dazu (kein leeres Feld beim Öffnen am Handy)
+  function malen() { C.zeichnen(ctx, canvas.width, plan, bilder, { editor: true }); }
+  function dazu(b) { Object.keys(b).forEach(function (k) { bilder[k] = b[k]; }); malen(); }
   function zeichnen() {
-    var extra = [];
-    gesammelt().forEach(function (it) { extra.push(C.bildSchluessel(it.id, plan.seiten[it.id])); });
-    C.bilderLaden(plan, extra).then(function (b) { bilder = b; C.zeichnen(ctx, canvas.width, plan, bilder, { editor: true }); });
+    var extra = gesammelt().map(function (it) { return C.bildSchluessel(it.id, plan.seiten[it.id]); });
+    malen();
+    C.bilderLaden(plan).then(function (b) { dazu(b); return C.bilderLaden(plan, extra); }).then(dazu);
     var L = C.lage(plan.vorlage, plan.anordnung), pct = function (v) { return (v * 100).toFixed(2) + '%'; };
-    $('.bb-rahmen', wurzel).setAttribute('data-vorlage', plan.vorlage);
+    rahmen.setAttribute('data-vorlage', plan.vorlage);
     $$('.bb-feld', wurzel).forEach(function (b) {
       var id = b.getAttribute('data-feld'), l = id === 'minderheit' ? L.minderheit : L[id];
       b.style.setProperty('--x', pct(l.mx)); b.style.setProperty('--y', pct(l.my)); b.style.setProperty('--d', pct(l.mass * 1.18));
@@ -61,25 +67,21 @@
     });
     var fertig = $('[data-fertig]'), ok = offen.length === 0;
     fertig.setAttribute('aria-disabled', ok ? 'false' : 'true');
-    // Am Knopf selbst steht, welche Felder noch fehlen (mit 5 von 6 Feldern war nicht klar, warum nichts geschieht)
+    // Am Knopf selbst steht, welche Felder noch fehlen (Bewerter 3: mit 5 von 6 Feldern war nicht klar, warum nichts geschieht)
     var namen = offen.map(function (f) { return f.name; });
     $('[data-fertig-hinweis]').hidden = !ok;
     $('[data-fertig-fehlt]').hidden = ok;
     $('[data-fertig-fehlt]').textContent = ok ? '' : 'Erst noch füllen: '
       + (namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen[namen.length - 1] : namen[0]);
     var m = C.minderheit(plan), mi = m && I.item(m.id);
-    var haende = function (n) { return n + (n === 1 ? ' Hand' : ' Hände'); };
-    var mf = m && m.feld && feld(m.feld), ms = m && m.sieger && I.item(m.sieger);
-    $('[data-minderheit-name]').textContent = mi ? (HERZ[plan.vorlage] + ': ' + mi.name + ', ' + haende(m.stimmen) + '.'
-        + (mf && ms ? ' Knapp verloren im Feld ' + mf.name + ' gegen ' + ms.name + ' (' + haende(m.siegerStimmen) + ').' : ''))
-      : HERZ[plan.vorlage] + ': noch leer. Hier landet das Fundstück, das bei einer Abstimmung knapp verliert.';
+    $('[data-minderheit-name]').textContent = mi ? A.mitteSatz(plan)
+      : HERZ[plan.vorlage] + T(': noch leer. Hier landet das Fundstück, das bei einer Abstimmung knapp verliert.', ': noch leer. Hier kommt Platz zwei hin.');
     $('.bb-feld--minderheit .sr').textContent = ': ' + (mi ? mi.name : 'leer');
     $('.bb-feld--minderheit').setAttribute('data-belegt', mi ? 'ja' : 'nein');
     $('[data-aktion="rueckgaengig"]').disabled = !zurueck.length;
     $('[data-aktion="wiederholen"]').disabled = !vor.length;
-    var hinweis = $('[data-beispiel]'); if (hinweis) hinweis.hidden = !plan.beispiel;
-    var zahl = $('[data-beispiel-zahl]'); if (zahl) zahl.textContent = I.felder.filter(function (f) { return plan.felder[f.id]; }).length;
     var demo = $('[data-beispiel-demo]'); if (demo) demo.hidden = !plan.beispiel;
+    A.zeigen(plan);
     werkzeugReihe();
   }
 
@@ -109,10 +111,12 @@
     I.felder.forEach(function (f) {
       var liste = kandidaten(f.id), ul = $('[data-kandidaten="' + f.id + '"]');
       ul.innerHTML = liste.length ? liste.map(function (it) { return kandidatHtml(it, f.id); }).join('')
-        : '<li class="bb-kandidat-leer">Noch kein Fundstück für dieses Feld. Spielt ein Minispiel zum Thema ' + esc(f.name) + '.</li>';
-      $('[data-tafel="' + f.id + '"] [data-tafel-hilfe]').textContent = liste.length > 1 ? 'Hebt die Hand für euer Fundstück. Tippt die Zahl der Hände ein. Die Mehrheit kommt ins Feld.'
-        : liste.length ? 'Ihr habt ein Fundstück für dieses Feld. Setzt es ein.' : 'Hier fehlt noch ein Fundstück.';
+        : '<li class="bb-kandidat-leer">' + T('Noch kein Fundstück für dieses Feld. Spielt ein Minispiel zum Thema ', 'Noch kein Fundstück. Spielt ein Spiel zum Thema ') + esc(f.name) + '.</li>';
+      $('[data-tafel="' + f.id + '"] [data-tafel-hilfe]').textContent = liste.length > 1
+        ? T('Hebt die Hand für euer Fundstück. Tippt die Zahl der Hände ein. Die Mehrheit kommt ins Feld.', 'Hebt die Hand. Tippt die Zahl ein. Die meisten Hände gewinnen.')
+        : liste.length ? T('Ihr habt ein Fundstück für dieses Feld. Setzt es ein.', 'Ihr habt ein Fundstück. Setzt es ein.') : 'Hier fehlt noch ein Fundstück.';
       $('[data-einsetzen="' + f.id + '"]').disabled = !liste.length;
+      tafelMeldung(f.id);
     });
     // eine schon aufgenommene Karte bleibt nach dem Neuaufbau aufgenommen
     $$('[data-aufnehmen]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-aufnehmen') === aufgenommen ? 'true' : 'false'); });
@@ -120,13 +124,26 @@
   }
 
   // ------------------------------------------------------------ Einsetzen
+  /** Hinweis zur Abstimmung, für alle sichtbar neben dem Knopf (an der Stelle von „Im Feld: …“, nichts verschiebt sich);
+   *  bei Gleichstand sind die Karten mit gleich vielen Händen umrandet. Ohne Text: Hinweis weg. */
+  function tafelMeldung(f, text, gleich) {
+    var p = $('[data-tafel-meldung="' + f + '"]'); if (!p) return;
+    p.textContent = text || ''; p.hidden = !text;
+    $('[data-im-feld="' + f + '"]').hidden = !!text;
+    $$('[data-tafel="' + f + '"] .bb-kandidat').forEach(function (k) { k.classList.toggle('bb-kandidat--gleich', !!gleich && gleich.indexOf(k.getAttribute('data-item')) >= 0); });
+    if (text) { melden(text); p.scrollIntoView({ behavior: 'auto', block: 'nearest' }); }
+  }
   function setzen(f, id, gegen) {
+    tafelMeldung(f);
     merken();
     plan.felder[f] = { id: id, seite: plan.seiten[id] || null, stimmen: ((plan.stimmen[f] || {})[id]) || 0, gegen: gegen || [] };
     nachAenderung();
     var it = I.item(id);
     melden(it.name + ' ist jetzt im Feld ' + feld(f).name + '.');
-    feldLeuchten(f);
+    inBlick(rahmen, 'center'); feldLeuchten(f);
+    // letztes Feld gefüllt: „Bild abgeben“ kommt mit ins Fenster, solange das Bild dabei ganz stehen bleibt
+    var rest = $('.bb-abgabe', wurzel).getBoundingClientRect().bottom + 10 - unterkante();
+    if (C.vollstaendig(plan) && rest > 0 && rest <= rahmen.getBoundingClientRect().top) window.scrollBy(0, rest);
   }
   function verlierer(f, sieger) {
     var st = plan.stimmen[f] || {};
@@ -139,8 +156,13 @@
     if (liste.length === 1) { setzen(f, liste[0].id, []); return; }
     var max = 0, beste = [];
     liste.forEach(function (it) { var n = st[it.id] || 0; if (n > max) { max = n; beste = [it.id]; } else if (n === max && n > 0) beste.push(it.id); });
-    if (!max) { melden('Zählt zuerst die Hände. Tippt dann die Zahl ein.'); return; }
-    if (beste.length > 1) { melden('Gleichstand. Stimmt noch einmal ab.'); return; }
+    if (!max) { tafelMeldung(f, T('Zählt zuerst die Hände. Tippt dann die Zahl ein.', 'Zählt erst die Hände. Tippt dann die Zahl ein.')); return; }
+    if (beste.length > 1) {
+      var namen = beste.map(function (id) { return I.item(id).name; }), letzter = namen.pop();
+      tafelMeldung(f, T('Gleichstand: ' + namen.join(', ') + ' und ' + letzter + ' haben je ' + max + (max === 1 ? ' Hand' : ' Hände') + '. Stimmt noch einmal ab.',
+        'Gleichstand! Gleich viele Hände. Stimmt noch einmal ab.'), beste);
+      return;
+    }
     setzen(f, beste[0], verlierer(f, beste[0]));
   }
   function direktSetzen(id, f) {
@@ -159,6 +181,7 @@
 
   // ------------------------------------------------------------ Reiter und Schublade
   function reiterWaehlen(id, fokus) {
+    if (feld(plan.aktiv) && plan.aktiv !== id) tafelMeldung(plan.aktiv);
     plan.aktiv = id;
     $$('[data-reiter]').forEach(function (r) {
       var an = r.getAttribute('data-reiter') === id;
@@ -169,13 +192,18 @@
     $$('.bb-feld').forEach(function (b) { b.classList.toggle('bb-feld--aktiv', b.getAttribute('data-feld') === id); });
     speichern();
   }
-  /** Unter 1024 px liegt die Schublade unter dem Bild: zum Bild oder zur Schublade scrollen. */
-  function schublade(auf) {
-    if (!window.matchMedia('(max-width: 1023px)').matches) return;
-    var ziel = auf ? $('[data-schublade]') : $('.bb-rahmen', wurzel);
-    // Sprung sofort (Wege sind meist länger als eine Bildschirmhöhe); das Zielfeld leuchtet
-    ziel.scrollIntoView({ behavior: 'auto', block: auf ? 'start' : 'center' });
+  /** Holt Bild oder Schublade ins Fenster, wenn sie nicht schon fast ganz zu sehen sind (am Handy liegen beide übereinander, am
+   *  Tablet und am Computer nebeneinander oder auf einem Bildschirm). Sprung sofort, das Zielfeld leuchtet. */
+  function unterkante() {
+    var leiste = document.querySelector('.spielnav'), l = leiste && leiste.getBoundingClientRect();
+    return l && l.width > window.innerWidth * 0.8 ? l.top : window.innerHeight;
   }
+  function inBlick(ziel, block) {
+    var r = ziel.getBoundingClientRect(), unten = unterkante();
+    var zuSehen = Math.max(0, Math.min(r.bottom, unten) - Math.max(r.top, 0));
+    if (zuSehen < Math.min(r.height, unten) * 0.9) ziel.scrollIntoView({ behavior: 'auto', block: r.height > unten ? 'start' : block });
+  }
+  function schublade(auf) { if (auf) inBlick($('[data-schublade]'), 'nearest'); else inBlick(rahmen, 'center'); }
 
   // ------------------------------------------------------------ Aufnehmen: Antippen und Ziehen
   function aufnehmen(id) {
@@ -187,7 +215,7 @@
       var it = I.item(aufgenommen);
       $$('.bb-feld').forEach(function (b) { b.classList.toggle('bb-feld--ziel', b.getAttribute('data-feld') === it.feld); });
       melden(it.name + ' ist aufgenommen. Tippt jetzt auf das Feld ' + feld(it.feld).name + '.');
-      if (window.matchMedia('(max-width: 1023px)').matches) schublade(false);
+      schublade(false);
     } else $$('.bb-feld').forEach(function (b) { b.classList.remove('bb-feld--ziel'); });
   }
 
@@ -207,7 +235,7 @@
       geist.hidden = false; wurzel.classList.add('bb-zieht');
       $$('.bb-feld').forEach(function (b) { b.classList.toggle('bb-feld--ziel', b.getAttribute('data-feld') === I.item(zug.id).feld); });
     }
-    if (zug.an) { ev.preventDefault(); geist.style.transform = 'translate(' + (ev.clientX - 48) + 'px,' + (ev.clientY - 48) + 'px)'; }
+    if (zug.an) { ev.preventDefault(); geist.style.transform = 'translate(' + (ev.clientX - geist.offsetWidth / 2) + 'px,' + (ev.clientY - geist.offsetHeight / 2) + 'px)'; }
   }
   function zugEnde(ev) {
     if (!zug || ev.pointerId !== zug.pid) return;
@@ -220,7 +248,7 @@
     else melden('Lasst das Fundstück über dem leuchtenden Feld los.');
     war.knopf.setAttribute('data-gezogen', '1');
   }
-  /** Fangbereich: Feld unter dem Finger, oder das passende Feld, wenn der Finger nah genug ist (SPRACHE-ZIELGRUPPE B2). */
+  /** Fangbereich: Feld unter dem Finger, oder das passende Feld, wenn der Finger nah genug ist. */
   function feldBei(x, y, passend) {
     var el = document.elementFromPoint(x, y), b = el && el.closest('.bb-feld');
     if (b && b.getAttribute('data-feld') !== 'minderheit') return b.getAttribute('data-feld');
@@ -245,10 +273,11 @@
       var f = b.getAttribute('data-feld');
       if (f === 'minderheit') { melden(document.querySelector('[data-minderheit-zeile]').textContent.trim()); return; }
       if (aufgenommen) { var id = aufgenommen; aufnehmen(null); direktSetzen(id, f); return; }
-      reiterWaehlen(f); return;
+      reiterWaehlen(f); schublade(true); return;
     }
     if ((b = t.closest('[data-hand]'))) {
       var it = b.getAttribute('data-hand-item'), fe = I.item(it).feld;
+      tafelMeldung(fe);
       plan.stimmen[fe] = plan.stimmen[fe] || {};
       plan.stimmen[fe][it] = Math.max(0, Math.min(40, (plan.stimmen[fe][it] || 0) + Number(b.getAttribute('data-hand'))));
       $('[data-hand-zahl="' + it + '"]').textContent = plan.stimmen[fe][it];
@@ -322,23 +351,29 @@
     kiMarke.hidden = !an; kiZeile.hidden = !an;
     $('.bb-leinwand', wurzel).setAttribute('data-ki', an ? plan.ki.stil + ' ' + plan.ki.licht : '');
   }
+  // Der Knopf „Option 1 ansehen“ steht nur in der Demo-Schublade im Kopf (nie im Produktbild); sie schließt, wenn der KI-Dialog aufgeht
+  var demoSchublade = kiOeffnen.closest('details');
   kiOeffnen.addEventListener('click', function () {
+    if (demoSchublade) demoSchublade.open = false;
     if (!C.vollstaendig(plan)) { melden('Füllt zuerst alle 6 Felder. Die KI malt aus euren Fundstücken.'); kiZeile.hidden = true; }
     kiAusfallText.hidden = true; kiDialog.showModal();
   });
+  // Das Öffnen aus der Schublade heraus: der Fokus geht danach zum Bild oder zurück auf den Griff der Schublade, nie auf einen verdeckten Knopf
+  function demoGriff() { var s = demoSchublade && $('summary', demoSchublade); if (s) s.focus(); }
+  kiDialog.addEventListener('close', demoGriff);
   kiDialog.addEventListener('click', function (ev) {
     if (ev.target.closest('[data-dialog-zu]') || ev.target === kiDialog) { kiDialog.close(); return; }
     if (!ev.target.closest('[data-ki-erzeugen]')) return;
-    if (!C.vollstaendig(plan)) { kiAusfallText.hidden = false; kiAusfallText.innerHTML = '<b>Noch nicht möglich.</b> Füllt zuerst alle 6 Felder, dann malt die KI aus euren Fundstücken.'; return; }
+    if (!C.vollstaendig(plan)) { kiAusfallText.hidden = false; kiAusfallText.innerHTML = T('<b>Noch nicht möglich.</b> Füllt zuerst alle 6 Felder, dann malt die KI aus euren Fundstücken.', '<b>Noch nicht möglich.</b> Füllt erst alle 6 Felder.'); return; }
     if ($('[data-ki-ausfall]', kiDialog).checked) {
-      kiAusfallText.innerHTML = '<b>Der KI-Dienst antwortet nicht.</b> Kein Problem: Ihr arbeitet mit eurer Collage weiter und könnt sie abgeben.';
+      kiAusfallText.innerHTML = T('<b>Der KI-Dienst antwortet nicht.</b> Kein Problem: Ihr arbeitet mit eurer Collage weiter und könnt sie abgeben.', '<b>Die KI antwortet nicht.</b> Kein Problem: Macht mit eurer Collage weiter.');
       kiAusfallText.hidden = false; plan.ki = null; speichern(); kiAnzeigen(); return;
     }
     var wert = function (n) { var r = $('input[name="' + n + '"]:checked', kiDialog); return r ? r.value : ''; };
     plan.ki = { stil: wert('ki-stil'), licht: wert('ki-licht'), zeitpunkt: new Date().toISOString() };
-    speichern(); kiAnzeigen(); kiDialog.close(); melden('KI-Bild fertig. Es trägt den Vermerk KI-erzeugt.');
+    speichern(); kiAnzeigen(); kiDialog.close(); inBlick(rahmen, 'center'); melden('KI-Bild fertig. Es trägt den Vermerk KI-erzeugt.');
   });
-  $('[data-ki-zurueck]').addEventListener('click', function () { plan.ki = null; speichern(); kiAnzeigen(); melden('Wieder eure Collage.'); kiOeffnen.focus(); });
+  $('[data-ki-zurueck]').addEventListener('click', function () { plan.ki = null; speichern(); kiAnzeigen(); melden('Wieder eure Collage.'); demoGriff(); });
   kiAnzeigen();
 
   var beispielLeer = $('[data-beispiel-leer]');
@@ -369,7 +404,7 @@
   });
 
   $('[data-fertig]').addEventListener('click', function (ev) {
-    // Abgeben erst nach der finalen Quest (LV Z. 711); die Werkstatt ist dann ohnehin verdeckt, das hier hält auch Tastatur und Skripte auf
+    // Abgeben erst nach der finalen Quest; die Werkstatt ist dann ohnehin verdeckt, das hier hält auch Tastatur und Skripte auf
     var finale = window.klasseSachsenFinale && window.klasseSachsenFinale.stand();
     if (!finale || !finale.geschafft) {
       ev.preventDefault();
@@ -392,6 +427,14 @@
   // Neu aufbauen nur, wenn wirklich ein Fundstück dazukam (der Spielstand meldet auch andere Änderungen)
   window.addEventListener('sammlung-geaendert', function () { if (sammlungSchluessel() === sammlungStand) return; listenBauen(); zeichnen(); });
   document.addEventListener('einstellungen-geaendert', function () { C.zeichnen(ctx, canvas.width, plan, bilder, { editor: true }); });
+
+  // Handy: die Werkzeuge stehen unter dem Bild. Erst wenn ihr Platz oben aus dem Fenster ist, schweben sie über der Leiste und
+  // verdecken so nie „Bild abgeben“, das direkt unter dem Bild steht; bei den drei Antworten treten sie zurück.
+  var antworten = $('.bb-antworten', wurzel), platz = $('[data-werkzeug-platz]', wurzel);
+  if ('IntersectionObserver' in window) {
+    new window.IntersectionObserver(function (e) { wurzel.toggleAttribute('data-bei-antworten', e[e.length - 1].isIntersecting); }, { rootMargin: '0px 0px -35% 0px' }).observe(antworten);
+    new window.IntersectionObserver(function (e) { var x = e[e.length - 1]; platz.toggleAttribute('data-schwebt', !x.isIntersecting && x.boundingClientRect.top < 0); }).observe(platz);
+  }
 
   reglerSetzen(); listenBauen(); reiterWaehlen(plan.aktiv || 'macht'); zeichnen();
 })();

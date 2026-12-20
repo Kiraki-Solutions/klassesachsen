@@ -1,14 +1,57 @@
-/* klasseSachsen · Vorlesen aus fertigen Tondateien (KI-Stimme, offline), mit mitlaufendem Wort (SPRACHE-ZIELGRUPPE V1–V4).
+/* klasseSachsen · Vorlesen aus fertigen Tondateien (offline), mit mitlaufendem Wort.
    Knopf: <button data-vorlesen-knopf data-vorlese="<id>">; Text: <span data-vorlese-ziel="<id>-normal|einfach">.
    Datei je Fassung: bildbeitrag/ton/<id>-<fassung>.mp3 und .json {text, dauer, worte:[[wort, start, ende]]}.
    Tempo: langsam 100, normal 130, schnell 160 Wörter je Minute; die Abspielrate rechnet aus dem Tempo der Aufnahme.
-   Tippt man während des Vorlesens auf einen Satz, beginnt der Ton bei diesem Satz. Keine Gerätestimme als Ersatz. */
+   Tippt man während des Vorlesens auf einen Satz, beginnt der Ton bei diesem Satz. Keine Gerätestimme als Ersatz.
+   Ausnahme OHNE_AUFNAHME: keine Tondatei (keine Audiodateien über Bezahldienste für die Demo), dort liest die
+   Stimme des Geräts. Kein Vermerk zur Stimme am Knopf (KI-Vermerke nur, wo sie Pflicht sind); die Seite
+   „Einsatz von KI“ nennt die Stimme. */
 (function () {
   'use strict';
   var E = function () { return window.klasseSachsenEinstellungen; };
   var TON = 'bildbeitrag/ton/';
   var lauf = null; // { knopf, ziel, audio, worte, spans, timer }
   var zeiten = {};
+  var OHNE_AUFNAHME = { 'collage-anleitung': 1, 'item-felsen-drei-herren': 1 };
+  var synth = window.speechSynthesis;
+  var geraet = null; // { knopf, ziel }
+
+  function geraetStopp() {
+    if (!geraet) return;
+    if (synth) synth.cancel();
+    if (geraet.ziel) { geraet.ziel.classList.remove('bb-liest'); geraet.ziel.querySelectorAll('.bb-wort--an').forEach(function (s) { s.classList.remove('bb-wort--an'); }); }
+    knopfZustand(geraet.knopf, false);
+    geraet = null;
+  }
+
+  function geraetStarten(knopf, id, f) {
+    if (geraet && geraet.knopf === knopf) { geraetStopp(); return Promise.resolve(); }
+    stopp(); geraetStopp();
+    var ziel = zielFuer(id, f);
+    if (!ziel || !synth || typeof window.SpeechSynthesisUtterance !== 'function') {
+      fehlerZeigen(knopf, 'Vorlesen geht auf diesem Gerät nicht. Lest den Text selbst.');
+      return Promise.resolve();
+    }
+    var spans = woerterLegen(ziel), text = spans.map(function (s) { return s.textContent; }).join(' ');
+    var ab = [], pos = 0;
+    spans.forEach(function (s) { ab.push(pos); pos += s.textContent.length + 1; });
+    var u = new window.SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE';
+    u.rate = Math.max(0.6, Math.min(1.4, (E() ? E().wpm() : 130) / 130));
+    var deutsch = synth.getVoices().filter(function (v) { return /^de/i.test(v.lang); })[0];
+    if (deutsch) u.voice = deutsch;
+    geraet = { knopf: knopf, ziel: ziel };
+    var mein = geraet;
+    u.onboundary = function (e) {
+      if (geraet !== mein || (e.name && e.name !== 'word')) return;
+      spans.forEach(function (s, j) { s.classList.toggle('bb-wort--an', e.charIndex >= ab[j] && e.charIndex < ab[j] + s.textContent.length + 1); });
+    };
+    u.onend = u.onerror = function () { if (geraet === mein) geraetStopp(); };
+    ziel.classList.add('bb-liest');
+    knopfZustand(knopf, true);
+    synth.speak(u);
+    return Promise.resolve();
+  }
 
   function fassung() { return E() && E().lesen().sprache === 'einfach' ? 'einfach' : 'normal'; }
   function zielFuer(id, f) { return document.querySelector('[data-vorlese-ziel="' + id + '-' + f + '"]'); }
@@ -79,6 +122,8 @@
 
   function starten(knopf, automatisch) {
     var id = knopf.getAttribute('data-vorlese'), f = fassung(), name = id + '-' + f;
+    if (OHNE_AUFNAHME[id]) return geraetStarten(knopf, id, f);
+    geraetStopp();
     if (lauf && lauf.knopf === knopf) { stopp(); return Promise.resolve(); }
     var alt = knopf.parentNode && knopf.parentNode.querySelector('.bb-vorlesen-fehler');
     if (alt) alt.remove();
@@ -139,9 +184,9 @@
     var n = ev.detail && ev.detail.name;
     if (n === 'vorlesetempo' && lauf) {
       ladeZeiten(lauf.knopf.getAttribute('data-vorlese') + '-' + fassung()).then(function (d) { if (lauf) lauf.audio.playbackRate = rate(d); }, stopp);
-    } else if (n === 'sprache' || n === 'vorlesen') stopp();
+    } else if (n === 'sprache' || n === 'vorlesen') { stopp(); geraetStopp(); }
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stopp(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopp(); geraetStopp(); } });
 
   // „Alles vorlesen“: der erste Vorlese-Knopf der Ansicht startet selbst; lässt der Browser das nicht zu, leuchtet er.
   function automatik() {
@@ -150,7 +195,7 @@
     var erster = document.querySelector('main [data-vorlesen-knopf]');
     if (erster && erster.offsetParent !== null) starten(erster, true);
   }
-  window.klasseSachsenVorlesen = { starten: starten, stopp: stopp, neuLegen: function (ziel) {
+  window.klasseSachsenVorlesen = { starten: starten, stopp: function () { stopp(); geraetStopp(); }, neuLegen: function (ziel) {
     if (!ziel) return;
     ziel.querySelectorAll('.bb-wort').forEach(function (s) { s.replaceWith(document.createTextNode(s.textContent)); });
     ziel.normalize();

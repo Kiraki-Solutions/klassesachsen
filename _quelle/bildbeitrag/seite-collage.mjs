@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { ANORDNUNGEN, BEISPIEL_BAUPLAN, BEISPIEL_GESAMMELT, FELDER, ITEMS, MINDERHEIT, ORTE, STIMMUNGEN, TEXTE, VORLAGEN } from './daten.mjs';
-import { bb, bildVon, esc, fassung, finaleSperre, icon, item, stickerPfad, vorleseKnopf } from './hilfen.mjs';
+import { antwortenAbschnitt, bb, bildVon, esc, fassung, finaleSperre, icon, item, stickerPfad, vorleseKnopf } from './hilfen.mjs';
 
 const gesammelt = new Set(BEISPIEL_GESAMMELT.map(([id]) => id));
 const plan = BEISPIEL_BAUPLAN;
@@ -32,8 +32,17 @@ function mitteVon(p) {
 const haende = (n) => `${n} ${n === 1 ? 'Hand' : 'Hände'}`;
 function mitteSatz(mi) {
   const f = FELDER.find((x) => x.id === mi.feld);
-  return `In der Mitte: ${item(mi.id).name}, ${haende(mi.stimmen)}. Knapp verloren im Feld ${f.name} gegen ${item(mi.sieger).name} (${haende(mi.siegerStimmen)}).`;
+  return {
+    normal: `In der Mitte: ${item(mi.id).name}, ${haende(mi.stimmen)}. Knapp verloren im Feld ${f.name} gegen ${item(mi.sieger).name} (${haende(mi.siegerStimmen)}).`,
+    einfach: `In der Mitte: ${item(mi.id).name}. Das war Platz zwei im Feld ${f.name}.`,
+  };
 }
+// Hinweise der Collage in zwei Fassungen (normal / einfache Sprache); collage.js nimmt dieselben Sätze (T()).
+const HILFE = {
+  mehrere: { normal: 'Hebt die Hand für euer Fundstück. Tippt die Zahl der Hände ein. Die Mehrheit kommt ins Feld.',
+    einfach: 'Hebt die Hand. Tippt die Zahl ein. Die meisten Hände gewinnen.' },
+  eins: { normal: 'Ihr habt ein Fundstück für dieses Feld. Setzt es ein.', einfach: 'Ihr habt ein Fundstück. Setzt es ein.' },
+};
 
 const pct = (v) => `${(v * 100).toFixed(2)}%`;
 function feldKnopf(f, l) {
@@ -62,9 +71,9 @@ function tafel(f) {
   const aktiv = f.id === plan.aktiv;
   return `<div class="bb-tafel" role="tabpanel" id="tafel-${f.id}" aria-labelledby="reiter-${f.id}" data-tafel="${f.id}"${aktiv ? '' : ' hidden'}>
 <div class="bb-tafel-kopf"><h2>${bb(f.id)}<span>${esc(f.name)}</span></h2><p>${esc(f.frage)}</p></div>
-<p class="bb-tafel-hilfe" data-tafel-hilfe>${liste.length > 1 ? 'Hebt die Hand für euer Fundstück. Tippt die Zahl der Hände ein. Die Mehrheit kommt ins Feld.' : 'Ihr habt ein Fundstück für dieses Feld. Setzt es ein.'}</p>
+<p class="bb-tafel-hilfe" data-tafel-hilfe>${fassung(liste.length > 1 ? HILFE.mehrere : HILFE.eins)}</p>
 <ul class="bb-kandidaten" role="list" data-kandidaten="${f.id}">${liste.map((it) => kandidat(it, f.id)).join('')}</ul>
-<div class="bb-tafel-fuss"><p class="bb-im-feld" data-im-feld="${f.id}">${e ? `Im Feld: <b>${esc(item(e.id).name)}</b>` : 'Das Feld ist noch leer.'}</p>
+<div class="bb-tafel-fuss"><p class="bb-tafel-meldung" data-tafel-meldung="${f.id}" hidden></p><p class="bb-im-feld" data-im-feld="${f.id}">${e ? `Im Feld: <b>${esc(item(e.id).name)}</b>` : 'Das Feld ist noch leer.'}</p>
 <button type="button" class="bb-einsetzen" data-einsetzen="${f.id}">${bb('hand')}<span data-einsetzen-text>${e ? 'Neu abstimmen' : liste.length > 1 ? 'Mehrheit einsetzen' : 'Fundstück einsetzen'}</span></button></div>
 </div>`;
 }
@@ -92,7 +101,6 @@ export function collageInhalt(appOrdner) {
 <div class="bb-vorlese bb-kopf-satz"><p class="satz">${fassung(TEXTE.collageAnleitung, 'collage-anleitung')}</p>${vorleseKnopf('collage-anleitung', true)}</div>
 <div class="bb-fortschritt" data-fortschritt><span class="bb-punkte" aria-hidden="true">${FELDER.map((f) => `<i data-punkt="${f.id}"${plan.felder[f.id] ? ' class="an"' : ''}></i>`).join('')}</span>
 <span><b data-fortschritt-zahl>${voll}</b> von 6 Feldern</span></div>
-<div class="bb-beispiel" data-beispiel><p>Ihr habt schon <b data-beispiel-zahl>${voll}</b> Felder.</p></div>
 </div>
 <section class="bb-buehne" aria-labelledby="bb-bild-titel">
 <h2 class="sr" id="bb-bild-titel">Euer Bild</h2>
@@ -105,51 +113,49 @@ export function collageInhalt(appOrdner) {
     + `<span class="bb-feld-marke">${bb('minderheit')}<span class="bb-feld-name">Mitte</span></span><span class="sr">: ${esc(mitem.name)}</span></button></li></ol>
 </div>
 </div>
-<div class="bb-werkzeug" role="toolbar" aria-label="Werkzeuge">
+<div class="bb-werkzeug-platz" data-werkzeug-platz><div class="bb-werkzeug" role="toolbar" aria-label="Werkzeuge">
 <button type="button" class="bb-werkzeug-knopf" data-aktion="rueckgaengig">${bb('rueckgaengig')}<span>Rückgängig</span></button>
 <button type="button" class="bb-werkzeug-knopf" data-aktion="wiederholen">${bb('wiederholen')}<span>Wiederholen</span></button>
 <button type="button" class="bb-werkzeug-knopf bb-werkzeug-knopf--leeren" data-aktion="leeren">${bb('leeren')}<span>Leeren</span></button>
-</div>
-<p class="bb-minderheit-zeile" data-minderheit-zeile>${bb('minderheit')}<span><b>${esc(MINDERHEIT.satz)}</b> <span data-minderheit-name>${esc(mitteSatz(mitte))}</span></span></p>
+</div></div>
+<p class="bb-minderheit-zeile" data-minderheit-zeile>${bb('minderheit')}<span><b>${esc(MINDERHEIT.satz)}</b> <span data-minderheit-name>${fassung(mitteSatz(mitte))}</span></span></p>
 </section>
 <div class="bb-abgabe"><p class="bb-fertig-hinweis" data-fertig-hinweis hidden>Alle 6 Felder sind voll. Gebt euer Bild ab.</p>
 <a class="haupt bb-abgeben" href="freigabe.html" data-hauptaktion data-fertig aria-disabled="true" aria-describedby="fertig-fehlt"><span class="bb-abgeben-zeile">${icon('schloss')}Bild abgeben ${icon('pfeil')}</span><small class="bb-abgeben-fehlt" id="fertig-fehlt" data-fertig-fehlt>Erst noch füllen: ${offen.length > 1 ? offen.slice(0, -1).join(', ') + ' und ' + offen.at(-1) : offen.join('')}</small></a>
-<p class="bb-ki-zeile" data-ki-zeile hidden><span>KI-Bild aus euren Fundstücken. Vorschau ohne Aufruf des KI-Dienstes.</span><button type="button" class="bb-ki-link" data-ki-zurueck>Zurück zur Collage</button></p>
-<details class="bb-demo" id="bb-demo" data-demo>
-<summary>${icon('schloss')}<span>Demo</span><span class="bb-demo-marke">nur Demo</span></summary>
-<div class="bb-demo-inhalt"><h2>So sähe es mit Option 1 aus</h2>
-<p>Bucht die SBG die Option KI-Bild, malt eine KI aus den sechs Fundstücken ein neues Bild. Es ersetzt dann die Collage, beides gibt es nie nebeneinander.</p>
-<button type="button" class="neben" data-ki-oeffnen aria-haspopup="dialog">${bb('gestalten')}<span>Option 1 ansehen</span></button></div>
-</details></div>
+<p class="bb-ki-zeile" data-ki-zeile hidden><span>${fassung({ normal: 'KI-Bild aus euren Fundstücken. Vorschau ohne Aufruf des KI-Dienstes.', einfach: 'KI-Bild aus euren Fundstücken. Nur eine Vorschau.' })}</span><button type="button" class="bb-ki-link" data-ki-zurueck>Zurück zur Collage</button></p></div>
 <section class="tafel bb-schublade" aria-label="Felder und Gestalten" data-schublade>
 <div class="bb-reiter" role="tablist" aria-label="Felder und Gestalten">${FELDER.map((f) => `<button type="button" role="tab" class="bb-reiter-knopf" id="reiter-${f.id}" aria-controls="tafel-${f.id}" aria-selected="${f.id === plan.aktiv}" data-reiter="${f.id}" data-belegt="${plan.felder[f.id] ? 'ja' : 'nein'}"${f.id === plan.aktiv ? '' : ' tabindex="-1"'}>${bb(f.id)}<span>${esc(f.name)}</span><i class="bb-reiter-haken" aria-hidden="true">${icon('haken')}</i></button>`).join('')}
 <button type="button" role="tab" class="bb-reiter-knopf bb-reiter-knopf--gestalten" id="reiter-gestalten" aria-controls="tafel-gestalten" aria-selected="false" data-reiter="gestalten" tabindex="-1">${bb('gestalten')}<span>Gestalten</span></button></div>
 ${FELDER.map(tafel).join('\n')}
 ${gestalten()}
 </section>
+${antwortenAbschnitt('finale')}
 </section>
 <div class="bb-geist" data-geist aria-hidden="true" hidden><img src="${stickerPfad('basaltsaeule')}" width="768" height="768" alt=""></div>
 <dialog class="bb-dialog bb-frage" id="bb-leeren-dialog" aria-labelledby="bb-leeren-titel">
 <div class="bb-dialog-innen"><h2 id="bb-leeren-titel">Bild leeren?</h2>
-<p>Alle Felder werden leer. Eure Sammlung bleibt. Mit „Rückgängig“ holt ihr das Bild zurück.</p>
+<p>${fassung({ normal: 'Alle Felder werden leer. Eure Sammlung bleibt. Mit „Rückgängig“ holt ihr das Bild zurück.', einfach: 'Alle Felder werden leer. Eure Fundstücke bleiben. „Rückgängig“ holt das Bild zurück.' })}</p>
 <div class="bb-dialog-knoepfe"><button type="button" class="neben" data-dialog-zu>Abbrechen</button><button type="button" class="neben bb-gefahr" data-leeren-ja>${bb('leeren')}Bild leeren</button></div></div>
 </dialog>
 <dialog class="bb-dialog bb-frage bb-ki" id="bb-ki-dialog" aria-labelledby="bb-ki-titel">
 <form class="bb-dialog-innen" method="dialog" data-ki-form><h2 id="bb-ki-titel">KI-Bild aus euren Fundstücken</h2>
-<p class="bb-ki-hinweis"><b>Bevor ihr startet:</b> Eine KI malt aus euren sechs Fundstücken ein neues Bild. Ihr wählt nur Bausteine, ihr schreibt keinen Text.
-Der KI-Dienst arbeitet in der EU und lernt nicht mit euren Angaben. Das Bild bekommt den Vermerk „KI-erzeugt“. Antwortet der Dienst nicht, bleibt eure Collage.</p>
+<p class="bb-ki-hinweis"><b>Bevor ihr startet:</b> ${fassung({ normal: 'Eine KI malt aus euren sechs Fundstücken ein neues Bild. Ihr wählt nur Bausteine, ihr schreibt keinen Text. Der KI-Dienst arbeitet in der EU und lernt nicht mit euren Angaben. Das Bild bekommt den Vermerk „KI-erzeugt“. Antwortet der Dienst nicht, bleibt eure Collage.',
+  einfach: 'Eine KI malt aus euren 6 Fundstücken ein neues Bild. Ihr wählt nur aus. Ihr schreibt nichts. Die KI lernt nichts von euch. Auf dem Bild steht „KI-erzeugt“. Geht die KI nicht, bleibt eure Collage.' })}</p>
 <fieldset class="bb-regler bb-segment"><legend>Malweise</legend>${[['gemalt', 'Gemalt'], ['holzschnitt', 'Holzschnitt'], ['comic', 'Comic']].map(([w, n], i) => `<label class="bb-wahl"><input type="radio" name="ki-stil" value="${w}"${i ? '' : ' checked'}><span class="bb-wahl-name">${n}</span></label>`).join('')}</fieldset>
 <fieldset class="bb-regler bb-segment"><legend>Licht</legend>${[['tag', 'Tag'], ['abend', 'Abend'], ['nacht', 'Nacht']].map(([w, n], i) => `<label class="bb-wahl"><input type="radio" name="ki-licht" value="${w}"${i ? '' : ' checked'}><span class="bb-wahl-name">${n}</span></label>`).join('')}</fieldset>
 <label class="bb-ki-schalter"><input type="checkbox" data-ki-ausfall> <span>Vorführung: KI-Dienst nicht erreichbar</span></label>
-<p class="bb-ki-ausfall" data-ki-ausfall-text role="alert" hidden><b>Der KI-Dienst antwortet nicht.</b> Kein Problem: Ihr arbeitet mit eurer Collage weiter und könnt sie abgeben.</p>
+<p class="bb-ki-ausfall" data-ki-ausfall-text role="alert" hidden>${fassung({ normal: 'Der KI-Dienst antwortet nicht. Kein Problem: Ihr arbeitet mit eurer Collage weiter und könnt sie abgeben.', einfach: 'Die KI antwortet nicht. Kein Problem: Macht mit eurer Collage weiter.' })}</p>
 <div class="bb-dialog-knoepfe"><button type="button" class="neben" data-dialog-zu>Abbrechen</button><button type="button" class="haupt" data-ki-erzeugen>${bb('gestalten')}KI-Bild erzeugen</button></div></form>
 </dialog>
 <p class="sr" role="status" aria-live="polite" data-meldung></p>`;
 }
 
-/** Zeile für die Demo-Schublade der Collage: Beispielstand erklären, leer starten (nur Jury). */
+/** Zeilen für die Demo-Schublade der Collage (nur Jury, nie im Produktbild): Beispielstand erklären, leer starten;
+ * Option 1 KI-Bild ansehen. */
 export function collageDemoZeile() {
   const voll = FELDER.filter((f) => plan.felder[f.id]).length;
   return `<div class="demo-zeile bb-demo-beispiel" data-beispiel-demo><p><b>Bild:</b> Beispiel, ${voll} Felder sind schon belegt. Ändert es oder fangt leer an.</p>`
-    + `<button type="button" class="neben" data-beispiel-leer>${bb('leeren')}<span>Leeres Bild starten</span></button></div><!-- bb-demo-beispiel -->`;
+    + `<button type="button" class="neben" data-beispiel-leer>${bb('leeren')}<span>Leeres Bild starten</span></button></div>\n`
+    + `<div class="demo-zeile bb-demo-option" data-finale-zeigen><p><b>Option 1, KI-Bild:</b> Bucht die SBG die Option, malt eine KI aus den sechs Fundstücken ein neues Bild. Es ersetzt die Collage, beides gibt es nie nebeneinander. In dieser Vorschau wird kein KI-Dienst aufgerufen.</p>`
+    + `<button type="button" class="neben" data-ki-oeffnen aria-haspopup="dialog">${bb('gestalten')}<span>Option 1 ansehen</span></button></div><!-- bb-demo-beispiel -->`;
 }

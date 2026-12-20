@@ -1,6 +1,6 @@
 // klasseSachsen · Inhalte für Lehrkraft-Bereich und Redaktion.
-// Fakten nur aus Prototyp/docs/INHALTE-FAKTEN-2026-12-16.md (Kennungen A.., S.., P..), Montage-Kapitel 2-1/2-3 und der
-// Anlage Pflichtangaben; Zustände, Zeiten und Zählwerte sind Beispielwerte des Pflegebereichs (keine Zusagen).
+// Fakten nur aus einer Faktensammlung mit Quellen (Kennungen A.., S.., P..; nicht im Repo); Zustände, Zeiten und Zählwerte sind
+// Beispielwerte des Pflegebereichs (keine Zusagen).
 
 export const FELDER = [
   { id: 'macht', name: 'Macht' }, { id: 'raum', name: 'Raum' }, { id: 'begegnung', name: 'Begegnung' },
@@ -10,13 +10,25 @@ export const FELDER = [
 export const ZUSTAENDE = {
   live: { name: 'Live', satz: 'Gruppen spielen diese Fassung.' },
   pruefung: { name: 'In Prüfung', satz: 'Wartet auf die Freigabe der Redaktion.' },
-  entwurf: { name: 'Entwurf', satz: 'Nur in der Redaktion sichtbar.' },
+  entwurf: { name: 'Entwurf', satz: 'Ideen zur Wahl, nur in der Redaktion sichtbar.' },
 };
 
-export const FORMATE = ['Puzzle', 'Schätzfrage', 'Gemeinsam entscheiden', 'Abstimmung', 'Suchbild', 'Zuordnen', 'Zeitleiste', 'Workshop-Spieltyp'];
+/* Die acht Spielarten in Namen und Reihenfolge des Konzepts. app = Name im Spiel
+   der Gruppe, wenn er anders lautet; zusatz = Hinweis unter der Auswahl, solange keine Station der Demo die Spielart nutzt. */
+export const FORMATE = [
+  { name: 'Puzzle' }, { name: 'Schätzfrage' }, { name: 'Dilemma', app: 'Gemeinsam entscheiden' }, { name: 'Suchbild' },
+  { name: 'Quellenrätsel' }, { name: 'Zeitleiste', zusatz: 'Im Produkt, nicht in dieser Demo.' }, { name: 'Zuordnen gegen die Uhr' },
+  { name: 'Ortsauftrag mit Fotobeweis', zusatz: 'Unser Vorschlag für den Workshop.' },
+];
+/** Name der Spielart wie im Konzept; unbekannte Namen brechen den Bau ab, damit Liste und Minispiele nie auseinanderlaufen */
+const spielart = (name) => {
+  const f = FORMATE.find((x) => x.name === name || x.app === name);
+  if (!f) throw new Error(`Spielart „${name}“ fehlt in FORMATE (_quelle/verwaltung/daten.mjs)`);
+  return f.name;
+};
 
 // Orte und live-Minispiele kommen aus der Spielwelt (Teil A, _quelle/spielwelt/daten.mjs): eine Wahrheit für Spiel und Redaktion.
-// Dazu Fassungen in Prüfung und Entwürfe, die nur die Redaktion sieht (Texte aus INHALTE-FAKTEN § 3 „Weitere Minispiele“).
+// Dazu Fassungen in Prüfung und Entwürfe, die nur die Redaktion sieht.
 import { ORTE as SW_ORTE, STATIONEN, SPIELARTEN, ORTE_GESAMT, ABLAUF_AUSFLUG } from '../spielwelt/daten.mjs';
 // Spielnamen nur aus app/spiele/inhalte.js (ein Name je Spiel überall)
 import { DILEMMA, PUZZLE, SCHAETZFRAGE } from '../../app/spiele/inhalte.js';
@@ -25,20 +37,20 @@ export { ORTE_GESAMT };
 const ORT_ZUSATZ = {
   albrechtsburg: { rolle: 'Finale Quest', bild: 'bild/verwaltung/ort-albrechtsburg', alt: 'Gemalte Albrechtsburg mit dem Dom auf dem Felsen über der Elbe',
     einfach: 'Hier begann Sachsen. Drei Herren wohnten auf dem Felsen.', code: 'ALB-3', lage: '51.1661, 13.4706' },
-  stolpen: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-stolpen', alt: 'Gemalte Burg Stolpen mit rundem Turm auf Basaltsäulen',
+  stolpen: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-stolpen', alt: 'Gemalter Burghof von Stolpen mit Türmen, Brunnen und Basaltmauern',
     einfach: 'Die Burg steht auf einem alten Vulkan. Ihr Brunnen ist sehr tief.', code: 'STO-2', lage: '51.0491, 14.0839' },
-  pillnitz: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-pillnitz', alt: 'Gemaltes Schloss Pillnitz mit geschwungenen Dächern und Gondel an der Elbe',
+  pillnitz: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-pillnitz', alt: 'Gemalter Schlosspark Pillnitz mit dem Kamelienhaus vor dem Schloss',
     einfach: 'Das Schloss sieht aus wie aus einem fernen Land. Im Park steht eine sehr alte Pflanze.', code: 'PIL-1', lage: '51.0091, 13.8696' },
 };
 export const ORTE = SW_ORTE.map((o) => ({ ...o, ...ORT_ZUSATZ[o.id], zustand: 'live', zeit: o.dauer }));
 
-// Einfache Sprache und Auflösung der live-Minispiele (Spielwelt hat dafür kein Feld); Sätze aus INHALTE-FAKTEN.
+// Einfache Sprache und Auflösung der live-Minispiele (Spielwelt hat dafür kein Feld); Sätze aus der Faktensammlung.
 const LIVE_ZUSATZ = {
   schlosshof: { titel: PUZZLE.name, einfach: 'Legt die drei Teile auf den Berg. Wer wohnt wo?',
     aufloesung: 'Im Mittelalter mussten sich drei Herren den engen Felsen teilen: der Markgraf, der Burggraf und der Bischof.' },
-  grubenschacht: { titel: SCHAETZFRAGE.grubenschacht.name, einfach: 'Wie tief ist der Schacht? Schätzt zusammen.', skala: '0 bis 60 m', loesung: '32 m',
+  grubenschacht: { titel: SCHAETZFRAGE.grubenschacht.name, einfach: 'Wie tief ist der Schacht? Schätzt zusammen.', skala: '0 bis 50 m', loesung: '32 m',
     aufloesung: 'Der höchste Raum des Schlosses ist zugleich der tiefste: ein Schacht, 32 Meter hoch.' },
-  wappensaal: { titel: DILEMMA.name, einfach: 'Sollen die Brüder ihr Land teilen? Hört beide Seiten an. Entscheidet zusammen.',
+  wappensaal: { titel: DILEMMA.name, einfach: 'Sollen die Brüder ihr Land teilen? Hört beide Brüder an. Dann wählt ihr zusammen.',
     aufloesung: 'Ernst wollte teilen, Albrecht wollte es nicht. Geteilt wurde trotzdem.' },
   burgbrunnen: { titel: 'Wie tief ist der Burgbrunnen?', einfach: 'Wie tief ist der Brunnen? Schätzt zusammen.', skala: '0 bis 120 m', loesung: 'rund 84 m',
     aufloesung: 'Bergleute gruben 24 Jahre lang. Der Brunnen ist rund 84 Meter tief.' },
@@ -47,16 +59,16 @@ const LIVE_ZUSATZ = {
 };
 /* Alle Stationen der Spielwelt sind live (eine Wahrheit); Stationen ohne Spielmodul tragen Format und Texte selbst */
 const LIVE = STATIONEN.map((s) => ({
-  id: s.id, ort: s.ort, station: s.name, format: SPIELARTEN[s.spiel] || s.format, zustand: 'live', dauer: s.dauer,
+  id: s.id, ort: s.ort, station: s.name, format: spielart(SPIELARTEN[s.spiel] || s.format), zustand: 'live', dauer: s.dauer,
   item: s.item.id, aufgabe: s.aufgabe, einfach: s.aufgabeEinfach, aufloesung: s.aufloesung, ...LIVE_ZUSATZ[s.id], titel: s.titel,
 }));
 
 const WEITERE = [
-  { id: 'weitergraben', ort: 'stolpen', station: 'Burgbrunnen', format: 'Abstimmung', titel: 'Weitergraben?', zustand: 'entwurf', dauer: 6, item: null,
+  { id: 'weitergraben', ort: 'stolpen', station: 'Burgbrunnen', format: 'Dilemma', titel: 'Weitergraben?', zustand: 'entwurf', dauer: 6, item: null,
     aufgabe: 'Ihr seid Bergleute. Nach vielen Jahren ist im Brunnen immer noch kein Wasser. Weitergraben oder aufhören?',
     einfach: 'Ihr grabt einen Brunnen. Es gibt noch kein Wasser. Weitergraben?',
     aufloesung: 'Sie gruben 24 Jahre lang. Heute ist der Brunnen rund 84 Meter tief.' },
-  { id: 'feuer', ort: 'pillnitz', station: 'Kamelie', format: 'Abstimmung', titel: 'Feuer im Winter', zustand: 'entwurf', dauer: 6, item: null,
+  { id: 'feuer', ort: 'pillnitz', station: 'Kamelie', format: 'Dilemma', titel: 'Feuer im Winter', zustand: 'entwurf', dauer: 6, item: null,
     aufgabe: 'Das Haus der Kamelie brennt, es ist eiskalt. Mit Wasser löschen, obwohl es gefrieren wird?',
     // absichtlich zu lang: zeigt die Lese-Ampel im Entwurf (einfache Sprache: längster Satz höchstens 10 Wörter)
     einfach: 'Das Haus, in dem die berühmte Kamelie den ganzen Winter über geschützt vor der Kälte steht, brennt mitten in einer eisigen Winternacht lichterloh. Löscht ihr mit Wasser?',
@@ -64,7 +76,7 @@ const WEITERE = [
 ];
 export const MINISPIELE = [...LIVE, ...WEITERE];
 
-// Items: Namen, Felder und Sätze aus INHALTE-FAKTEN § 3 (K5, Wendeitems) und schnittstellen.md D1.
+// Items: Namen, Felder und Sätze aus der Faktensammlung.
 export const ITEMS = [
   { id: 'geteilte-karte', name: 'Die geteilte Karte', ort: 'albrechtsburg', feld: 'macht', herkunft: DILEMMA.name, satz: '1485 teilten Ernst und Albrecht ihr Land. Meißen kam zu Albrecht.' },
   { id: 'felsen-drei-herren', name: 'Felsen der drei Herren', ort: 'albrechtsburg', feld: 'macht', herkunft: PUZZLE.name, satz: 'Im Mittelalter mussten sich drei Herren den engen Felsen teilen: der Markgraf, der Burggraf und der Bischof.' },
@@ -75,15 +87,15 @@ export const ITEMS = [
   { id: 'coselturm', name: 'Coselturm', ort: 'stolpen', feld: 'macht', herkunft: 'Station Coselturm', satz: 'Ab 1716 saß die Gräfin Cosel hier 49 Jahre gefangen.' },
   { id: 'bischofsburg', name: 'Bischofsburg', ort: 'stolpen', feld: 'glaube', herkunft: 'Station Bischofsburg', satz: 'Bis 1559 gehörte die Burg den Bischöfen von Meißen.' },
   { id: 'geschwungenes-dach', name: 'Geschwungenes Dach', ort: 'pillnitz', feld: 'begegnung', herkunft: 'Puzzle „Geschwungenes Dach“', wende: ['Fremd', 'Sächsisch'], satz: 'Das Schloss sollte „indianisch“ sein, also wie aus fernen Ländern.' },
-  { id: 'riesenschaukel', name: 'Riesenschaukel', ort: 'pillnitz', feld: 'kultur', herkunft: 'Station Spielplatz der Fürsten', satz: 'Zum Vergnügen der Fürsten gab es Brettspiele und Schaukeln.' },
+  { id: 'riesenschaukel', name: 'Riesenschaukel', ort: 'pillnitz', feld: 'kultur', herkunft: 'Station Platz im Schlosspark', satz: 'Zum Vergnügen der Fürsten gab es Brettspiele und Schaukeln.' },
   { id: 'kamelienhaus', name: 'Fahrbares Kamelienhaus', ort: 'pillnitz', feld: 'innovation', herkunft: 'Dilemma „Feuer im Winter“', wende: ['Feuer', 'Eis'], satz: 'Es wiegt 54 Tonnen und fährt im Mai auf Schienen weg und im Oktober zurück.' },
 ];
 /* Herkunft eines Fundstücks: die Station der Spielwelt, die es vergibt (eine Wahrheit mit Karte und Sammlung) */
 for (const it of ITEMS) { const st = STATIONEN.find((x) => x.item.id === it.id); if (st) it.herkunft = `Station ${st.name}`; }
-/* Nur Fundstücke, die eine Station vergibt (Albrechtsburg 5 Stationen, LV Z. 671; Station Wandbilder gestrichen) */
+/* Nur Fundstücke, die eine Station vergibt (Albrechtsburg 5 Stationen, Station Wandbilder gestrichen) */
 for (let i = ITEMS.length - 1; i >= 0; i -= 1) if (!STATIONEN.some((x) => x.item.id === ITEMS[i].id)) ITEMS.splice(i, 1);
 
-// Lehrkraft: Zeitbaukasten (K1, LV Z. 685–687): Minispiele je 5 bis 10 Minuten, vor Ort nur die des Orts.
+// Lehrkraft: Zeitbaukasten (K1): Minispiele je 5 bis 10 Minuten, vor Ort nur die des Orts.
 // Bausteine: spiel = Minispiel-Kennungen (Dauer aus MINISPIELE), sonst feste Blöcke mit Minuten. Puffer = Rest bis zum Rahmen.
 export const ZEITBUDGETS = [
   { id: 'stunde', name: 'Unterrichtsstunde', minuten: 45, ort: 'Im Klassenzimmer', bild: 'bild/verwaltung/zeit-klassenzimmer',
@@ -112,7 +124,7 @@ export const ZEITBUDGETS = [
       { art: 'freigabe', titel: 'Freigabe am Gruppengerät', min: 10, satz: 'Mit dem Freigabe-Code geht das Bild ins Archiv.' } ] },
 ];
 
-// Teamnamen-Vorschläge (Grobkonzept 2.1: Bildmotive dienen als Vorschlag; Wortlisten pflegt die Redaktion).
+// Teamnamen-Vorschläge (Montage 2-1: Bildmotive dienen als Vorschlag; Wortlisten pflegt die Redaktion).
 export const WORTLISTEN = {
   motive: ['Basaltsäule', 'Wendeltreppe', 'Porzellan', 'Gondel', 'Kamelie', 'Burgbrunnen', 'Eichhörnchen', 'Elbe', 'Wappen', 'Coselturm', 'Schaukel', 'Bischofsmütze'],
   farben: ['Gelb', 'Rot', 'Blau', 'Grün', 'Lila', 'Orange', 'Türkis', 'Rosa', 'Braun', 'Grau', 'Weiß', 'Schwarz'],
@@ -163,7 +175,7 @@ export const BEITRAEGE = [
   mitBild({ id: 'bb-7b-3', team: 'Gondel', zeit: 'heute, 11:31' }, 'c'),
 ];
 
-// Archiv der Redaktion (R07): Beispielbestand freigegebener Bildbeiträge, Art der Erzeugung nach LV Z. 706–709.
+// Archiv der Redaktion (R07): Beispielbestand freigegebener Bildbeiträge, Art der Erzeugung.
 export const ARCHIV = [
   mitBild({ id: 'KS-0418', ort: 'albrechtsburg', art: 'Item-Collage', zeit: 'heute, 11:42', galerie: true }, 'a'),
   mitBild({ id: 'KS-0417', ort: 'albrechtsburg', art: 'Item-Collage', zeit: 'heute, 11:38', galerie: true }, 'b'),
@@ -173,8 +185,8 @@ export const ARCHIV = [
   mitBild({ id: 'KS-0413', ort: 'stolpen', art: 'Item-Collage', zeit: 'gestern, 11:12', galerie: true }, 'f'),
 ];
 
-// Auswertung (R10): anonym, je Minispiel, Beispielwerte eines Monats; keine Daten zu Gruppen oder Personen (BI 8 F 191).
-// Dauern im Rahmen 5–10 Min. (LV Z. 672); Teilung 1485 (Wappensaal, geplant 10 Min.) nahe der Obergrenze, nie darüber (Pflichtenabgleich U-2).
+// Auswertung (R10): anonym, je Minispiel, Beispielwerte eines Monats; keine Daten zu Gruppen oder Personen.
+// Dauern im Rahmen 5–10 Min.; Teilung 1485 (Wappensaal, geplant 10 Min.) nahe der Obergrenze, nie darüber.
 export const AUSWERTUNG = [
   { id: 'schlosshof', gestartet: 412, beendet: 389, dauer: 8.6 }, { id: 'grubenschacht', gestartet: 405, beendet: 401, dauer: 4.8 },
   { id: 'wappensaal', gestartet: 398, beendet: 371, dauer: 9.6 }, { id: 'burgbrunnen', gestartet: 96, beendet: 93, dauer: 4.2 },

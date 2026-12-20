@@ -1,6 +1,6 @@
 // klasseSachsen · Teil C: Messung, Bedienprobe und Aufnahmen der Arbeitsansichten (Lehrkraft, Redaktion).
 // Aufruf (Repo-Wurzel):
-//   node _quelle/verwaltung/pruefen.mjs <zielordner> [--ohne-bilder]
+// node _quelle/verwaltung/pruefen.mjs <zielordner> [--ohne-bilder]
 // Eigener kleiner Dateiserver mit derselben CSP wie die Seite (script-src 'self'), kein Dev-Server nötig.
 // Messung je Ansicht bei 1440, 820, 390, 320 px: Konsole leer, kein waagrechter Überlauf, Bilder laden,
 // Bedienteile ≥ 44 px (ab 820 px abwärts), Schrift ≥ 12 px. Danach Bedienproben je Ansicht (Fehler- und Erfolgszustand,
@@ -42,7 +42,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASIS = `http://127.0.0.1:${server.address().port}/klassesachsen/app/`;
 
 const CHROMIUM = process.env.CHROMIUM_PFAD || undefined;
-const browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 const BREITEN = [{ b: 1440, h: 900 }, { b: 820, h: 1180, touch: true }, { b: 390, h: 844, touch: true }, { b: 320, h: 640, touch: true }];
 const ABFANG = () => {
   window.__druck = 0; window.print = () => { window.__druck += 1; };
@@ -226,11 +226,27 @@ async function proben_laufen() {
     sicher(await p.locator('[data-vorschau-panel="spiel"]:visible').count() === 1, 'Spielvorschau fehlt');
     return 'Vorschau und Ampel live';
   });
-  await probe('Editor: Veröffentlichen gesperrt durch fehlende Fundstücke', 'redaktion-ort-pillnitz', C, async (p) => {
+  await probe('Editor: Veröffentlichen gesperrt durch leere und zu lange Antwort', 'redaktion-ort-pillnitz', C, async (p) => {
+    await p.locator('#ort-warum').fill(''); await p.locator('#ort-antwort').fill('Eins zwei drei vier fünf sechs');
     await absenden(p, 'ort-editor');
-    const n = await fehlerZahl(p);
-    sicher(n >= 1, 'keine Fehlerliste');
-    return n + ' Fehler gelistet';
+    sicher(await fehlerZahl(p) === 2, 'Fehlerliste nennt nicht beide Felder');
+    sicher(await p.evaluate(() => localStorage.getItem('klassesachsen-redaktion')) === null, 'trotz Fehler veröffentlicht');
+    return 'zwei Fehler gelistet, nichts veröffentlicht';
+  });
+  await probe('Editor: unfertiger Entwurf hält den Ort nicht auf', 'redaktion-ort-pillnitz', C, async (p) => {
+    await absenden(p, 'ort-editor');
+    const m = await meldung(p);
+    sicher(/Feuer im Winter“ bleibt Entwurf/.test(m), 'Meldung nennt den offenen Entwurf nicht: ' + m);
+    return m;
+  });
+  await probe('Editor: Entwurf speichern, neu laden, Gruppen sehen ihn nicht', 'redaktion-ort-stolpen', C, async (p) => {
+    await p.locator('#ort-antwort').fill('Nur ein Entwurf');
+    await p.locator('[data-entwurf-speichern]').click();
+    await p.reload({ waitUntil: 'networkidle' });
+    sicher(await p.locator('#ort-antwort').inputValue() === 'Nur ein Entwurf', 'Entwurf nach Neuladen weg');
+    sicher(await p.locator('[data-editor-stand]:visible').count() === 1, 'Entwurf nicht markiert');
+    sicher(await p.evaluate(() => localStorage.getItem('klassesachsen-redaktion')) === null, 'Entwurf ist für Gruppen sichtbar');
+    return await p.locator('[data-editor-stand-text]').innerText();
   });
   await probe('Editor: Veröffentlichen gelingt, Stand für die Spielansicht', 'redaktion-ort-albrechtsburg', H, async (p) => {
     await p.locator('[data-editor-ansicht="vorschau"]').click();
@@ -300,7 +316,7 @@ async function proben_laufen() {
     await p.locator('[data-dialog-auf="zugang-dialog"]').first().click();
     await p.locator('#z-mail').fill('kein-mail'); await absenden(p, 'zugang-form');
     sicher(await fehlerZahl(p) === 2, 'erwartet 2 Fehler');
-    await p.locator('#z-mail').fill('redaktion@schloesserland-sachsen.de');
+    await p.locator('#z-mail').fill('redaktion@beispiel.de');
     await p.locator('label:has(input[name="z-rolle"][value="redaktion"])').click();
     await absenden(p, 'zugang-form');
     sicher((await p.locator('[data-zugaenge="redaktion"]').innerText()).startsWith('4'), 'Zahl nicht erhöht');
@@ -314,10 +330,11 @@ async function proben_laufen() {
   });
   await probe('Auswertung: Filter und CSV', 'redaktion-auswertung', C, async (p) => {
     await p.locator('[data-filter-auswahl="ort"]').first().selectOption('stolpen');
-    sicher(await p.locator('.vw-auswertung tbody tr:visible').count() === 1, 'Filter Stolpen ≠ 1 Zeile');
+    const n = await p.locator('.vw-auswertung tbody tr[data-filter-ort="stolpen"]').count();
+    sicher(n > 0 && await p.locator('.vw-auswertung tbody tr:visible').count() === n, 'Filter Stolpen zeigt nicht genau die Minispiele in Stolpen');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('[data-export="auswertung"]').first().click()]);
     const pfad = await dl.path(), csv = readFileSync(pfad, 'utf8');
-    sicher(/^minispiel;/.test(csv) && csv.trim().split('\n').length === 2, 'CSV unerwartet: ' + csv.slice(0, 80));
+    sicher(/^minispiel;/.test(csv) && csv.trim().split('\n').length === n + 1, 'CSV unerwartet: ' + csv.slice(0, 80));
     return csv.trim().split('\n')[1];
   });
   await probe('Tastatur: Filterchips mit Pfeiltasten', 'redaktion-bildbeitraege', C, async (p) => {

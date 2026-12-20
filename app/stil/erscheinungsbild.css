@@ -1,5 +1,5 @@
 /* ==========================================================================================================
-   klasseSachsen · zentrale Konfiguration des Erscheinungsbilds (LV 4.10, Z. 995–1000)
+   klasseSachsen · zentrale Konfiguration des Erscheinungsbilds
 
    Alles, was die Landesausstellung später vorgibt (Farben, Schriften, Bildsprache, Markenplatz), steht nur in
    dieser Datei. Aufbau, Abstände und Bauteile (stil/rahmen.css) lesen ausschließlich die Variablen unten.
@@ -7,7 +7,7 @@
    (_quelle/seiten.mjs, THEMEN) mit Namen eintragen. Gewählt wird es in „Erscheinungsbild“ (Kopf) oder in der
    Redaktion unter „Gestaltung“; stil/erscheinungsbild.js setzt data-thema vor dem ersten Zeichnen.
 
-   Thema „start“  = Richtung D „Lebendige Burgberg-Welt“ (Key-Visual 16.12.2026)
+   Thema „start“ = Richtung D „Lebendige Burgberg-Welt“ (Key-Visual 16.12.2026)
    Thema „thema2“ = Winter: gleiche Ansichten, nur andere Farben, Schriften und Bilder (Nachweis der Austauschbarkeit)
 
    Schriften: freie Schriften (SIL OFL 1.1, Lizenzen in schrift/). Die Anzeigeschrift der Richtung D (Lilita One)
@@ -37,7 +37,7 @@
   --farbe-gruen: #2F7D4F;
   --farbe-kicker: #9A3A1E;          /* Rost, auf Pergament 6,4 : 1 */
   --farbe-buehne: #1D2230;          /* hinter Bildern, solange sie laden */
-  /* Marke der 5. Sächsischen Landesausstellung (Kopf jeder Spielansicht): gesetzt, bis die SBG das Erscheinungsbild liefert (Q1 2027, LV 4.10).
+  /* Marke der 5. Sächsischen Landesausstellung (Kopf jeder Spielansicht): gesetzt, bis die SBG das Erscheinungsbild liefert (Q1 2027).
      Austausch nur hier: Schrift, Farbe, Grund, Bild (z. B. url("../marke/la-2027.svg")). */
   --la-marke-schrift: var(--schrift-anzeige);
   --la-marke-farbe: var(--farbe-tinte);
@@ -54,44 +54,44 @@
   /* Spiel-Logo „klasseSachsen“: Pergament mit Tintenkontur */
   --logo-farbe: var(--farbe-flaeche);
   --logo-akzent: var(--farbe-akzent);
-  --logo-kontur: 0 3px 0 var(--farbe-tinte), 3px 0 0 var(--farbe-tinte), -3px 0 0 var(--farbe-tinte), 0 -3px 0 var(--farbe-tinte),
-    2px 2px 0 var(--farbe-tinte), -2px 2px 0 var(--farbe-tinte), 2px -2px 0 var(--farbe-tinte), -2px -2px 0 var(--farbe-tinte),
-    0 7px 0 var(--farbe-tinte), 0 14px 26px rgba(40, 20, 0, .35);
+  --logo-kontur: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte), calc(3*var(--e,1px)) 0 0 var(--farbe-tinte), calc(-3*var(--e,1px)) 0 0 var(--farbe-tinte), 0 calc(-3*var(--e,1px)) 0 var(--farbe-tinte),
+    calc(2*var(--e,1px)) calc(2*var(--e,1px)) 0 var(--farbe-tinte), calc(-2*var(--e,1px)) calc(2*var(--e,1px)) 0 var(--farbe-tinte), calc(2*var(--e,1px)) calc(-2*var(--e,1px)) 0 var(--farbe-tinte), calc(-2*var(--e,1px)) calc(-2*var(--e,1px)) 0 var(--farbe-tinte),
+    0 calc(7*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(14*var(--e,1px)) calc(26*var(--e,1px)) rgba(40, 20, 0, .35);
 
   /* Tafel (Pergament über der Welt) */
   --tafel-flaeche: var(--farbe-flaeche);
-  --tafel-muster: radial-gradient(rgba(150, 100, 30, .07) 1px, transparent 1.3px);
-  --tafel-rand: 3px solid var(--farbe-tinte);
-  --tafel-radius: 24px;
-  --tafel-schatten: 0 5px 0 var(--farbe-tinte), 0 16px 28px rgba(20, 12, 4, .32);
+  --tafel-muster: radial-gradient(rgba(150, 100, 30, .07) calc(1*var(--e,1px)), transparent calc(1.3*var(--e,1px)));
+  --tafel-rand: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  --tafel-radius: calc(24*var(--e,1px));
+  --tafel-schatten: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(16*var(--e,1px)) calc(28*var(--e,1px)) rgba(20, 12, 4, .32);
 
   /* Hauptknopf */
   --haupt-flaeche: linear-gradient(var(--farbe-akzent-hell), var(--farbe-akzent) 55%, var(--farbe-akzent-tief));
   --haupt-text: var(--farbe-tinte);
-  --haupt-rand: 3px solid var(--farbe-tinte);
-  --haupt-radius: 22px;
-  --haupt-schatten: inset 0 3px 0 rgba(255, 255, 255, .65), 0 6px 0 var(--farbe-tinte), 0 18px 30px rgba(30, 16, 0, .35);
-  --haupt-schatten-gedrueckt: inset 0 3px 0 rgba(255, 255, 255, .65), 0 1px 0 var(--farbe-tinte);
+  --haupt-rand: calc(3*var(--e,1px)) solid var(--farbe-tinte);
+  --haupt-radius: calc(22*var(--e,1px));
+  --haupt-schatten: inset 0 calc(3*var(--e,1px)) 0 rgba(255, 255, 255, .65), 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(18*var(--e,1px)) calc(30*var(--e,1px)) rgba(30, 16, 0, .35);
+  --haupt-schatten-gedrueckt: inset 0 calc(3*var(--e,1px)) 0 rgba(255, 255, 255, .65), 0 calc(1*var(--e,1px)) 0 var(--farbe-tinte);
 
   /* Nebenknopf und runde Knöpfe */
   --neben-flaeche: rgba(255, 244, 214, .94);
   --neben-text: var(--farbe-tinte);
-  --neben-rand: 2.5px solid var(--farbe-tinte);
-  --neben-radius: 16px;
-  --neben-schatten: 0 3px 0 var(--farbe-tinte);
+  --neben-rand: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
+  --neben-radius: calc(16*var(--e,1px));
+  --neben-schatten: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte);
 
   /* Dunkle Bauteile über der Welt (Leiste, Plakette, Menü) */
   --hud-flaeche: rgba(26, 23, 27, .9);
   --hud-text: #FFF4D6;
   --hud-leise: rgba(255, 244, 214, .78);
-  --hud-rand: 2px solid rgba(255, 244, 214, .85);
+  --hud-rand: calc(2*var(--e,1px)) solid rgba(255, 244, 214, .85);
   --hud-aktiv: var(--farbe-akzent);
 
   /* Startansicht: Licht hinter Titel und Text */
   --start-licht: linear-gradient(90deg, rgba(255, 243, 210, .92) 0, rgba(255, 241, 204, .8) 32%, rgba(255, 238, 196, .34) 48%, rgba(255, 236, 190, 0) 58%);
   --start-licht-hoch: linear-gradient(rgba(255, 243, 210, .86) 0, rgba(255, 243, 210, .58) 26%, rgba(255, 243, 210, 0) 40%);
   --start-text: #2A1F17;
-  --start-text-schatten: 0 1px 0 rgba(255, 244, 214, .8);
+  --start-text-schatten: 0 calc(1*var(--e,1px)) 0 rgba(255, 244, 214, .8);
 
   /* Arbeitsbereiche (Lehrkraft, Redaktion) */
   --arbeit-grund: #FBF3DF;
@@ -115,19 +115,20 @@
   --bild-station-hoch: url("../bild/3d/schnitt-hoch.webp");
   --bild-schnitt-quer: url("../bild/3d/schnitt-quer.webp");
   --bild-schnitt-hoch: url("../bild/3d/schnitt-hoch.webp");
-  --bild-karte-ganz: url("../bild/3d/karte-ganz-v6.webp");
-  --bild-karte-3og: url("../bild/3d/karte-3og.webp");
-  --bild-karte-2og: url("../bild/3d/karte-2og.webp");
-  --bild-karte-1og: url("../bild/3d/karte-1og.webp");
-  --bild-karte-eg: url("../bild/3d/karte-eg.webp");
-  --bild-karte-1keller: url("../bild/3d/karte-1keller.webp");
-  --bild-karte-2keller: url("../bild/3d/karte-2keller.webp");
+  --bild-karte-ganz: url("../bild/3d/karte-ganz-h1.webp");
+  --bild-karte-3og: url("../bild/3d/karte-3og-h1.webp");
+  --bild-karte-2og: url("../bild/3d/karte-2og-h1.webp");
+  --bild-karte-1og: url("../bild/3d/karte-1og-h1.webp");
+  --bild-karte-eg: url("../bild/3d/karte-eg-h1.webp");
+  --bild-karte-1keller: url("../bild/3d/karte-1keller-h1.webp");
+  --bild-karte-2keller: url("../bild/3d/karte-2keller-h1.webp");
   --bild-figur: url("../bild/3d/ruprecht.webp");
   --bild-start-lage: 38% 60%;
   --bild-start-lage-hoch: 50% 50%;
-  /* Startbild Handy (Bild v7): etwas größer und unten bündig, damit die Burg in der freien Fläche unter dem Titel steht */
-  --bild-start-welt-groesse-hoch: auto max(106%, 216.8vw);
-  --bild-start-welt-lage-hoch: 50% 100%;
+  /* Startbild Handy (Bild v7): so groß und so tief, dass Ruprechts Füße (calc(160*var(--e,1px)) über dem Rand) auf der Wiese stehen
+     (Wiese bei 65–70 % der Bildhöhe, Elbe ab 71 %), nicht in der Elbe */
+  --bild-start-welt-groesse-hoch: auto max(130svh, 282vw);
+  --bild-start-welt-lage-hoch: center bottom calc(calc(160*var(--e,1px)) - .325 * max(130svh, 282vw));
   --bild-karte-lage: 50% 45%;
   --bild-station-lage: 50% 40%;
   --bild-gedimmt: rgba(26, 23, 27, .52);
@@ -178,39 +179,39 @@
 
   --logo-farbe: #FFFFFF;
   --logo-akzent: #FF8A3D;
-  --logo-kontur: 0 3px 0 var(--farbe-tinte), 3px 0 0 var(--farbe-tinte), -3px 0 0 var(--farbe-tinte), 0 -3px 0 var(--farbe-tinte),
-    2px 2px 0 var(--farbe-tinte), -2px 2px 0 var(--farbe-tinte), 2px -2px 0 var(--farbe-tinte), -2px -2px 0 var(--farbe-tinte),
-    0 7px 0 var(--farbe-tinte), 0 14px 26px rgba(20, 30, 50, .35);
+  --logo-kontur: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte), calc(3*var(--e,1px)) 0 0 var(--farbe-tinte), calc(-3*var(--e,1px)) 0 0 var(--farbe-tinte), 0 calc(-3*var(--e,1px)) 0 var(--farbe-tinte),
+    calc(2*var(--e,1px)) calc(2*var(--e,1px)) 0 var(--farbe-tinte), calc(-2*var(--e,1px)) calc(2*var(--e,1px)) 0 var(--farbe-tinte), calc(2*var(--e,1px)) calc(-2*var(--e,1px)) 0 var(--farbe-tinte), calc(-2*var(--e,1px)) calc(-2*var(--e,1px)) 0 var(--farbe-tinte),
+    0 calc(7*var(--e,1px)) 0 var(--farbe-tinte), 0 calc(14*var(--e,1px)) calc(26*var(--e,1px)) rgba(20, 30, 50, .35);
 
   --tafel-flaeche: #F6F9FC;
   --tafel-muster: linear-gradient(transparent, transparent);
   --tafel-rand: 0 solid transparent;
-  --tafel-radius: 20px;
-  --tafel-schatten: 0 5px 0 #A9B8CC, 0 16px 30px rgba(20, 30, 50, .38);
+  --tafel-radius: calc(20*var(--e,1px));
+  --tafel-schatten: 0 calc(5*var(--e,1px)) 0 #A9B8CC, 0 calc(16*var(--e,1px)) calc(30*var(--e,1px)) rgba(20, 30, 50, .38);
 
   --haupt-flaeche: linear-gradient(#FFB07A, #FF8A3D 55%, #EE7A30);
   --haupt-text: #1B2233;
   --haupt-rand: 0 solid transparent;
-  --haupt-radius: 999px;
-  --haupt-schatten: inset 0 2px 0 rgba(255, 255, 255, .5), 0 7px 0 #B5541A, 0 16px 30px rgba(20, 30, 50, .4);
-  --haupt-schatten-gedrueckt: inset 0 2px 0 rgba(255, 255, 255, .5), 0 2px 0 #B5541A;
+  --haupt-radius: calc(999*var(--e,1px));
+  --haupt-schatten: inset 0 calc(2*var(--e,1px)) 0 rgba(255, 255, 255, .5), 0 calc(7*var(--e,1px)) 0 #B5541A, 0 calc(16*var(--e,1px)) calc(30*var(--e,1px)) rgba(20, 30, 50, .4);
+  --haupt-schatten-gedrueckt: inset 0 calc(2*var(--e,1px)) 0 rgba(255, 255, 255, .5), 0 calc(2*var(--e,1px)) 0 #B5541A;
 
   --neben-flaeche: rgba(246, 249, 252, .97);
   --neben-text: #1B2233;
   --neben-rand: 0 solid transparent;
-  --neben-radius: 999px;
-  --neben-schatten: 0 4px 0 #A9B8CC, 0 8px 18px rgba(20, 30, 50, .25);
+  --neben-radius: calc(999*var(--e,1px));
+  --neben-schatten: 0 calc(4*var(--e,1px)) 0 #A9B8CC, 0 calc(8*var(--e,1px)) calc(18*var(--e,1px)) rgba(20, 30, 50, .25);
 
   --hud-flaeche: rgba(27, 34, 51, .9);
   --hud-text: #F6F9FC;
   --hud-leise: rgba(246, 249, 252, .8);
-  --hud-rand: 2px solid rgba(246, 249, 252, .45);
+  --hud-rand: calc(2*var(--e,1px)) solid rgba(246, 249, 252, .45);
   --hud-aktiv: #FFB07A;
 
   --start-licht: linear-gradient(90deg, rgba(243, 247, 251, .9) 0, rgba(243, 247, 251, .75) 32%, rgba(243, 247, 251, .3) 48%, rgba(243, 247, 251, 0) 58%);
   --start-licht-hoch: linear-gradient(rgba(243, 247, 251, .86) 0, rgba(243, 247, 251, .55) 26%, rgba(243, 247, 251, 0) 42%);
   --start-text: #1B2233;
-  --start-text-schatten: 0 1px 0 rgba(255, 255, 255, .8);
+  --start-text-schatten: 0 calc(1*var(--e,1px)) 0 rgba(255, 255, 255, .8);
 
   --arbeit-grund: #F2F5F9;
   --arbeit-flaeche: #FFFFFF;
@@ -231,18 +232,19 @@
   --bild-station-hoch: url("../bild/3d/schnitt-hoch-t2.webp");
   --bild-schnitt-quer: url("../bild/3d/schnitt-quer-t2.webp");
   --bild-schnitt-hoch: url("../bild/3d/schnitt-hoch-t2.webp");
-  --bild-karte-ganz: url("../bild/3d/karte-ganz-t2.webp");
-  --bild-karte-3og: url("../bild/3d/karte-3og-t2.webp");
-  --bild-karte-2og: url("../bild/3d/karte-2og-t2.webp");
-  --bild-karte-1og: url("../bild/3d/karte-1og-t2.webp");
-  --bild-karte-eg: url("../bild/3d/karte-eg-t2.webp");
-  --bild-karte-1keller: url("../bild/3d/karte-1keller-t2.webp");
-  --bild-karte-2keller: url("../bild/3d/karte-2keller-t2.webp");
+  --bild-karte-ganz: url("../bild/3d/karte-ganz-t2-h1.webp");
+  --bild-karte-3og: url("../bild/3d/karte-3og-t2-h1.webp");
+  --bild-karte-2og: url("../bild/3d/karte-2og-t2-h1.webp");
+  --bild-karte-1og: url("../bild/3d/karte-1og-t2-h1.webp");
+  --bild-karte-eg: url("../bild/3d/karte-eg-t2-h1.webp");
+  --bild-karte-1keller: url("../bild/3d/karte-1keller-t2-h1.webp");
+  --bild-karte-2keller: url("../bild/3d/karte-2keller-t2-h1.webp");
   --bild-figur: url("../bild/3d/ruprecht.webp");
   --bild-start-lage: 38% 60%;
   --bild-start-lage-hoch: 50% 50%;
-  --bild-start-welt-groesse-hoch: cover;
-  --bild-start-welt-lage-hoch: 50% 50%;
+  /* Winter Handy: Füße auf dem verschneiten Ufer (72–80 % der Bildhöhe, Elbe ab 81 %), nicht an der Wasserkante */
+  --bild-start-welt-groesse-hoch: auto max(112svh, 242vw);
+  --bild-start-welt-lage-hoch: center bottom calc(calc(160*var(--e,1px)) - .23 * max(112svh, 242vw));
   --bild-karte-lage: 50% 45%;
   --bild-station-lage: 50% 40%;
   --bild-gedimmt: rgba(27, 34, 51, .55);
@@ -272,8 +274,8 @@
 }
 
 /* Wartungshinweis aus der Redaktion: klein unter dem Kopf, nur wenn eine Wartung angekündigt ist */
-.wartung-band { position: relative; z-index: 19; margin: 10px 14px 0; padding: 8px 14px; border-radius: 12px; max-width: 640px;
-  background: #FFF4C2; color: #2A1D05; border: 2px solid #8A6A00; font-size: 15px; line-height: 1.4; }
-@media (min-width: 768px) { .wartung-band { margin: 12px 28px 0 calc(var(--schiene-b, 104px) + 28px); } }
+.wartung-band { position: relative; z-index: 19; margin: calc(10*var(--e,1px)) calc(14*var(--e,1px)) 0; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(12*var(--e,1px)); max-width: calc(640*var(--e,1px));
+  background: #FFF4C2; color: #2A1D05; border: calc(2*var(--e,1px)) solid #8A6A00; font-size: calc(15*var(--e,1px)); line-height: 1.4; }
+@media (min-width: 768px) { .wartung-band { margin: calc(12*var(--e,1px)) calc(28*var(--e,1px)) 0 calc(var(--schiene-b, calc(104*var(--e,1px))) + calc(28*var(--e,1px))); } }
 @media (forced-colors: active) { .wartung-band { border-color: CanvasText; } }
 @media print { .wartung-band { display: none; } }

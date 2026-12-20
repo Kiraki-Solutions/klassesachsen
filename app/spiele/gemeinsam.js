@@ -46,6 +46,7 @@ export function stilLaden() {
 const SYMBOLE = {
   laut: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/>',
   stopp: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
   tipp: '<path d="M9.2 17.5h5.6M10.2 20.5h3.6"/><path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.6 1 1.3 1 2.2h5.2c0-.9.3-1.6 1-2.2A6 6 0 0 0 12 3.2z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
@@ -96,7 +97,51 @@ export function rahmen(el, { art, titel, kicker }) {
   const ansage = h('p', { class: 'ms-sr', role: 'status', 'aria-live': 'polite' });
   root.append(feld, kopf, seite, ansage);
   el.append(root);
-  return { root, feld, kopf, kopfLinks, kopfRechts, seite, tafel, sprech, sprechInhalt, leiste, ansage, wirt: el };
+  const r = { root, feld, kopf, kopfLinks, kopfRechts, seite, tafel, sprech, sprechInhalt, leiste, ansage, wirt: el };
+  pauseKnopf(r);
+  return r;
+}
+
+// ---------- Pause: Spiel ruht, Ausflugszeit steht still (spielstand.js zeitPause), Esc oder Knopf geht weiter ----------
+function pauseKnopf(r) {
+  const k = knopf('rund', '', { symbolName: 'pause', label: 'Pause', klasse: 'ms-pause-knopf' });
+  const weiter = knopf('haupt', 'Weiter spielen', { symbolName: 'pfeil', symbolRechts: true });
+  const tafel = h('div', { class: 'ms-pause', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Pause', hidden: true },
+    h('div', { class: 'ms-pause-karte' }, h('h2', { class: 'ms-frage', text: 'Pause' }), h('p', { class: 'ms-satz', text: 'Das Spiel wartet auf euch. Die Zeit läuft nicht weiter.' }), weiter));
+  const zeit = (an) => { const st = window.klasseSachsenSpielstand; if (st && st.zeitPause) st.zeitPause(an); };
+  // Modal heißt: alles außer der Pause-Tafel ist gesperrt, auch Stationszeile, Menü und Fuß (A11Y-043); was schon gesperrt war, bleibt es
+  let gesperrt = [];
+  const sperren = (an) => {
+    if (an) for (let e = tafel; e.parentElement && e !== document.body; e = e.parentElement) for (const s of e.parentElement.children) { if (s !== e && !s.inert && s.tagName !== 'SCRIPT') gesperrt.push(s); }
+    for (const teil of gesperrt) teil.inert = an;
+    if (!an) gesperrt = [];
+  };
+  // Escape schließt, auch wenn der Fokus nach einem Klick auf den Grund nirgends steht; Tab bleibt auf dem einzigen Knopf der Tafel
+  const tasten = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setze(false); }
+    if (e.key === 'Tab') { e.preventDefault(); weiter.focus(); }
+  };
+  const setze = (an) => {
+    if (an === !tafel.hidden) return;
+    tafel.hidden = !an;
+    sperren(an);
+    if (an) document.addEventListener('keydown', tasten, true); else document.removeEventListener('keydown', tasten, true);
+    zeit(an);
+    // Station (Spielbühne): der Pause-Knopf steht im Menü, der Fokus geht dann an den Menüknopf zurück
+    if (an) { stopVorlesen(); weiter.focus(); } else if (k.offsetParent) k.focus(); else (document.querySelector('.sw-menue-knopf') || k).focus();
+  };
+  k.addEventListener('click', () => setze(true));
+  weiter.addEventListener('click', () => setze(false));
+  window.addEventListener('pagehide', () => { if (!tafel.hidden) zeit(false); });
+  r.kopfLinks.append(k);
+  r.root.append(tafel);
+}
+
+// ---------- Zwischenstand je Station im Spielstand: angefangenes Spiel bleibt beim Verlassen erhalten ----------
+export function zwischenstand(daten, wert) {
+  const st = window.klasseSachsenSpielstand;
+  if (!st || !st.zwischen || !daten || !daten.station) return null;
+  return st.zwischen(`${daten.ort || ''}/${daten.station}`, wert);
 }
 
 export function zustand(r, name) {
@@ -126,7 +171,8 @@ export function sprechtafel(r, { frage, saetze = [], kicker, zusatz, kern }) {
 export function werIstDran(r) {
   const text = h('span', { class: 'ms-wer-text' });
   const chip = h('p', { class: 'ms-wer' }, symbol('gruppe'), text);
-  r.kopfRechts.append(chip);
+  // in der Station ist der Spielkopf ins Menü gefaltet: dort steht „Wer ist dran?“ oben auf der Tafel
+  if (r.wirt.closest && r.wirt.closest('.sw-station')) r.seite.prepend(chip); else r.kopfRechts.append(chip);
   return { setze: (t) => { text.textContent = t; }, chip };
 }
 
@@ -142,7 +188,7 @@ export function kinderzahl(daten) {
   return 3;
 }
 
-// ---------- Vorlesen (Gerätestimme im Browser; im Produkt Audiodateien, BK-6.2) mit mitleuchtendem Wort ----------
+// ---------- Vorlesen (Gerätestimme im Browser; im Produkt Audiodateien) mit mitleuchtendem Wort ----------
 let laufend = null;
 
 export function stopVorlesen() {
@@ -263,7 +309,9 @@ export function melden(wirt, item) {
 }
 
 /** Gemeinsamer Zustand „geschafft“: Aufkleber, Name, Feld, zwei Sätze, Vorlesen, Noch mal spielen. */
-export function geschafftKarte(item, aufkleberSvg, { nochmal }) {
+/** `weiter` ({ text, href, hinweis }) kommt von der Station (spielwelt/station.js): nächste Station oder Abschluss des Orts
+ * als Hauptaktion. */
+export function geschafftKarte(item, aufkleberSvg, { nochmal, weiter }) {
   const bild = h('div', { class: 'ms-aufkleber', html: aufkleberSvg });
   const saetze = h('div', { class: 'ms-item-saetze' }, ...item.saetze.map((t) => h('p', { text: t })));
   const titel = h('h3', { class: 'ms-item-name', text: item.name });
@@ -274,10 +322,16 @@ export function geschafftKarte(item, aufkleberSvg, { nochmal }) {
   const karte = h('div', { class: 'ms-item' }, bild, text);
   text.prepend(vorleseKnopf(() => text, 'Text zum Fundstück vorlesen'));
   const wieder = knopf('neben', 'Noch mal spielen', { symbolName: 'nochmal', on: { click: nochmal } });
-  return { karte, bild, wieder };
+  let weiterKnopf = null;
+  if (weiter && weiter.href && weiter.text) {
+    weiterKnopf = h('a', { class: 'ms-haupt', href: weiter.href, 'data-hauptaktion': true },
+      h('span', { class: 'ms-knopf-text', text: weiter.text }), symbol('pfeil'));
+    if (weiter.hinweis) text.append(h('p', { class: 'ms-item-weiter', text: weiter.hinweis }));
+  }
+  return { karte, bild, wieder, weiter: weiterKnopf };
 }
 
-// ---------- Sprache: Standard oder einfache Sprache (LV Z. 746) ----------
+// ---------- Sprache: Standard oder einfache Sprache ----------
 /** „einfach“, wenn die Station es übergibt, die Seite es setzt (html data-sprache) oder die Einstellung es speichert. */
 export function sprache(daten) {
   if (daten && (daten.sprache === 'einfach' || daten.einfach === true)) return 'einfach';
@@ -341,12 +395,17 @@ export function lageSetzen(r) {
 
 /** Freie Spielfläche in px relativ zum Spiel, nie unter Kopf, Tafel oder Leiste. Quer: rechts neben der Seite.
  *  Hoch: zwischen Kopf und der Seite, die als Karte unten liegt. */
-export function freieFlaeche(r, rand = 12) {
+export function freieFlaeche(r, rand = 12, minFeld = 260) {
+  // Hoch (Handy): das Spielfeld bekommt mindestens minFeld px; reicht die Höhe nicht, wächst das Spiel und die Station rollt
+  // (Plan 54 px, Ziele übereinander). Die Höhe wird jedes Mal ganz neu gerechnet (Kopf + Feld + Karte),
+  // nie aufaddiert: so bleibt nichts von einer Messung ohne geladenen Stil oder vor dem Drehen stehen.
   const lage = lageSetzen(r);
   const rr = r.root.getBoundingClientRect();
   // Zu voll (hoch: Seite über gut die Hälfte; quer: Spalte müsste rollen) → erst enger setzen („eng“), dann nur Kernsätze („ja“).
   // Gemessen wird immer von vorn, damit nichts pendelt.
-  const zuVoll = () => (lage === 'hoch' ? r.seite.scrollHeight > rr.height * 0.56 : r.seite.scrollHeight > r.seite.clientHeight + 1);
+  // Hoch zählt die sichtbare Höhe (Fenster ohne Seitenkopf und Spielleiste), nicht die gewachsene Spielhöhe
+  const sichtH = Math.min(rr.height, Math.max(320, window.innerHeight - 190));
+  const zuVoll = () => (lage === 'hoch' ? r.seite.scrollHeight > sichtH * 0.5 : r.seite.scrollHeight > r.seite.clientHeight + 1);
   delete r.root.dataset.knapp;
   if (zuVoll()) {
     r.root.dataset.knapp = 'eng';
@@ -354,10 +413,38 @@ export function freieFlaeche(r, rand = 12) {
   }
   const seite = r.seite.getBoundingClientRect();
   const kopf = r.kopf.getBoundingClientRect();
-  const oben = (kopf.height ? kopf.bottom - rr.top : 0) + rand;
+  let oben = (kopf.height ? kopf.bottom - rr.top : 0) + rand;
+  // Station (Bühne): auch die Stationszeile oben liegt über der Szene, nichts darf darunter rutschen
+  // (--ms-kopf-top: Höhe der Stationszeile; gilt auch, wenn die Spielknöpfe darunter ausgeblendet sind, z. B. beim Fundstück)
+  // gemessen statt gelesen: der Wert ist calc(… * var(--e)) und wächst ab 1440 px mit dem Fenster
+  const kopfProbe = document.createElement('div');
+  kopfProbe.style.cssText = 'position:absolute;visibility:hidden;width:0;height:var(--ms-kopf-top, 0px)';
+  r.root.appendChild(kopfProbe);
+  const kopfTop = kopfProbe.getBoundingClientRect().height || 0;
+  kopfProbe.remove();
+  if (kopfTop) oben = Math.max(oben, kopfTop + rand);
   // Quer steht die Seite rechts (Spielfeld links groß, Aufgabe rechts); steht sie links, liegt die Fläche rechts daneben
+  if (lage === 'quer' && r.root.style.minHeight) { r.root.style.minHeight = ''; r.wirt.style.minHeight = ''; }
+  // Quer mit Bodenleiste (Schätzfrage): Leiste unten über fast die ganze Breite, die Fläche liegt darüber
+  // Auch auf sehr breiten Schirmen (2560 px), wo die Leiste schmaler als die halbe Breite ist: liegt sie in der unteren Hälfte, ist es
+  // eine Bodenleiste, nie eine Spalte (Schacht am rechten Rand)
+  if (lage === 'quer' && (seite.width > rr.width * 0.55 || seite.top - rr.top > rr.height * 0.5)) return { lage, oben, unten: seite.top - rr.top - rand, links: rand, rechts: rr.width - rand, W: rr.width, H: rr.height, boden: true };
   if (lage === 'quer' && seite.left - rr.left > rr.width / 2) return { lage, oben, unten: rr.height - rand, links: rand, rechts: seite.left - rr.left - rand - 4, W: rr.width, H: rr.height };
   if (lage === 'quer') return { lage, oben, unten: rr.height - rand, links: seite.right - rr.left + rand + 4, rechts: rr.width - rand, W: rr.width, H: rr.height };
+  // Bühne der Station: das Spiel füllt genau die Fläche zwischen Kopf und Leiste und wächst nie darüber hinaus,
+  // sonst rollte die Station und Stationszeile oder Hauptknopf lägen außerhalb
+  if (minFeld && r.wirt.closest && r.wirt.closest('.sw-station')) minFeld = 0;
+  if (minFeld) {
+    // Passt alles in die sichtbare Höhe (Fenster ohne Seitenkopf, Ortszeile, Spielleiste ≈ 230 px), sonst bis 220 px herunter
+    const karte = rr.bottom - seite.top;
+    const passend = Math.max(320, window.innerHeight - 230) - oben - rand - karte;
+    const feldMin = Math.max(Math.min(minFeld, passend), Math.min(minFeld, 220));
+    const noetig = `${Math.ceil(oben + feldMin + rand + karte)}px`;
+    if (r.root.style.minHeight !== noetig) {
+      r.root.style.minHeight = noetig; r.wirt.style.minHeight = noetig;
+      return freieFlaeche(r, rand, 0);
+    }
+  }
   return { lage, oben, unten: seite.top - rr.top - rand, links: rand, rechts: rr.width - rand, W: rr.width, H: rr.height };
 }
 

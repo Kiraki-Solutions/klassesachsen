@@ -126,6 +126,10 @@
       if (w.length < 12) return 'Mindestens 12 Namen eintragen, mit Komma getrennt. Jetzt: ' + w.length + '.';
       if (w.some(function (x) { return x.length > 16; })) return 'Jeder Name höchstens 16 Zeichen.';
     }
+    if (a('data-max-woerter')) {
+      var zahlW = v.split(/\s+/).length, maxW = Number(a('data-max-woerter'));
+      if (zahlW > maxW) return 'Kürzen: höchstens ' + (maxW === 5 ? 'fünf' : maxW) + ' Wörter, jetzt ' + zahlW + '.';
+    }
     if (a('data-zaehler') && v.length > Number(a('data-zaehler'))) return labelText(el) + ': höchstens ' + a('data-zaehler') + ' Zeichen.';
     if (a('data-ampel') && window.klasseSachsenAmpel && window.klasseSachsenAmpel.stufe(v, a('data-ampel')) === 'rot')
       return '„' + labelText(el) + '“ ist zu schwer zu lesen. Kürzen, bis die Ampel nicht mehr rot ist.';
@@ -144,6 +148,7 @@
       if (el.type === 'radio') { if (gruppen[el.name]) return; gruppen[el.name] = 1; }
       VW.feldOk(el);
       var text = pruefeFeld(el, form);
+      if (text && el.closest('[data-entwurf]')) return; // unfertiger Entwurf hält den Ort nicht auf, er bleibt Entwurf (VW.offeneEntwuerfe)
       if (text) { VW.feldFehler(el, text); fehler.push({ el: el, text: text }); }
     });
     var liste = $('.vw-fehlerliste', form);
@@ -154,12 +159,21 @@
     document.title = 'Fehler: ' + TITEL;
     if (liste) {
       $('[data-fehler-titel]', liste).textContent = fehler.length === 1 ? 'Eine Angabe fehlt oder passt nicht' : fehler.length + ' Angaben fehlen oder passen nicht';
-      $('[data-fehler-punkte]', liste).innerHTML = fehler.map(function (f) {
+      $('[data-fehler-punkte]', liste).innerHTML = fehler.map(function (f, i) {
+        if (!f.el.id) f.el.id = 'feld-' + (f.el.name || 'angabe') + '-' + i;
         return '<li><a href="#' + (f.el.id || '') + '" data-zu-feld="' + (f.el.id || '') + '">' + esc(f.text) + '</a></li>';
       }).join('');
       liste.hidden = false; liste.focus();
     } else fehler[0].el.focus();
     return false;
+  };
+
+  /** Entwürfe (Minispiele) mit offenen Angaben: [{ spiel, titel, felder: [Feldname] }] */
+  VW.offeneEntwuerfe = function (form) {
+    return $$('[data-entwurf]', form).map(function (d) {
+      return { spiel: d.getAttribute('data-spiel'), titel: ($('[data-v="titel"]', d) || {}).value || 'Ohne Titel',
+        felder: felderVon(form).filter(function (el) { return d.contains(el) && pruefeFeld(el, form); }).map(labelText) };
+    }).filter(function (x) { return x.felder.length; });
   };
 
   document.addEventListener('submit', function (e) {

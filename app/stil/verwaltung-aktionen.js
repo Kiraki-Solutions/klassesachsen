@@ -1,6 +1,6 @@
 /* klasseSachsen · Arbeitsansichten, Aktionen je Ansicht: Zeitwahl und Laden für den Ausflug, Gruppen und Codes, Bildbeiträge
-   löschen, Ort bearbeiten mit Gerätevorschau, Import, Items, Gestaltung, Archiv, Betrieb, Rollen, Auswertung.
-   Baut auf verwaltung.js (window.klasseSachsenVw). Speichert nur im Browser (localStorage „klassesachsen-redaktion“). */
+   löschen, Ort anlegen, Import, Items, Gestaltung, Archiv, Betrieb, Rollen, Auswertung. Ort bearbeiten: verwaltung-ort.js.
+   Baut auf verwaltung.js (window.klasseSachsenVw). Speichert nur im Browser (localStorage). */
 (function () {
   'use strict';
   var VW = window.klasseSachsenVw;
@@ -9,7 +9,7 @@
   var ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var heute = function () { return new Date().toISOString().slice(0, 10); };
   var zustandPill = function (z, text) { return '<span class="vw-zustand" data-zustand="' + z + '">' + esc(text) + '</span>'; };
-  var navZahl = function (href, n) { var z = $('.vw-seitenleiste a[href="' + href + '"] .vw-zahl > span[aria-hidden]'); if (z) z.textContent = n; };
+  var navZahl = function (href, n) { var a = $('.vw-seitenleiste a[href="' + href + '"]'), z = a && ($('.vw-zahl > span[aria-hidden]', a) || $('.vw-zahl', a)); if (z) z.textContent = n; if (a && a.hasAttribute('aria-label')) a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/\d+/, n)); };
 
   /* ---------- Lehrkraft: Zeitrahmen (Pläne blendet CSS über :has um), Adresse ?zeit= ---------- */
   var zeitRadios = $$('input[data-zeitwahl]');
@@ -20,7 +20,7 @@
       '<div class="vw-zeitbalken" role="img" aria-label="' + esc(d.label) + '"><span class="t-spiel" style="width:' + b[0] / 10 + '%"></span><span class="t-rest" style="width:' + b[1] / 10 + '%"></span><span class="t-puffer" style="width:' + b[2] / 10 + '%"></span></div>' +
       '<ol class="vw-ablauf">' + d.schritte.map(function (x) {
         return '<li class="vw-schritt' + (x.art === 'spiel' ? ' vw-schritt--spiel' : x.art === 'rest' ? ' vw-schritt--rest' : '') + '" data-art="' + x.art + '"><span class="vw-zeit">' + x.zeit + '</span>' +
-          '<span class="vw-schritt-bild' + (x.bild.indexOf('<img') === 0 ? '' : ' vw-schritt-symbol') + '">' + x.bild + '</span><div><p class="vw-schritt-titel">' + esc(x.titel) + '</p><p class="vw-leise">' + esc(x.satz) + '</p></div><span class="vw-dauer">' + x.dauer + ' Min.</span></li>';
+          '<span class="vw-schritt-bild' + (x.bild.indexOf('<img') === 0 ? '' : ' vw-schritt-symbol') + '">' + x.bild + '</span><div><p class="vw-schritt-titel">' + esc(x.titel) + '</p><p class="vw-leise">' + esc(x.satz) + '</p>' + (x.vorher ? '<p class="vw-leise vw-vorher">' + esc(x.vorher) + '</p>' : '') + '</div><span class="vw-dauer">' + x.dauer + ' Min.</span></li>';
       }).join('') + '</ol></div>';
   };
   if (zeitRadios.length) {
@@ -107,14 +107,64 @@
     zeigen(false); k.addEventListener('click', function () { zeigen(k.getAttribute('aria-pressed') !== 'true'); });
   });
 
+  /* ---------- Lehrkraft: eingegebene Klasse überall (Kopf, Druckblatt, Löschen) und nach dem Neuladen erhalten
+     (Durchlauf 17.12.2026b, Schritt 3; localStorage „klassesachsen-klasse“) ---------- */
+  (function klasseMerken() {
+    if (!/lehrkraft/.test(window.location.pathname)) return;
+    var SCHLUESSEL = 'klassesachsen-klasse', aktuell = '7b', gespeichert = null;
+    try { gespeichert = window.localStorage.getItem(SCHLUESSEL); } catch (fehler) { gespeichert = null; }
+    var muster = function (w) { return new RegExp('(Klasse:? )' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\wäöüß])', 'g'); };
+    function setzen(neu) {
+      neu = neu.trim();
+      if (!neu || neu === aktuell) return;
+      var lauf = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), knoten, alle = [];
+      while ((knoten = lauf.nextNode())) alle.push(knoten);
+      alle.forEach(function (k) { var n = k.nodeValue.replace(muster(aktuell), '$1' + neu); if (n !== k.nodeValue) k.nodeValue = n; });
+      $$('[data-erfolg], [data-gleich-fehler]').forEach(function (el) {
+        ['data-erfolg', 'data-gleich-fehler'].forEach(function (a) { var v = el.getAttribute(a); if (v) el.setAttribute(a, v.replace(muster(aktuell), '$1' + neu)); });
+      });
+      $$('[data-gleich]').forEach(function (el) { if (el.getAttribute('data-gleich').toLowerCase() === aktuell.toLowerCase()) el.setAttribute('data-gleich', neu); });
+      aktuell = neu;
+    }
+    var feld = document.getElementById('klasse');
+    if (gespeichert) { setzen(gespeichert); if (feld) feld.value = gespeichert; }
+    if (feld) feld.addEventListener('input', function () {
+      var v = feld.value.trim();
+      if (!v) return;
+      try { window.localStorage.setItem(SCHLUESSEL, v); } catch (fehler) { VW.ansagen('Speichern geht gerade nicht.'); }
+      setzen(v);
+    });
+  })();
+
   /* ---------- Lehrkraft: Bildbeiträge einzeln löschen, Klasse löschen ---------- */
   var liste = $('[data-beitraege]');
   if (liste) {
     var dlg = $('#loeschen-dialog'), aktuell = null;
+    /* Eben am Gruppengerät freigegebenes Bild (bildbeitrag/freigabe.js speichert eine Vorschau auf dem Gerät) steht vorn in der
+       Liste (Durchlauf 17.12.2026b, Schritt 9) */
+    (function eigenesBild() {
+      var e = null;
+      try { e = JSON.parse(window.localStorage.getItem('klassesachsen-beitrag-lehrkraft') || 'null'); } catch (fehler) { e = null; }
+      if (!e || !e.bild || !/^data:image\//.test(e.bild)) return;
+      var name = e.team ? 'Gruppe ' + e.team : 'Eure Gruppe', d = new Date(e.zeit || Date.now());
+      var zeit = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      var li = document.createElement('li');
+      li.className = 'vw-karte vw-beitrag'; li.setAttribute('data-beitrag', 'eigen'); li.setAttribute('data-beitrag-eigen', '');
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var bild = '<img class="vw-beitragsbild" src="' + e.bild + '" width="640" height="640" alt="Bildbeitrag der ' + esc(name) + '" decoding="async">';
+      li.innerHTML = bild + '<div class="vw-beitrag-text"><p class="vw-beitrag-titel">' + esc(name) + '</p><p class="vw-leise">Freigegeben heute, ' + zeit + ' · 6 von 6 Feldern</p></div>'
+        + '<div class="vw-beitrag-aktionen"><button type="button" class="vw-knopf" data-dialog-auf="ansehen-eigen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-auge"/></svg><span>Ansehen</span></button>'
+        + '<button type="button" class="vw-knopf vw-knopf--gefahr" data-loeschen-auf="eigen" data-name="' + esc(name) + '"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-muell"/></svg><span>Löschen</span></button></div>'
+        + '<dialog class="vw-dialog" id="ansehen-eigen" aria-labelledby="ansehen-eigen-titel"><div class="vw-dialog-kopf"><h2 id="ansehen-eigen-titel">Bildbeitrag der ' + esc(name) + '</h2>'
+        + '<button type="button" class="vw-rund" data-dialog-zu aria-label="Schließen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-zu"/></svg></button></div>'
+        + '<div class="vw-dialog-inhalt">' + bild + '</div></dialog>';
+      liste.insertBefore(li, liste.firstChild);
+    })();
     var zaehlen = function () {
       var n = $$('[data-beitrag]', liste).length; $('[data-beitrag-zahl]').textContent = n; navZahl('lehrkraft-freigabe.html', n);
       $('[data-leer]').hidden = n > 0; liste.hidden = n === 0;
     };
+    if ($('[data-beitrag-eigen]', liste)) zaehlen();
     liste.addEventListener('click', function (e) {
       var k = e.target.closest('[data-loeschen-auf]'); if (!k) return;
       aktuell = k.closest('[data-beitrag]');
@@ -124,6 +174,7 @@
     $('[data-loeschen-ja]', dlg).addEventListener('click', function () {
       if (!aktuell) return;
       var name = $('[data-loeschen-auf]', aktuell).getAttribute('data-name'), naechste = aktuell.nextElementSibling || aktuell.previousElementSibling;
+      if (aktuell.hasAttribute('data-beitrag-eigen')) { try { window.localStorage.removeItem('klassesachsen-beitrag-lehrkraft'); } catch (fehler) { VW.ansagen('Speichern geht gerade nicht.'); } }
       aktuell.remove(); aktuell = null; VW.dialogZu(dlg); zaehlen();
       VW.meldung('Gelöscht: Bildbeitrag der ' + name + '. Er ist nicht mehr gespeichert.');
       if (naechste) { var z = $('[data-loeschen-auf]', naechste); if (z) z.focus(); }
@@ -131,60 +182,7 @@
     A['klasse-loeschen'] = function (form) { $$('[data-beitrag]', liste).forEach(function (b) { b.remove(); }); zaehlen(); form.reset(); };
   }
 
-  /* ---------- Redaktion: Ort bearbeiten, Felder neben der Gerätevorschau ---------- */
-  var editor = $('[data-editor]');
-  if (editor) {
-    if (matchMedia('(max-width: 1099px)').matches) editor.setAttribute('data-ansicht', 'felder');
-    var pOrt = $('[data-vorschau-panel="ort"]'), pSpiel = $('[data-vorschau-panel="spiel"]'), fassung = 'standard', spiel = null;
-    var ortFuellen = function () {
-      $$('[data-vorschau-text]', pOrt).forEach(function (el) {
-        var k = fassung === 'einfach' && el.getAttribute('data-vorschau-einfach') ? el.getAttribute('data-vorschau-einfach') : el.getAttribute('data-vorschau-text');
-        var f = document.getElementById(k); if (f) el.textContent = f.value;
-      });
-    };
-    var spielFuellen = function () {
-      if (!spiel) return;
-      var w = function (k) { var el = $('[data-v="' + k + '"]', spiel); return el ? el.value : ''; };
-      var setz = function (k, t) { $('[data-vorschau-spiel="' + k + '"]', pSpiel).textContent = t; };
-      setz('format', w('format')); setz('titel', w('titel')); setz('aufgabe', fassung === 'einfach' ? w('einfach') : w('aufgabe')); setz('aufloesung', w('aufloesung'));
-      $('[data-v-anzeige="titel"]', spiel).textContent = w('titel');
-      var s = $('[data-v="item"]', spiel), img = $('[data-vorschau-spiel="item-bild"]', pSpiel);
-      if (s && s.value) { img.src = 'bildbeitrag/items/' + s.value + '.webp'; img.hidden = false; setz('item', 'Fundstück: ' + s.options[s.selectedIndex].text.replace(/\s*\(.*\)$/, '')); }
-      else { img.hidden = true; setz('item', 'Noch kein Fundstück gewählt'); }
-    };
-    var ortZeigen = function () { spiel = null; pOrt.hidden = false; pSpiel.hidden = true; ortFuellen(); };
-    var spielZeigen = function (d) { spiel = d; pOrt.hidden = true; pSpiel.hidden = false; spielFuellen(); };
-    var mit = function (e) {
-      var d = e.target.closest('[data-spiel]');
-      if (d) { if (spiel !== d) spielZeigen(d); else spielFuellen(); }
-      else if (e.target.closest('[data-vorschau-gruppe="ort"]')) { if (spiel) ortZeigen(); else ortFuellen(); }
-    };
-    editor.addEventListener('input', mit); editor.addEventListener('change', mit); editor.addEventListener('focusin', mit);
-    $$('details[data-spiel]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) spielZeigen(d); }); });
-    $$('[data-fassung]').forEach(function (k) { k.addEventListener('vw-wahl', function () { fassung = k.getAttribute('data-fassung'); if (spiel) spielFuellen(); else ortFuellen(); }); });
-    $$('[data-editor-ansicht]').forEach(function (k) { k.addEventListener('vw-wahl', function () { editor.setAttribute('data-ansicht', k.getAttribute('data-editor-ansicht')); }); });
-    var ziel = location.hash && document.getElementById(location.hash.slice(1));
-    if (ziel && ziel.tagName === 'DETAILS') { ziel.open = true; spielZeigen(ziel); setTimeout(function () { ziel.scrollIntoView({ block: 'start' }); }, 0); }
-    else if (ziel) setTimeout(function () { ziel.scrollIntoView({ block: 'center' }); ziel.focus(); }, 0);
-    $$('[data-vorlesen]').forEach(function (k) {
-      k.addEventListener('click', function () {
-        if (!('speechSynthesis' in window)) { VW.meldung('Dieses Gerät hat keine Vorlese-Stimme.', 'fehler'); return; }
-        var u = new SpeechSynthesisUtterance(document.getElementById(k.getAttribute('data-vorlesen')).value); u.lang = 'de-DE';
-        speechSynthesis.cancel(); speechSynthesis.speak(u); VW.ansagen('Vorlese-Probe läuft');
-      });
-    });
-  }
-  $$('[data-entwurf-speichern]').forEach(function (k) {
-    k.addEventListener('click', function () { VW.meldung('Entwurf gespeichert, heute ' + VW.jetzt() + '. Gruppen spielen weiter die live-Fassung.'); });
-  });
-  A.veroeffentlichen = function (form) {
-    $$('.vw-spiel summary .vw-zustand').forEach(function (z) { z.outerHTML = zustandPill('live', 'Live'); });
-    try {
-      localStorage.setItem('klassesachsen-redaktion', JSON.stringify({ ort: form.getAttribute('data-ort'), name: $('#ort-name').value, satz: $('#ort-satz').value,
-        einfach: $('#ort-einfach').value, zeit: Number($('#ort-zeit').value), stand: new Date().toISOString() }));
-    } catch (fehler) { return 'Veröffentlicht. Dieser Browser speichert nichts, darum zeigt die Spielansicht weiter die vorige Fassung.'; }
-    return null;
-  };
+  /* ---------- Redaktion: Bild ersetzen (Ort, Gestaltung, Items); Ort bearbeiten: verwaltung-ort.js ---------- */
   $$('[data-bild-datei]').forEach(function (input) {
     input.addEventListener('change', function () {
       var r = VW.dateiPruefen(input), feld = input.closest('[data-feld]') || input.closest('.vw-karte'), st = feld && $('[data-bild-stand]', feld);
@@ -336,15 +334,70 @@
       sperrenSetzen(sKarte, true); VW.dialogZu(sDlg); VW.meldung('Gesperrt: ' + sKarte.getAttribute('data-archiv') + '. Die Sperre steht im Protokoll.');
     });
   }
+  // Bauplan aus der Feldliste im Detaildialog (das Bild trägt seit dem Umbau alt statt aria-label)
   var beitragJson = function (karte) {
-    return { kennung: karte.getAttribute('data-archiv'), ort: karte.getAttribute('data-filter-ort'), galerie: karte.getAttribute('data-filter-galerie') === 'ja',
-      bauplan: ($('.vw-beitragsbild', karte).getAttribute('aria-label').split(': ')[1] || '').split(', ').filter(Boolean) };
+    var id = karte.getAttribute('data-archiv'), dlg = document.getElementById('d-' + id), bild = $('.vw-beitragsbild', karte);
+    return { kennung: id, ort: karte.getAttribute('data-filter-ort'), galerie: karte.getAttribute('data-filter-galerie') === 'ja',
+      bild: 'bilder/' + id + '.png', quelle: bild ? bild.getAttribute('src') : null,
+      bauplan: dlg ? $$('.vw-feldliste li', dlg).map(function (li) { return { feld: $('.vw-leise', li).textContent, item: $('b', li).textContent }; }) : [] };
+  };
+  /* Archiv (ZIP, ohne Kompression) mit JSON und PNG-Bildern, ohne Zusatzpaket */
+  var CRC = []; (function () { for (var n = 0; n < 256; n++) { var c = n; for (var j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } })();
+  var crc32 = function (b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  var zipBlob = function (dateien) {
+    var enc = new TextEncoder(), teile = [], zentral = [], pos = 0, zgr = 0, d = new Date();
+    var zeit = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), datum = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    dateien.forEach(function (f) {
+      var n = enc.encode(f.name), crc = crc32(f.daten), l = f.daten.length, k = new DataView(new ArrayBuffer(30)), z = new DataView(new ArrayBuffer(46));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [10, zeit, 2], [12, datum, 2], [14, crc, 4], [18, l, 4], [22, l, 4], [26, n.length, 2]]
+        .forEach(function (x) { k['setUint' + x[2] * 8](x[0], x[1], true); });
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [12, zeit, 2], [14, datum, 2], [16, crc, 4], [20, l, 4], [24, l, 4], [28, n.length, 2], [42, pos, 4]]
+        .forEach(function (x) { z['setUint' + x[2] * 8](x[0], x[1], true); });
+      teile.push(new Uint8Array(k.buffer), n, f.daten); zentral.push(new Uint8Array(z.buffer), n);
+      pos += 30 + n.length + l; zgr += 46 + n.length;
+    });
+    var e = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [8, dateien.length, 2], [10, dateien.length, 2], [12, zgr, 4], [16, pos, 4]].forEach(function (x) { e['setUint' + x[2] * 8](x[0], x[1], true); });
+    return new Blob(teile.concat(zentral, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  };
+  var alsPng = function (src) {
+    return new Promise(function (ok, nein) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(function (b) { if (!b) { nein(new Error('PNG')); return; } b.arrayBuffer().then(function (a) { ok(new Uint8Array(a)); }, nein); }, 'image/png');
+      };
+      img.onerror = function () { nein(new Error(src)); };
+      img.src = src;
+    });
+  };
+  var bildArchiv = function (knopf, name, json, eintraege) {
+    knopf.disabled = true; VW.meldung('Archiv wird erstellt: ' + eintraege.length + ' Bilder als PNG und JSON …');
+    Promise.all(eintraege.map(function (x) { return alsPng(x.quelle); })).then(function (pngs) {
+      var enc = new TextEncoder(), dateien = [{ name: 'bildbeitraege.json', daten: enc.encode(JSON.stringify(json, null, 2)) }];
+      pngs.forEach(function (p, i) { dateien.push({ name: eintraege[i].bild, daten: p }); });
+      VW.herunterladen(name, zipBlob(dateien), 'application/zip');
+      VW.meldung('Export erstellt: ' + name + ' mit ' + pngs.length + ' Bildern (PNG) und bildbeitraege.json.');
+    }).catch(function () { VW.meldung('Export nicht möglich: Ein Bild ließ sich nicht laden. Bitte erneut versuchen.', 'fehler'); })
+      .then(function () { knopf.disabled = false; });
   };
   document.addEventListener('click', function (e) {
     var k = e.target.closest('[data-export]'); if (!k) return;
     var art = k.getAttribute('data-export'), name, inhalt, typ = 'application/json';
-    if (art === 'gesamt') { name = 'klassesachsen-bildbeitraege-' + heute() + '.json'; inhalt = JSON.stringify($$('[data-archiv]').map(beitragJson), null, 2); }
-    else if (art === 'einzeln') { var id = k.getAttribute('data-kennung'); name = id + '.json'; inhalt = JSON.stringify(beitragJson($('[data-archiv="' + id + '"]')), null, 2); }
+    if (art === 'gesamt') {
+      var liste = $$('[data-archiv]').map(beitragJson);
+      bildArchiv(k, 'klassesachsen-bildbeitraege-' + heute() + '.zip',
+        { art: 'Bildbeiträge', stand: heute(), daten: liste.map(function (b) { var x = Object.assign({}, b); delete x.quelle; return x; }) }, liste);
+      return;
+    }
+    if (k.getAttribute('data-name') === 'Bildbeiträge') {
+      var alleB = {}; try { alleB = JSON.parse(($('#vw-exportdaten') || {}).textContent || '{}'); } catch (fehler) { alleB = {}; }
+      var eintr = (alleB['Bildbeiträge'] || []).map(function (b) { return { quelle: b.bild, bild: 'bilder/' + b.kennung + '.png' }; });
+      bildArchiv(k, 'klassesachsen-bildbeitraege-' + heute() + '.zip',
+        { art: 'Bildbeiträge', stand: heute(), daten: (alleB['Bildbeiträge'] || []).map(function (b) { var x = Object.assign({}, b); x.bild = 'bilder/' + b.kennung + '.png'; return x; }) }, eintr);
+      return;
+    }
+    if (art === 'einzeln') { var id = k.getAttribute('data-kennung'); name = id + '.json'; var bj = beitragJson($('[data-archiv="' + id + '"]')); delete bj.quelle; delete bj.bild; inhalt = JSON.stringify(bj, null, 2); }
     else if (art === 'auswertung') {
       typ = 'text/csv'; name = 'klassesachsen-auswertung-' + heute() + '.csv';
       inhalt = 'minispiel;gestartet;beendet;abschluss;dauer_min\n' + $$('.vw-auswertung tbody tr').filter(function (tr) { return !tr.hidden; }).map(function (tr) {
@@ -386,7 +439,7 @@
   };
   A.frist = function (form) {
     var w = $('#frist-gruppen', form).value;
-    $('[data-protokoll]', form).insertAdjacentHTML('afterbegin', '<li><span class="vw-zeit">heute, ' + VW.jetzt() + '</span><span>Löschfrist Gruppendaten auf ' + w + ' Wochen nach der Quest gesetzt.</span></li>');
+    $('[data-protokoll]', form).insertAdjacentHTML('afterbegin', '<li><span class="vw-zeit">heute, ' + VW.jetzt() + '</span><span>Löschfrist Gruppendaten auf ' + w + ' Wochen nach der letzten Quest gesetzt.</span></li>');
     return null;
   };
 
@@ -395,12 +448,16 @@
     var g = { figur: ($('#figur-name', form) || {}).value ? $('#figur-name', form).value.trim() : 'Ruprecht', stand: new Date().toISOString() };
     var logo = $$('input[data-bild-datei]', form).filter(function (i) { return i.datenUrl && /svg|png/.test(i.getAttribute('accept') || '') && !/webp/.test(i.getAttribute('accept') || ''); })[0];
     if (logo) g.logo = logo.datenUrl;
+    // Kontakt bei Störungen: Mail und Telefon stehen danach in der Hilfe der App (stil/erscheinungsbild.js)
+    var kMail = $('#kontakt-mail', form), kTel = $('#kontakt-tel', form);
+    if (kMail && kMail.value.trim()) g.mail = kMail.value.trim();
+    if (kTel) g.tel = kTel.value.trim();
     try {
       var alt = JSON.parse(localStorage.getItem('klassesachsen-gestaltung') || 'null');
       if (!g.logo && alt && alt.logo) g.logo = alt.logo;
       localStorage.setItem('klassesachsen-gestaltung', JSON.stringify(g));
     } catch (fehler) { return 'Veröffentlicht. Dieser Browser speichert nichts, darum zeigt die App weiter den vorigen Stand.'; }
-    return 'Erscheinungsbild veröffentlicht. Die App zeigt „' + g.figur + '“' + (g.logo ? ' und das neue Logo' : '') + ' ab dem nächsten Öffnen.';
+    return 'Erscheinungsbild veröffentlicht. Die App zeigt „' + g.figur + '“' + (g.logo ? ' und das neue Logo' : '') + (g.tel ? ', in der Hilfe Telefon ' + g.tel : '') + ' ab dem nächsten Öffnen.';
   };
 
   // Lehrkraft: Schullogin als vorbereitete Schnittstelle

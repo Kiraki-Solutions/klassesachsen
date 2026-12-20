@@ -29,9 +29,13 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { scope: './' }).then(function () {
       return navigator.serviceWorker.ready;
-    }).then(function () {
-      html.setAttribute('data-offline-bereit', 'ja');
-      anzeigen();
+    }).then(function (anmeldung) {
+      var kanal = new MessageChannel();
+      kanal.port1.onmessage = function (e) {
+        html.setAttribute('data-offline-bereit', e.data.fehlt === 0 ? 'ja' : 'nein');
+        anzeigen();
+      };
+      anmeldung.active.postMessage('kern-pruefen', [kanal.port2]);
     }).catch(function (grund) {
       html.setAttribute('data-offline-bereit', 'nein');
       if (window.console) window.console.warn('Service Worker', grund);

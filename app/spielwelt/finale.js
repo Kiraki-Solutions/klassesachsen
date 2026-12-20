@@ -1,11 +1,11 @@
-/* klasseSachsen · Sperre Bildbeitrag bis zum Abschluss der finalen Quest (LV 09.12. Z. 711: „Ein Bildbeitrag kann nur nach
-   Abschluss der finalen Quest erstellt werden“). Finale Quest = alle Stationen der Albrechtsburg (spielwelt/daten.mjs FINALE_ORT).
+/* klasseSachsen · Sperre Bildbeitrag bis zum Abschluss der finalen Quest. Finale Quest = alle Stationen der Albrechtsburg
+   (spielwelt/daten.mjs FINALE_ORT).
    Läuft blockierend im Kopf jeder Seite: setzt <html data-finale="geschafft|laeuft"> vor dem ersten Zeichnen (nichts blitzt auf),
    die Stile in stil/rahmen.css blenden danach Sperre oder Bildbeitrag ein. Nach dem Laden füllt es Hinweise und Wege:
-     [data-finale-rest]   „noch 1: Grubenschacht“          [data-finale-zahl]  „4 von 5“
-     [data-finale-weg]    Adresse zur ersten offenen Station [data-finale-ziel]  Name dieser Station
-     [data-finale-liste]  Stationen mit Haken               [data-finale-tor]   Navigationspunkt Bildbeitrag (Schloss solange gesperrt)
-     [data-finale-neben]  Hauptknopf wird Nebenknopf, sobald geschafft
+     [data-finale-rest] „noch 1: Grubenschacht“ [data-finale-zahl] „4 von 5“
+     [data-finale-weg] Adresse zur ersten offenen Station [data-finale-ziel] Name dieser Station
+     [data-finale-liste] Stationen mit Haken [data-finale-tor] Navigationspunkt Bildbeitrag (Schloss solange gesperrt)
+     [data-finale-neben] Hauptknopf wird Nebenknopf, sobald geschafft
      [data-finale-sprung] Demo-Schublade: finale Quest abgeschlossen (nur Jury)
    Spielstand: localStorage „klassesachsen-spielstand“ (spielwelt/spielstand.js, Fassung 3); ohne Eintrag gilt der Beispielstand.
    Die Daten zwischen den Marken trägt _quelle/spielwelt/seiten.mjs ein, nicht von Hand ändern. */
@@ -17,6 +17,8 @@
   function gespielt() {
     try {
       var st = JSON.parse(window.localStorage.getItem('klassesachsen-spielstand') || 'null');
+      /* Startseite: „Weiterspielen“ statt „Losspielen“, wenn auf diesem Gerät schon eine Gruppe spielt (nicht beim Beispielstand) */
+      wurzel.toggleAttribute('data-weiterspielen', !!(st && st.v === 3 && st.eigen && st.gruppe));
       if (st && st.v === 3 && st.stationen) return Object.keys(st.stationen);
     } catch (fehler) { wurzel.setAttribute('data-finale-speicher', 'aus'); /* kein Speicher: Beispielstand gilt */ }
     return F.beispiel.slice();
@@ -49,6 +51,8 @@
           + '</span><span class="sr">' + (fertig ? ': gespielt' : ': noch offen') + '</span></li>';
       }).join('');
     });
+    /* Ruprecht auf der Sachsen-Karte: nach der letzten Station der Albrechtsburg weist er zum Bildbeitrag */
+    alle('[data-finale-blase]', function (e) { if (s.geschafft) e.textContent = e.getAttribute('data-finale-blase'); });
     alle('[data-finale-tor]', function (a) {
       a.toggleAttribute('data-gesperrt', !s.geschafft);
       var sr = a.querySelector('[data-finale-sr]');

@@ -6,55 +6,68 @@
    Fremde Adressen und Schnittstellen nie aus dem Speicher. Die Liste KERN schreibt _quelle/robust.mjs. */
 'use strict';
 // KERN-ANFANG (erzeugt von _quelle/robust.mjs, nicht von Hand ändern)
-var FASSUNG = '335acce9b3';
+var FASSUNG = '74d2175bee';
 var KERN = [
   './',
-  '404.html', 'albrechtsburg.html', 'barrierefreiheit.html', 'bild/3d/karte-1keller-t2.webp',
-  'bild/3d/karte-1keller.webp', 'bild/3d/karte-1og-t2.webp', 'bild/3d/karte-1og.webp', 'bild/3d/karte-2keller-t2.webp',
-  'bild/3d/karte-2keller.webp', 'bild/3d/karte-2og-t2.webp', 'bild/3d/karte-2og.webp', 'bild/3d/karte-3og-t2.webp',
-  'bild/3d/karte-3og.webp', 'bild/3d/karte-eg-t2.webp', 'bild/3d/karte-eg.webp', 'bild/3d/karte-ganz-t2.webp',
-  'bild/3d/karte-ganz-v6.webp', 'bild/3d/karte-ganz.webp', 'bild/3d/ruprecht.webp', 'bild/3d/schnitt-hoch-t2.webp',
-  'bild/3d/schnitt-hoch.webp', 'bild/3d/schnitt-quer-t2.webp', 'bild/3d/schnitt-quer.webp', 'bild/3d/start-hoch-t2.webp',
-  'bild/3d/start-hoch-v7.webp', 'bild/3d/start-hoch.webp', 'bild/3d/start-quer-t2.webp', 'bild/3d/start-quer-v7.webp',
-  'bild/3d/start-quer.webp', 'bild/karte/sachsen-gemalt-2048.webp', 'bild/karte/sachsen-gemalt.webp', 'bildbeitrag/collage-zeichnen.js',
-  'bildbeitrag/collage.js', 'bildbeitrag/einstellungen-seite.js', 'bildbeitrag/einstellungen.css', 'bildbeitrag/einstellungen.js',
-  'bildbeitrag/freigabe.js', 'bildbeitrag/galerie/a.webp', 'bildbeitrag/galerie/b.webp', 'bildbeitrag/galerie/beitrag.webp',
-  'bildbeitrag/galerie/c.webp', 'bildbeitrag/galerie/d.webp', 'bildbeitrag/galerie/e.webp', 'bildbeitrag/galerie/f.webp',
-  'bildbeitrag/galerie/galerie-1.webp', 'bildbeitrag/galerie/galerie-2.webp', 'bildbeitrag/galerie/galerie-3.webp', 'bildbeitrag/galerie/galerie-4.webp',
-  'bildbeitrag/items.js', 'bildbeitrag/items/basaltsaeule.webp', 'bildbeitrag/items/bischofsburg.webp', 'bildbeitrag/items/burg-oder-schloss-schloss.webp',
-  'bildbeitrag/items/burg-oder-schloss.webp', 'bildbeitrag/items/coselturm.webp', 'bildbeitrag/items/eimer.webp', 'bildbeitrag/items/felsen-drei-herren.webp',
-  'bildbeitrag/items/geschwungenes-dach-saechsisch.webp', 'bildbeitrag/items/geschwungenes-dach.webp', 'bildbeitrag/items/geteilte-karte.webp', 'bildbeitrag/items/kamelienhaus-eis.webp',
-  'bildbeitrag/items/kamelienhaus.webp', 'bildbeitrag/items/porzellan-europa.webp', 'bildbeitrag/items/porzellan.webp', 'bildbeitrag/items/riesenschaukel.webp',
-  'bildbeitrag/sammlung.js', 'bildbeitrag/ton/collage-anleitung-einfach.json', 'bildbeitrag/ton/collage-anleitung-einfach.mp3', 'bildbeitrag/ton/collage-anleitung-normal.json',
-  'bildbeitrag/ton/collage-anleitung-normal.mp3', 'bildbeitrag/ton/freigabe-gruppe-einfach.json', 'bildbeitrag/ton/freigabe-gruppe-einfach.mp3', 'bildbeitrag/ton/freigabe-gruppe-normal.json',
-  'bildbeitrag/ton/freigabe-gruppe-normal.mp3', 'bildbeitrag/ton/item-basaltsaeule-einfach.json', 'bildbeitrag/ton/item-basaltsaeule-einfach.mp3', 'bildbeitrag/ton/item-basaltsaeule-normal.json',
-  'bildbeitrag/ton/item-basaltsaeule-normal.mp3', 'bildbeitrag/ton/item-bischofsburg-einfach.json', 'bildbeitrag/ton/item-bischofsburg-einfach.mp3', 'bildbeitrag/ton/item-bischofsburg-normal.json',
-  'bildbeitrag/ton/item-bischofsburg-normal.mp3', 'bildbeitrag/ton/item-burg-oder-schloss-einfach.json', 'bildbeitrag/ton/item-burg-oder-schloss-einfach.mp3', 'bildbeitrag/ton/item-burg-oder-schloss-normal.json',
-  'bildbeitrag/ton/item-burg-oder-schloss-normal.mp3', 'bildbeitrag/ton/item-coselturm-einfach.json', 'bildbeitrag/ton/item-coselturm-einfach.mp3', 'bildbeitrag/ton/item-coselturm-normal.json',
-  'bildbeitrag/ton/item-coselturm-normal.mp3', 'bildbeitrag/ton/item-eimer-einfach.json', 'bildbeitrag/ton/item-eimer-einfach.mp3', 'bildbeitrag/ton/item-eimer-normal.json',
-  'bildbeitrag/ton/item-eimer-normal.mp3', 'bildbeitrag/ton/item-felsen-drei-herren-einfach.json', 'bildbeitrag/ton/item-felsen-drei-herren-einfach.mp3', 'bildbeitrag/ton/item-felsen-drei-herren-normal.json',
-  'bildbeitrag/ton/item-felsen-drei-herren-normal.mp3', 'bildbeitrag/ton/item-geschwungenes-dach-einfach.json', 'bildbeitrag/ton/item-geschwungenes-dach-einfach.mp3', 'bildbeitrag/ton/item-geschwungenes-dach-normal.json',
-  'bildbeitrag/ton/item-geschwungenes-dach-normal.mp3', 'bildbeitrag/ton/item-geteilte-karte-einfach.json', 'bildbeitrag/ton/item-geteilte-karte-einfach.mp3', 'bildbeitrag/ton/item-geteilte-karte-normal.json',
-  'bildbeitrag/ton/item-geteilte-karte-normal.mp3', 'bildbeitrag/ton/item-kamelienhaus-einfach.json', 'bildbeitrag/ton/item-kamelienhaus-einfach.mp3', 'bildbeitrag/ton/item-kamelienhaus-normal.json',
-  'bildbeitrag/ton/item-kamelienhaus-normal.mp3', 'bildbeitrag/ton/item-porzellan-einfach.json', 'bildbeitrag/ton/item-porzellan-einfach.mp3', 'bildbeitrag/ton/item-porzellan-normal.json',
-  'bildbeitrag/ton/item-porzellan-normal.mp3', 'bildbeitrag/ton/item-riesenschaukel-einfach.json', 'bildbeitrag/ton/item-riesenschaukel-einfach.mp3', 'bildbeitrag/ton/item-riesenschaukel-normal.json',
-  'bildbeitrag/ton/item-riesenschaukel-normal.mp3', 'bildbeitrag/ton/probe-einfach.json', 'bildbeitrag/ton/probe-einfach.mp3', 'bildbeitrag/ton/probe-normal.json',
-  'bildbeitrag/ton/probe-normal.mp3', 'bildbeitrag/vorlesen.js', 'collage.html', 'datenschutz.html',
-  'einstellungen.html', 'freigabe.html', 'hilfe.html', 'index.html',
-  'karte.html', 'ki.html', 'lehrkraft-freigabe.html', 'lehrkraft-gruppen.html',
-  'lehrkraft.html', 'marke/sbg-bildmarke-180.png', 'marke/sbg-bildmarke-32.png', 'marke/sbg-bildmarke.svg',
-  'marke/sbg-schloesserland-logo.svg', 'sammlung.html', 'schrift/atkinson-400.woff2', 'schrift/atkinson-700.woff2',
-  'schrift/fraunces-400-700.woff2', 'schrift/gabarito-800.woff2', 'schrift/nunito-sans-400.woff2', 'schrift/nunito-sans-700.woff2',
-  'schrift/nunito-sans-800.woff2', 'spiele/bilder.js', 'spiele/daten/burgberg.js', 'spiele/dilemma.js',
-  'spiele/gemeinsam.js', 'spiele/inhalte.js', 'spiele/minispiele.css', 'spiele/puzzle.js',
-  'spiele/schaetzfrage.js', 'spiele/szenen.js', 'spielwelt/finale.js', 'spielwelt/gruppencodes.json',
-  'spielwelt/karte-auswahl.js', 'spielwelt/karte.js', 'spielwelt/kopfmass.js', 'spielwelt/offline.js',
+  '404.html', 'albrechtsburg.html', 'barrierefreiheit.html', 'bild/3d/karte-1keller-h1.webp',
+  'bild/3d/karte-1keller-t2-h1.webp', 'bild/3d/karte-1og-h1.webp', 'bild/3d/karte-1og-t2-h1.webp', 'bild/3d/karte-2keller-h1.webp',
+  'bild/3d/karte-2keller-t2-h1.webp', 'bild/3d/karte-2og-h1.webp', 'bild/3d/karte-2og-t2-h1.webp', 'bild/3d/karte-3og-h1.webp',
+  'bild/3d/karte-3og-t2-h1.webp', 'bild/3d/karte-eg-h1.webp', 'bild/3d/karte-eg-t2-h1.webp', 'bild/3d/karte-ganz-h1.webp',
+  'bild/3d/karte-ganz-t2-h1.webp', 'bild/3d/karte-ganz-t2.webp', 'bild/3d/karte-ganz-v6.webp', 'bild/3d/ruprecht.webp',
+  'bild/3d/schnitt-hoch-t2.webp', 'bild/3d/schnitt-hoch.webp', 'bild/3d/schnitt-quer-t2.webp', 'bild/3d/schnitt-quer.webp',
+  'bild/3d/start-hoch-t2.webp', 'bild/3d/start-hoch-v7.webp', 'bild/3d/start-hoch.webp', 'bild/3d/start-quer-t2.webp',
+  'bild/3d/start-quer-v7.webp', 'bild/3d/start-quer.webp', 'bild/figur/brust.webp', 'bild/figur/brustkreuz.webp',
+  'bild/figur/fahne.webp', 'bild/figur/grubenlampe.webp', 'bild/figur/grund.webp', 'bild/figur/hals.webp',
+  'bild/figur/halskrause.webp', 'bild/figur/hand-links.webp', 'bild/figur/hand-rechts.webp', 'bild/figur/harfe.webp',
+  'bild/figur/hermelinkragen.webp', 'bild/figur/kartenstab.webp', 'bild/figur/kopf.webp', 'bild/figur/kurhut.webp',
+  'bild/figur/lutherrose.webp', 'bild/figur/pagenkappe.webp', 'bild/figur/porzellankanne.webp', 'bild/figur/ruecken.webp',
+  'bild/figur/waldhorn.webp', 'bild/karte/sachsen-gemalt-2048.webp', 'bild/karte/sachsen-gemalt.webp', 'bild/szene/burgbrunnen.webp',
+  'bild/szene/grubenschacht.webp', 'bild/szene/kamelienhaus-beschlagen.webp', 'bild/szene/kamelienhaus.webp', 'bild/szene/schlosspark.webp',
+  'bild/verwaltung/ort-albrechtsburg-klein.webp', 'bild/verwaltung/ort-albrechtsburg.webp', 'bild/verwaltung/ort-pillnitz-klein.webp', 'bild/verwaltung/ort-pillnitz.webp',
+  'bild/verwaltung/ort-stolpen-klein.webp', 'bild/verwaltung/ort-stolpen.webp', 'bild/verwaltung/zeit-klassenzimmer-klein.webp', 'bild/verwaltung/zeit-projekttag-klein.webp',
+  'bildbeitrag/antworten.js', 'bildbeitrag/collage-zeichnen.js', 'bildbeitrag/collage.js', 'bildbeitrag/einstellungen-seite.js',
+  'bildbeitrag/einstellungen.css', 'bildbeitrag/einstellungen.js', 'bildbeitrag/freigabe.js', 'bildbeitrag/galerie/a.webp',
+  'bildbeitrag/galerie/b.webp', 'bildbeitrag/galerie/beitrag.webp', 'bildbeitrag/galerie/c.webp', 'bildbeitrag/galerie/d.webp',
+  'bildbeitrag/galerie/e.webp', 'bildbeitrag/galerie/f.webp', 'bildbeitrag/galerie/galerie-1.webp', 'bildbeitrag/galerie/galerie-2.webp',
+  'bildbeitrag/galerie/galerie-3.webp', 'bildbeitrag/galerie/galerie-4.webp', 'bildbeitrag/items.js', 'bildbeitrag/items/basaltsaeule.webp',
+  'bildbeitrag/items/bischofsburg.webp', 'bildbeitrag/items/burg-oder-schloss-schloss.webp', 'bildbeitrag/items/burg-oder-schloss.webp', 'bildbeitrag/items/coselturm.webp',
+  'bildbeitrag/items/eimer.webp', 'bildbeitrag/items/felsen-drei-herren.webp', 'bildbeitrag/items/geschwungenes-dach-saechsisch.webp', 'bildbeitrag/items/geschwungenes-dach.webp',
+  'bildbeitrag/items/geteilte-karte.webp', 'bildbeitrag/items/kamelienhaus-eis.webp', 'bildbeitrag/items/kamelienhaus.webp', 'bildbeitrag/items/porzellan-europa.webp',
+  'bildbeitrag/items/porzellan.webp', 'bildbeitrag/items/riesenschaukel.webp', 'bildbeitrag/sammlung.js', 'bildbeitrag/ton/freigabe-gruppe-einfach.json',
+  'bildbeitrag/ton/freigabe-gruppe-einfach.mp3', 'bildbeitrag/ton/freigabe-gruppe-normal.json', 'bildbeitrag/ton/freigabe-gruppe-normal.mp3', 'bildbeitrag/ton/item-basaltsaeule-einfach.json',
+  'bildbeitrag/ton/item-basaltsaeule-einfach.mp3', 'bildbeitrag/ton/item-basaltsaeule-normal.json', 'bildbeitrag/ton/item-basaltsaeule-normal.mp3', 'bildbeitrag/ton/item-bischofsburg-einfach.json',
+  'bildbeitrag/ton/item-bischofsburg-einfach.mp3', 'bildbeitrag/ton/item-bischofsburg-normal.json', 'bildbeitrag/ton/item-bischofsburg-normal.mp3', 'bildbeitrag/ton/item-burg-oder-schloss-einfach.json',
+  'bildbeitrag/ton/item-burg-oder-schloss-einfach.mp3', 'bildbeitrag/ton/item-burg-oder-schloss-normal.json', 'bildbeitrag/ton/item-burg-oder-schloss-normal.mp3', 'bildbeitrag/ton/item-coselturm-einfach.json',
+  'bildbeitrag/ton/item-coselturm-einfach.mp3', 'bildbeitrag/ton/item-coselturm-normal.json', 'bildbeitrag/ton/item-coselturm-normal.mp3', 'bildbeitrag/ton/item-eimer-einfach.json',
+  'bildbeitrag/ton/item-eimer-einfach.mp3', 'bildbeitrag/ton/item-eimer-normal.json', 'bildbeitrag/ton/item-eimer-normal.mp3', 'bildbeitrag/ton/item-geschwungenes-dach-einfach.json',
+  'bildbeitrag/ton/item-geschwungenes-dach-einfach.mp3', 'bildbeitrag/ton/item-geschwungenes-dach-normal.json', 'bildbeitrag/ton/item-geschwungenes-dach-normal.mp3', 'bildbeitrag/ton/item-geteilte-karte-einfach.json',
+  'bildbeitrag/ton/item-geteilte-karte-einfach.mp3', 'bildbeitrag/ton/item-geteilte-karte-normal.json', 'bildbeitrag/ton/item-geteilte-karte-normal.mp3', 'bildbeitrag/ton/item-kamelienhaus-einfach.json',
+  'bildbeitrag/ton/item-kamelienhaus-einfach.mp3', 'bildbeitrag/ton/item-kamelienhaus-normal.json', 'bildbeitrag/ton/item-kamelienhaus-normal.mp3', 'bildbeitrag/ton/item-porzellan-einfach.json',
+  'bildbeitrag/ton/item-porzellan-einfach.mp3', 'bildbeitrag/ton/item-porzellan-normal.json', 'bildbeitrag/ton/item-porzellan-normal.mp3', 'bildbeitrag/ton/item-riesenschaukel-einfach.json',
+  'bildbeitrag/ton/item-riesenschaukel-einfach.mp3', 'bildbeitrag/ton/item-riesenschaukel-normal.json', 'bildbeitrag/ton/item-riesenschaukel-normal.mp3', 'bildbeitrag/ton/probe-einfach.json',
+  'bildbeitrag/ton/probe-einfach.mp3', 'bildbeitrag/ton/probe-normal.json', 'bildbeitrag/ton/probe-normal.mp3', 'bildbeitrag/vorlesen.js',
+  'collage.html', 'datenschutz.html', 'einstellungen.html', 'freigabe.html',
+  'hilfe.html', 'index.html', 'karte.html', 'ki.html',
+  'lehrkraft-freigabe.html', 'lehrkraft-gruppen.html', 'lehrkraft.html', 'manifest.webmanifest',
+  'marke/app-192.png', 'marke/app-512.png', 'marke/app-maskable-512.png', 'marke/sbg-bildmarke-180.png',
+  'marke/sbg-bildmarke-32.png', 'marke/sbg-bildmarke.svg', 'marke/sbg-schloesserland-logo.svg', 'sammlung.html',
+  'schrift/atkinson-400.woff2', 'schrift/atkinson-700.woff2', 'schrift/fraunces-400-700.woff2', 'schrift/gabarito-800.woff2',
+  'schrift/nunito-sans-400.woff2', 'schrift/nunito-sans-700.woff2', 'schrift/nunito-sans-800.woff2', 'spiele/bilder.js',
+  'spiele/daten/burgberg.js', 'spiele/dilemma.js', 'spiele/gemeinsam.js', 'spiele/inhalte.js',
+  'spiele/minispiele.css', 'spiele/puzzle.js', 'spiele/quellenraetsel.js', 'spiele/schaetzfrage.js',
+  'spiele/suchbild.js', 'spiele/suchen-zuordnen.css', 'spiele/szenen.js', 'spiele/zuordnen.js',
+  'spielwelt/figur.js', 'spielwelt/finale.js', 'spielwelt/gruppencodes.json', 'spielwelt/karte-auswahl.js',
+  'spielwelt/karte.js', 'spielwelt/kopfmass.js', 'spielwelt/offline.js', 'spielwelt/ortpruefung.js',
   'spielwelt/spielstand.js', 'spielwelt/start.js', 'spielwelt/station.js', 'spielwelt/vorlesen.js',
-  'station-burgbrunnen.html', 'station-kamelie.html', 'station-schlosshof.html', 'station-wappensaal.html',
-  'station.html', 'stats.js', 'stil/bildbeitrag.css', 'stil/erscheinungsbild.css',
-  'stil/erscheinungsbild.js', 'stil/geraet.js', 'stil/hilfe.css', 'stil/hilfe.js',
-  'stil/rahmen.css', 'stil/rahmen.js', 'stil/robust.css', 'stil/spielwelt-karte.css',
-  'stil/spielwelt.css',
+  'station-bischofsburg.html', 'station-burgbrunnen.html', 'station-coselturm.html', 'station-kamelie.html',
+  'station-porzellan.html', 'station-schlosshof.html', 'station-spielplatz.html', 'station-wappensaal.html',
+  'station-wasserpalais.html', 'station-wendelstein.html', 'station.html', 'stats.js',
+  'stil/bildbeitrag.css', 'stil/erscheinungsbild.css', 'stil/erscheinungsbild.js', 'stil/figur.css',
+  'stil/geraet.js', 'stil/hilfe.css', 'stil/hilfe.js', 'stil/installieren.js',
+  'stil/lehrkraft-weg.css', 'stil/lesbarkeit.js', 'stil/lese-ampel.js', 'stil/ortpruefung.css',
+  'stil/quer.css', 'stil/rahmen.css', 'stil/rahmen.js', 'stil/robust.css',
+  'stil/speicher-check.js', 'stil/spielwelt-karte.css', 'stil/spielwelt.css', 'stil/verwaltung-aktionen.js',
+  'stil/verwaltung-ansichten.css', 'stil/verwaltung.css', 'stil/verwaltung.js',
 ];
 // KERN-ENDE
 var SPEICHER = 'klassesachsen-kern-' + FASSUNG;
@@ -68,6 +81,17 @@ self.addEventListener('install', function (e) {
 /* Erste Einrichtung: sofort übernehmen. Spätere Fassungen warten auf die Nachricht der Seite. */
 self.addEventListener('message', function (e) {
   if (e.data === 'fassung-uebernehmen') self.skipWaiting();
+  /* „Bereit ohne Netz“ nur, wenn jede Datei des Kerns gespeichert ist; Fehlendes wird hier nachgeladen */
+  if (e.data === 'kern-pruefen' && e.ports[0]) {
+    e.waitUntil(caches.open(SPEICHER).then(function (c) {
+      return Promise.all(KERN.map(function (pfad) {
+        return c.match(pfad, { ignoreSearch: true }).then(function (da) {
+          if (da) return true;
+          return c.add(new Request(pfad, { credentials: 'same-origin' })).then(function () { return true; }, function () { return false; });
+        });
+      }));
+    }).then(function (alle) { e.ports[0].postMessage({ fehlt: alle.filter(function (da) { return !da; }).length }); }));
+  }
 });
 
 self.addEventListener('activate', function (e) {

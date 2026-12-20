@@ -35,4 +35,28 @@
   });
   form.addEventListener('submit', function (ev) { ev.preventDefault(); });
   setzenAusStand();
+
+  /* Wer spielt? Wechsel Schulklasse/Familie mit derselben Logik wie die Startansicht (spielwelt/start.js, gruppeSetzen):
+     Familie ohne Code, Schulklasse behält ihren Code; Teamname und Fundstücke bleiben. */
+  var stand = window.klasseSachsenSpielstand;
+  var hinweis = form.querySelector('[data-gruppen-code-hinweis]');
+  function gruppeZeigen() {
+    var g = stand && stand.gruppe();
+    var art = g && g.art === 'familie' ? 'familie' : 'schulklasse';
+    form.querySelectorAll('[data-gruppen-art]').forEach(function (el) { el.checked = el.value === art; });
+    if (hinweis) hinweis.hidden = !(art === 'schulklasse' && !(g && g.code));
+  }
+  form.querySelectorAll('[data-gruppen-art]').forEach(function (el) {
+    el.addEventListener('change', function () {
+      if (!stand || !el.checked) return;
+      var alt = stand.gruppe() || {};
+      var code = el.value === 'schulklasse' && alt.art === 'schulklasse' ? alt.code : null;
+      var neu = stand.gruppeSetzen(el.value, code, alt.name || null);
+      gruppeZeigen();
+      var g = document.querySelector('[data-gespeichert] span');
+      if (g) g.textContent = (el.value === 'familie' ? 'Ihr spielt jetzt als Familie' : 'Ihr spielt jetzt als Schulklasse')
+        + (neu && neu.name ? ', ' + neu.name : '') + '. Eure Fundstücke bleiben auf diesem Gerät.';
+    });
+  });
+  if (stand) gruppeZeigen();
 })();

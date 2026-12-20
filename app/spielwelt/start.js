@@ -14,6 +14,15 @@
   var art = 'schulklasse';
   var MUSTER = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
   var CODES = form ? (form.getAttribute('data-codes') || '').split(' ') : [];
+  /* Spielstand einer Gruppe auf diesem Gerät (finale.js setzt data-weiterspielen vor dem ersten Zeichnen): Weiterspielen mit Gruppenname
+     führt direkt zur Karte, „Andere Gruppe“ zum Code (20.12.2026) */
+  var weiterspielen = document.documentElement.hasAttribute('data-weiterspielen');
+  var gruppeJetzt = stand && stand.gruppe();
+  if (weiterspielen && gruppeJetzt) {
+    document.querySelectorAll('[data-weiter-gruppe]').forEach(function (n) { n.textContent = gruppeJetzt.name || ''; });
+    document.querySelectorAll('[data-weiterspielen-knopf]').forEach(function (k) { k.setAttribute('data-hauptaktion', ''); });
+    document.querySelectorAll('.sw-start-unten [data-los]').forEach(function (k) { k.removeAttribute('data-hauptaktion'); });
+  }
 
   function wahl(neu) {
     art = neu;
@@ -36,7 +45,8 @@
 
   function schritt(neu, push) {
     body.setAttribute('data-schritt', neu);
-    var los = document.querySelector('[data-los]');
+    /* mit Spielstand ist „Weiterspielen“ die Hauptaktion des ersten Bildschirms, sonst „Losspielen“ */
+    var los = document.querySelector(weiterspielen ? '[data-weiterspielen-knopf]' : '[data-los]');
     var weiterKnopf = document.querySelector('[data-los-weiter]');
     if (los && weiterKnopf) {
       if (neu === 'los') { los.removeAttribute('data-hauptaktion'); weiterKnopf.setAttribute('data-hauptaktion', ''); }
@@ -108,35 +118,27 @@
       weiter(form.getAttribute('action'));
     });
   }
-  /* Teamname der Familie: Vorschläge aus der Wortliste antippen, „Andere Vorschläge“ blättert, eigener Name
-     wird geprüft (Länge, Zeichen, keine echten Namen, keine Schimpfwörter); Fehler steht am Feld */
+  /* Teamname der Familie: das Feld ist mit einem zufälligen
+     Vorschlag aus der Wortliste vorbelegt, „Anderer Vorschlag“ tauscht ihn, ein eigener Name wird geprüft (Länge, Zeichen, keine echten
+     Namen, keine Schimpfwörter); leer geht es nicht weiter, der Fehler steht am Feld */
   var namenFeld = document.querySelector('.sw-name');
   var namen = namenFeld ? namenFeld.getAttribute('data-namen').split('|') : [];
-  var wahlBox = document.querySelector('[data-name-wahl]');
   var eigen = document.getElementById('team-name');
   var nameMeldung = document.getElementById('name-meldung');
-  var versatz = 0;
-  var gewaehlterName = '';
   var VORNAMEN = ['anna', 'ben', 'emil', 'emma', 'finn', 'hannah', 'jonas', 'leon', 'lea', 'lena', 'lina', 'luca', 'luis', 'mia', 'max',
     'noah', 'paul', 'sophie', 'marie', 'felix', 'elias', 'ella', 'clara', 'tim', 'tom', 'lukas', 'laura', 'julia', 'jan', 'nina'];
   var SCHIMPF = ['doof', 'blöd', 'idiot', 'arsch', 'scheiß', 'scheiss', 'kacke', 'depp', 'opfer', 'dumm', 'hure', 'fick', 'nazi'];
-  function vorschlaege() {
-    if (!wahlBox) return;
-    wahlBox.textContent = '';
-    for (var i = 0; i < 4; i++) {
-      var n = namen[(versatz + i) % namen.length];
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sw-name-knopf';
-      b.textContent = n;
-      b.setAttribute('aria-pressed', n === gewaehlterName ? 'true' : 'false');
-      b.addEventListener('click', (function (wert) { return function () { gewaehlterName = wert; eigen.value = ''; nameFehler(''); vorschlaege(); }; })(n));
-      wahlBox.appendChild(b);
-    }
+  function vorschlag() {
+    if (!namen.length || !eigen) return;
+    var jetzt = eigen.value.trim(), neu = jetzt;
+    for (var i = 0; i < 6 && neu === jetzt; i++) neu = namen[Math.floor(Math.random() * namen.length)];
+    eigen.value = neu;
+    nameFehler('');
   }
   function namePruefen(wert) {
     var w = wert.replace(/\s+/g, ' ').trim();
     var klein = w.toLowerCase();
+    if (!w) return 'Gebt euch einen Teamnamen. Tippt auf „Anderer Vorschlag“ oder schreibt einen eigenen.';
     if (w.length < 3 || w.length > 20) return 'Der Name braucht 3 bis 20 Zeichen.';
     if (!/^[A-Za-zÄÖÜäöüß0-9 -]+$/.test(w)) return 'Bitte nur Buchstaben, Zahlen und Leerzeichen.';
     if (SCHIMPF.some(function (s) { return klein.indexOf(s) > -1; })) return 'Dieser Name geht nicht. Sucht euch einen netten Namen aus.';
@@ -149,14 +151,10 @@
     if (text) { nameMeldung.setAttribute('data-art', 'fehler'); eigen.setAttribute('aria-invalid', 'true'); }
     else { nameMeldung.removeAttribute('data-art'); eigen.removeAttribute('aria-invalid'); }
   }
-  if (namen.length && wahlBox) {
-    gewaehlterName = namen[0];
-    vorschlaege();
-    document.querySelector('[data-name-mehr]').addEventListener('click', function () { versatz = (versatz + 4) % namen.length; vorschlaege(); });
-    eigen.addEventListener('input', function () {
-      nameFehler('');
-      if (eigen.value.trim()) { gewaehlterName = ''; vorschlaege(); }
-    });
+  if (namen.length && eigen) {
+    vorschlag();
+    document.querySelector('[data-name-mehr]').addEventListener('click', vorschlag);
+    eigen.addEventListener('input', function () { nameFehler(''); });
   }
   document.querySelectorAll('[data-ohne-code], [data-los-weiter]').forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -167,13 +165,11 @@
         return;
       }
       if (!stand) return;
-      if (art === 'familie' && namen.length) {
+      if (art === 'familie' && eigen) {
         var eigenerName = eigen.value.replace(/\s+/g, ' ').trim();
-        if (eigenerName) {
-          var fehler = namePruefen(eigenerName);
-          if (fehler) { e.preventDefault(); nameFehler(fehler); eigen.focus(); return; }
-        }
-        stand.gruppeSetzen('familie', null, eigenerName || gewaehlterName || namen[0]);
+        var fehler = namePruefen(eigenerName);
+        if (fehler) { e.preventDefault(); nameFehler(fehler); eigen.focus(); return; }
+        stand.gruppeSetzen('familie', null, eigenerName);
         return;
       }
       if (!(stand.gruppe() && stand.gruppe().code)) stand.gruppeSetzen(art, null);
@@ -181,7 +177,7 @@
   });
 
   var p = new URLSearchParams(window.location.search);
-  if (p.get('art') === 'familie') wahl('familie'); else wahl('schulklasse');
+  if (p.get('art') === 'familie' || (weiterspielen && gruppeJetzt && gruppeJetzt.art === 'familie')) wahl('familie'); else wahl('schulklasse');
   if (p.get('schritt') === 'los' || p.get('code')) schritt('los', false);
   /* QR-Code der Gruppenkarte: index.html?code=… trägt den Code schon ein */
   if (p.get('code') && feld) feld.value = ordnen(p.get('code'));

@@ -64,7 +64,7 @@ ${ergebnis}
 </section>
 <section class="vw-abschnitt" aria-labelledby="versionen-titel">
 <div class="vw-abschnitt-kopf"><div><h2 id="versionen-titel">Versionen</h2><p class="vw-leise">Jede Veröffentlichung bleibt als Version erhalten.</p></div></div>
-<div class="vw-karte vw-karte--liste vw-tabelle-rahmen"><table class="vw-tabelle vw-tabelle--zeilen">
+<div class="vw-karte vw-karte--liste vw-tabelle-rahmen" tabindex="0" role="region" aria-label="Tabelle Versionen"><table class="vw-tabelle vw-tabelle--zeilen">
 <caption class="sr">Versionen der eingespielten Pakete</caption>
 <thead><tr><th scope="col">Paket</th><th scope="col">Version</th><th scope="col">Eingespielt</th><th scope="col">Von</th><th scope="col">Zustand</th><th scope="col">Aktion</th></tr></thead>
 <tbody>${zeilen}</tbody></table></div>

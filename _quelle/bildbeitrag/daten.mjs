@@ -1,13 +1,28 @@
 // klasseSachsen · Teil D (Bildbeitrag, Sammlung, Einstellungen): Daten.
-// Jeder Satz stammt aus Prototyp/docs/INHALTE-FAKTEN-2026-12-16.md (ID in „beleg“). Einfache Sprache kürzt nur, fügt nichts hinzu.
+// Jeder Satz stammt aus einer Faktensammlung mit Quellen (ID in „beleg“; nicht im Repo). Einfache Sprache kürzt nur, fügt nichts hinzu.
 
 // Spielnamen nur aus app/spiele/inhalte.js (ein Name je Spiel überall)
 import { DILEMMA, PUZZLE, SCHAETZFRAGE } from '../../app/spiele/inhalte.js';
 
+const s = (normal, einfach) => ({ normal, einfach });
+
+// Leitfrage der Ausstellung (Items zeigen je nach Ort „eine eigene, oft gegensätzliche Facette“).
+// Je Ort eine Antwort, auf die alle seine Fundstücke einzahlen: teilen, festhalten, Fremdes aufnehmen.
+// Unser Vorschlag; den Wortlaut legt die SBG fest (Pflegefelder in redaktion-ort-*.html).
+export const LEITFRAGE = 'Was ist sächsisch?';
 export const ORTE = {
-  albrechtsburg: { name: 'Albrechtsburg Meißen', kurz: 'Albrechtsburg', beispiel: false },
-  stolpen: { name: 'Burg Stolpen', kurz: 'Stolpen', beispiel: true },
-  pillnitz: { name: 'Schloss und Park Pillnitz', kurz: 'Pillnitz', beispiel: true },
+  albrechtsburg: { name: 'Albrechtsburg Meißen', kurz: 'Albrechtsburg', beispiel: false,
+    antwort: 'Macht teilen, Neues wagen', zeigt: ['felsen-drei-herren', 'geteilte-karte', ['porzellan', 'europa']], beleg: 'A03–A06, A11, A20, A32',
+    warum: s('Drei Herren teilten sich den Felsen, Ernst und Albrecht ihr Land. Später begann hier die erste Porzellan-Werkstatt Europas.',
+             'Drei Herren teilten sich den Felsen. Später war hier die erste Porzellan-Werkstatt in Europa.') },
+  stolpen: { name: 'Burg Stolpen', kurz: 'Stolpen', beispiel: true,
+    antwort: 'Macht festhalten', zeigt: ['basaltsaeule', 'bischofsburg', 'coselturm'], beleg: 'S01, S03, S13, S14',
+    warum: s('Bischöfe bauten ihre Burg auf einen alten Vulkan. Später war die Gräfin Cosel hier 49 Jahre lang gefangen.',
+             'Bischöfe bauten eine Burg auf einen Vulkan. Später war hier eine Gräfin gefangen.') },
+  pillnitz: { name: 'Schloss und Park Pillnitz', kurz: 'Pillnitz', beispiel: true,
+    antwort: 'Fremdes wird sächsisch', zeigt: ['geschwungenes-dach', 'riesenschaukel', 'kamelienhaus'], beleg: 'P01, P06, P09, P14',
+    warum: s('August der Starke wollte ein Stück ferner Länder an die Elbe holen. Geschwungene Dächer, Riesenschaukeln und eine alte Kamelie gehören zu Pillnitz.',
+             'August der Starke wollte etwas aus fernen Ländern. Dächer, Schaukeln und eine alte Pflanze gehören zu Pillnitz.') },
 };
 
 // Sechs Bildfelder und die Mitte für Platz zwei (Minderheitenfeld, Wort für Kinder: „Mitte“).
@@ -23,8 +38,6 @@ export const MINDERHEIT = { id: 'minderheit', name: 'Mitte',
   satz: 'Auch Platz zwei gehört ins Bild.' };
 
 import { BEISPIEL_GESPIELT, STATIONEN } from '../spielwelt/daten.mjs';
-
-const s = (normal, einfach) => ({ normal, einfach });
 
 export const ITEMS = [
   { id: 'burg-oder-schloss', name: 'Burg oder Schloss?', ort: 'albrechtsburg', feld: 'raum', herkunft: 'Start im Schlosshof',
@@ -87,7 +100,7 @@ export const ITEMS = [
         satz: s('Das Schloss steht an der Elbe. Die Gondeln der Fürsten legten direkt am Schloss an.',
                 'Das Schloss steht an der Elbe. Boote hielten direkt am Schloss.') },
     ] },
-  { id: 'riesenschaukel', name: 'Riesenschaukel', ort: 'pillnitz', feld: 'kultur', herkunft: 'Station Spielplatz der Fürsten',
+  { id: 'riesenschaukel', name: 'Riesenschaukel', ort: 'pillnitz', feld: 'kultur', herkunft: 'Station Platz im Schlosspark',
     beleg: 'P08, P09', bild: 'riesenschaukel',
     satz: s('Zum Vergnügen der Fürsten gab es Spiele und Schaukeln. Es gab sogar Riesenschaukeln.',
             'Die Fürsten spielten hier gern. Es gab Riesenschaukeln.') },
@@ -103,7 +116,7 @@ export const ITEMS = [
     ] },
 ];/* Herkunft eines Fundstücks: die Station der Spielwelt, die es vergibt (Sammlung, Karte und Stationen gleich) */
 for (const it of ITEMS) { const st = STATIONEN.find((x) => x.item.id === it.id); if (st) it.herkunft = `Station ${st.name}`; }
-/* Nur Fundstücke, die eine Station vergibt (Albrechtsburg 5 Stationen, LV Z. 671; Station Wandbilder gestrichen) */
+/* Nur Fundstücke, die eine Station vergibt (Albrechtsburg 5 Stationen, Station Wandbilder gestrichen) */
 for (let i = ITEMS.length - 1; i >= 0; i -= 1) if (!STATIONEN.some((x) => x.item.id === ITEMS[i].id)) ITEMS.splice(i, 1);
 
 
@@ -177,7 +190,7 @@ export const FREIGABE_CODE_HINWEIS = 'Ihren Freigabe-Code finden Sie in der Grup
 
 // Bedientexte mit Vorlese-Ton (eine Quelle für Seite und Vorlese-Liste)
 export const TEXTE = {
-  // Mitte: das Fundstück, das bei einer Abstimmung knapp verloren hat (die meisten Hände aller Unterlegenen), 
+  // Mitte: das Fundstück, das bei einer Abstimmung knapp verloren hat (die meisten Hände aller Unterlegenen)
   collageAnleitung: s('Wählt für jedes Feld ein Fundstück. Zählt dafür die Hände. Das Fundstück, das bei einer Abstimmung knapp verloren hat (die meisten Hände), kommt in die Mitte.',
     'Wählt für jedes Feld ein Fundstück. Zählt die Hände. Was bei einer Abstimmung knapp verliert, kommt in die Mitte.'),
   freigabeGruppe: s('Euer Bild ist fertig. Gebt das Tablet jetzt eurer Lehrkraft. Sie schaut das Bild an und gibt es frei.',

@@ -43,23 +43,95 @@
   }
 
   /* ---------- Neue Fassung ---------- */
-  var wartend = null, gezeigt = false;
-  function minispielLaeuft() {
-    return !!document.querySelector('.ms[data-zustand="laeuft"], .ms[data-zustand="frage"], .ms[data-zustand="aufloesung"]');
+  /* Der Hinweis kam auf der Station vor dem Spiel und blieb im Spiel stehen; bei 1440 lag er über der
+     Hauptaktion. Jetzt: auf einer Station erst, wenn das Minispiel geschafft ist; anderswo nie, solange ein Minispiel offen
+     ist (jeder Zustand außer „geschafft“ und „fehlt“); beginnt ein Spiel, verschwindet er wieder; liegt er über der
+     Hauptaktion, rückt er nach oben bzw. auf die andere Seite. */
+  var wartend = null, gezeigt = false, hinweis = null;
+  function spielOffen() {
+    if (document.querySelector('dialog[open]')) return true;
+    var spiele = document.querySelectorAll('.ms');
+    for (var i = 0; i < spiele.length; i++) {
+      var z = spiele[i].getAttribute('data-zustand');
+      if (z !== 'geschafft' && z !== 'fehlt') return true;
+    }
+    if (document.body && /(^|\s)sw-station(\s|$)/.test(document.body.className)) {
+      return !document.querySelector('.ms[data-zustand="geschafft"]');
+    }
+    return false;
   }
-  function fassungZeigen() {
-    if (gezeigt || !wartend) return;
-    if (minispielLaeuft()) { window.setTimeout(fassungZeigen, 3000); return; }
-    gezeigt = true;
-    var hinweis = document.createElement('div');
+  function ueberlappt(a, b) {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  }
+  function platzieren() {
+    if (!hinweis || !hinweis.parentNode) return;
+    // Lage mit den wenigsten verdeckten Bedienteilen und Texten: zuerst unten rechts, dann in 32-px-Schritten nach oben, rechts und links;
+    // die Hauptaktion zu verdecken wiegt am schwersten. Kein freier Platz: die Lage mit dem kleinsten Schaden.
+    var ziele = document.querySelectorAll('a[href], button, input, select, textarea, summary, [data-hauptaktion], h1, h2, h3, p, li, img');
+    var kaesten = [];
+    for (var k = 0; k < ziele.length; k++) {
+      if (hinweis.contains(ziele[k])) continue;
+      var kr = ziele[k].getBoundingClientRect();
+      if (!kr.width || !kr.height || kr.bottom < 0 || kr.top > window.innerHeight) continue;
+      if (window.getComputedStyle(ziele[k]).visibility === 'hidden') continue;
+      kaesten.push([kr, ziele[k].hasAttribute('data-hauptaktion') ? 1000 : 1]);
+    }
     hinweis.className = 'fassung-hinweis';
-    hinweis.setAttribute('role', 'status');
-    hinweis.innerHTML = '<p>Neue Fassung verfügbar</p><button type="button" class="haupt" data-fassung-laden>Neu laden</button>';
-    document.body.appendChild(hinweis);
-    hinweis.querySelector('[data-fassung-laden]').addEventListener('click', function () {
-      if (wartend) wartend.postMessage('fassung-uebernehmen');
-      else window.location.reload();
-    });
+    hinweis.style.top = ''; hinweis.style.bottom = '';
+    var hoehe = hinweis.getBoundingClientRect().height, rand = 12;
+    var lagen = [null];
+    for (var y = window.innerHeight - hoehe - rand - 32; y >= rand; y -= 32) lagen.push(y);
+    var beste = null, besteWert = Infinity;
+    for (var s = 0; s < 2; s++) {
+      for (var l = 0; l < lagen.length; l++) {
+        hinweis.className = 'fassung-hinweis' + (s ? ' fassung-hinweis--links' : '');
+        if (lagen[l] === null) { hinweis.style.top = ''; hinweis.style.bottom = ''; }
+        else { hinweis.style.top = lagen[l] + 'px'; hinweis.style.bottom = 'auto'; }
+        var r = hinweis.getBoundingClientRect(), wert = 0;
+        for (var i = 0; i < kaesten.length; i++) if (ueberlappt(r, kaesten[i][0])) wert += kaesten[i][1];
+        if (wert === 0) return;
+        if (wert < besteWert) { besteWert = wert; beste = [s, lagen[l]]; }
+      }
+    }
+    hinweis.className = 'fassung-hinweis' + (beste[0] ? ' fassung-hinweis--links' : '');
+    if (beste[1] === null) { hinweis.style.top = ''; hinweis.style.bottom = ''; }
+    else { hinweis.style.top = beste[1] + 'px'; hinweis.style.bottom = 'auto'; }
+  }
+  function pruefen() {
+    if (!wartend) return;
+    if (spielOffen()) {
+      if (hinweis && hinweis.parentNode) hinweis.parentNode.removeChild(hinweis);
+      return;
+    }
+    if (!hinweis) {
+      hinweis = document.createElement('div');
+      hinweis.className = 'fassung-hinweis';
+      hinweis.setAttribute('role', 'status');
+      hinweis.innerHTML = '<p>Neue Fassung verfügbar</p><button type="button" class="neben" data-fassung-laden>Neu laden</button>';
+      hinweis.querySelector('[data-fassung-laden]').addEventListener('click', function () {
+        if (wartend) wartend.postMessage('fassung-uebernehmen');
+        else window.location.reload();
+      });
+    }
+    if (!hinweis.parentNode) document.body.appendChild(hinweis);
+    platzierenBald(); // auch wenn sich die Seite darunter ändert (z. B. Karte „Geschafft“ erscheint)
+    gezeigt = true;
+  }
+  var geplant = false;
+  function platzierenBald() {
+    if (geplant) return;
+    geplant = true;
+    window.setTimeout(function () { geplant = false; platzieren(); }, 150);
+  }
+  var beobachter = null;
+  function fassungZeigen() {
+    if (!wartend) return;
+    pruefen();
+    if (beobachter || !window.MutationObserver) return;
+    beobachter = new window.MutationObserver(function () { pruefen(); });
+    beobachter.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-zustand', 'data-hauptaktion', 'open'] });
+    window.addEventListener('resize', platzierenBald);
+    window.addEventListener('scroll', platzierenBald, { passive: true });
   }
   function beobachten(reg) {
     if (!reg) return;

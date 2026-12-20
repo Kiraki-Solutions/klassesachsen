@@ -1,5 +1,5 @@
-// klasseSachsen · Inhaltsplan des Gerüsts: Themen, Navigation und Ansichten.
-// Namen und Codes nach SEITENPLAN.md und Prototyp/STRUKTUR-ABGLEICH.md im Arbeitsordner (nicht im Repo). Erzeugt wird mit bauen.mjs.
+// klasseSachsen · Inhaltsplan des Gerüsts (Stufe P2): Themen, Navigation und Ansichten.
+// Erzeugt wird mit bauen.mjs.
 
 /** Themen der zentralen Konfiguration (Werte in app/stil/erscheinungsbild.css, Block [data-thema="<id>"]) */
 export const THEMEN = [

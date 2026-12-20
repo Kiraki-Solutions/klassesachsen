@@ -1,6 +1,8 @@
-// A15 Sammlung: Album je Ort mit Stickern, Silhouetten für Fehlendes, Zähler gesamt und je Ort (BK-4.8).
+// A15 Sammlung: Album je Ort mit Stickern, Silhouetten für Fehlendes, Zähler gesamt und je Ort.
 import { BEISPIEL_GESAMMELT, ITEMS, ORTE } from './daten.mjs';
-import { bb, bildVon, esc, feld, fassung, icon, stickerPfad, vorleseKnopf } from './hilfen.mjs';
+import { bb, bildVon, esc, feld, fassung, icon, ortAntwort, stickerPfad, vorleseKnopf } from './hilfen.mjs';
+import { ORTE as KARTEN_ORTE, ORTE_GESAMT } from '../spielwelt/daten.mjs';
+import { figurAnpassen } from '../spielwelt/figur.mjs';
 
 const gesammelt = new Set(BEISPIEL_GESAMMELT.map(([id]) => id));
 
@@ -28,12 +30,13 @@ function ortAbschnitt(id) {
   return `<section class="bb-ort" aria-labelledby="ort-${id}" data-ort="${id}">
 <div class="bb-ort-kopf"><div class="bb-ort-titel"><h2 id="ort-${id}">${icon('ort')}${esc(o.name)}</h2></div>
 <p class="bb-ort-zahl">${ring(n, liste.length)}<span><b data-zahl-ort="${id}">${n}</b> von ${liste.length}</span></p></div>
+${ortAntwort(id, 'ort')}
 <ul class="bb-sticker-raster" role="list">${liste.map(sticker).join('')}</ul>
 </section>`;
 }
 
 export function sammlungInhalt() {
-  const n = ITEMS.filter((i) => gesammelt.has(i.id)).length;
+  const n = ITEMS.filter((i) => gesammelt.has(i.id)).length, weitere = ORTE_GESAMT - KARTEN_ORTE.length;
   return `<div class="bb-album-buehne">
 <section class="tafel bb-album" aria-labelledby="titel">
 <header class="bb-album-kopf">
@@ -50,6 +53,10 @@ export function sammlungInhalt() {
 ${Object.keys(ORTE).map(ortAbschnitt).join('\n')}
 <p class="bb-album-fuss">${bb('wende')}<span>${fassung({ normal: 'Manche Fundstücke haben zwei Seiten. Ihr wählt später, welche Seite ins Bild kommt.',
     einfach: 'Manche Fundstücke haben zwei Seiten. Ihr wählt später eine Seite.' })}</span></p>
+${figurAnpassen(ITEMS, gesammelt, ORTE)}
+<div class="bb-album-weiter"><p>${fassung({ normal: `In Sachsen warten noch mehr Fundstücke: ${weitere} weitere Orte kommen ab April 2028.`,
+    einfach: `In Sachsen gibt es noch mehr Fundstücke. Ab April 2028 kommen ${weitere} weitere Orte.` })}</p>
+<a class="neben" href="karte.html">${icon('karte')}Zur Karte</a></div>
 </section>
 </div>
 <dialog class="bb-dialog bb-detail" id="bb-detail" aria-labelledby="bb-detail-titel">

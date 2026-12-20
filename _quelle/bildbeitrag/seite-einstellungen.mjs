@@ -20,8 +20,13 @@ export function einstellungenInhalt() {
 <a class="haupt" href="karte.html" data-hauptaktion>${icon('karte')}Weiterspielen</a></div>
 <div class="bb-einst-raster">
 <form class="bb-einst-form" data-einstellungen-form>
+<fieldset class="bb-gruppe" data-gruppen-wahl><legend><svg class="i bb-i" aria-hidden="true" focusable="false"><use href="#i-kind"/></svg>Wer spielt?</legend>
+<fieldset class="bb-stufen"><legend class="sr">Wer spielt?</legend><p class="bb-stufen-text" id="hilfe-gruppe">${fassung({ normal: 'Ihr könnt jederzeit wechseln. Eure gesammelten Fundstücke bleiben auf diesem Gerät.', einfach: 'Ihr könnt wechseln. Eure Fundstücke bleiben hier.' })}</p>
+<div class="bb-stufen-reihe"><label class="bb-stufe"><input type="radio" name="gruppenart" value="schulklasse" data-gruppen-art checked aria-describedby="hilfe-gruppe"><span>${icon('kind')}Schulklasse</span></label><label class="bb-stufe"><input type="radio" name="gruppenart" value="familie" data-gruppen-art aria-describedby="hilfe-gruppe"><span>${icon('haus')}Familie</span></label></div></fieldset>
+<p class="bb-stufen-text" data-gruppen-code-hinweis hidden><a href="index.html?schritt=los">Euren Code von der Lehrkraft gebt ihr am Start ein.</a></p>
+</fieldset>
 <fieldset class="bb-gruppe"><legend>${bb('ton')}Hören</legend>
-${schalter('vorlesen', 'Vorlesen', { normal: 'Jeder Text hat einen Knopf zum Vorlesen. Auf Start, Karte, Stationen und in der Hilfe liest euer Gerät vor. In Sammlung, Bild und Freigabe liest eine KI-Stimme vor.', einfach: 'Jeder Text hat einen Knopf zum Vorlesen. Meist liest euer Gerät vor. In Sammlung, Bild und Freigabe liest eine KI-Stimme.' }, true)}
+${schalter('vorlesen', 'Vorlesen', { normal: 'Jeder Text hat einen Knopf zum Vorlesen. Ihr hört den Text, und das gelesene Wort leuchtet.', einfach: 'Jeder Text hat einen Knopf zum Vorlesen. Ihr hört den Text.' }, true)}
 ${schalter('allesvorlesen', 'Alles vorlesen', { normal: 'Jede Seite liest ihren Text gleich vor. Sonst leuchtet der Knopf.', einfach: 'Jede Seite liest gleich vor. Sonst leuchtet der Knopf.' }, false)}
 ${stufen('vorlesetempo', 'Vorlesetempo', [['langsam', 'Langsam'], ['normal', 'Normal'], ['schnell', 'Schnell']], 'normal')}
 </fieldset>
