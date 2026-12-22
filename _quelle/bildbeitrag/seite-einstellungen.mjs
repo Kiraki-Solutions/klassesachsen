@@ -3,7 +3,8 @@
 import { VORLESE_PROBE } from './daten.mjs';
 import { bb, esc, fassung, icon, stickerPfad, vorleseKnopf } from './hilfen.mjs';
 
-const schalter = (name, titel, text, an) => `<label class="bb-schalter"><input type="checkbox" role="switch" name="${name}" data-einstellung="${name}"${an ? ' checked' : ''}>`
+/* art: Schalter von einstellungen-seite.js (data-einstellung) oder eigener Schalter in einstellungen.js (Geräusche) */
+const schalter = (name, titel, text, an, art = `data-einstellung="${name}"`) => `<label class="bb-schalter"><input type="checkbox" role="switch" name="${name}" ${art}${an ? ' checked' : ''}>`
   + `<span class="bb-schalter-text"><b>${esc(titel)}</b><span>${typeof text === 'string' ? esc(text) : fassung(text)}</span></span><span class="bb-schalter-bahn" aria-hidden="true"><i></i></span></label>`;
 
 const stufen = (name, titel, liste, wert, text = '') => `<fieldset class="bb-stufen" data-stufen="${name}"><legend>${esc(titel)}</legend>`
@@ -37,9 +38,10 @@ ${stufen('schrift', 'Schriftgröße', [['normal', 'Normal', '<b class="bb-aa bb-
 <fieldset class="bb-gruppe"><legend>${bb('auge')}Sehen</legend>
 ${schalter('kontrast', 'Starker Kontrast', { normal: 'Schwarze Schrift auf Weiß. Die Bilder werden dunkel.', einfach: 'Schwarz auf Weiß. Bilder sind dunkel.' }, false)}
 </fieldset>
-<fieldset class="bb-gruppe"><legend>${bb('tempo')}Tempo und Bewegung</legend>
+<fieldset class="bb-gruppe"><legend>${bb('tempo')}Tempo und Geräusche</legend>
 ${stufen('tempo', 'Spieltempo', [['ruhig', 'Ruhig'], ['normal', 'Normal'], ['flott', 'Flott']], 'normal', { normal: 'Ihr habt immer genug Zeit. Das Tempo ändert nur, wie schnell sich Dinge bewegen.', einfach: 'Ihr habt immer Zeit. Das Tempo ist nur für Bewegung.' })}
 ${schalter('bewegung', 'Weniger Bewegung', { normal: 'Nichts springt und nichts gleitet.', einfach: 'Nichts springt.' }, false)}
+${schalter('geraeusche', 'Geräusche', { normal: 'Beim Tippen und Spielen hört ihr kleine Geräusche.', einfach: 'Beim Spielen hört ihr kleine Geräusche.' }, true, 'data-geraeusche-schalter')}
 </fieldset>
 </form>
 <aside class="bb-vorschau" aria-labelledby="vorschau-titel">

@@ -34,6 +34,10 @@ const PFADE = {
   auge: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   tempo: '<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="m12 16 3.5-4.5"/><path d="M3.5 19.5h17"/>',
   buch: '<path d="M4 5.5c2.8-1 5.6-.8 8 .8 2.4-1.6 5.2-1.8 8-.8V19c-2.8-1-5.6-.8-8 .8-2.4-1.6-5.2-1.8-8-.8z"/><path d="M12 6.3v13.5"/>',
+  kleiner: '<path d="M20 10h-6V4M14 10l6.5-6.5M4 14h6v6M10 14l-6.5 6.5"/>',
+  groesser: '<path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/>',
+  drehen: '<path d="M19.5 12.5A7.5 7.5 0 1 1 17 6.4L19.5 8.6"/><path d="M19.8 3.8v5h-5"/>',
+  schieben: '<path d="M12 3.5v17M3.5 12h17M9.5 6 12 3.5 14.5 6M9.5 18l2.5 2.5 2.5-2.5M6 9.5 3.5 12 6 14.5M18 9.5l2.5 2.5-2.5 2.5"/>',
   gestalten: '<path d="M4 20l4.5-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.5 16z"/><path d="M14 7.5l2.5 2.5"/>',
 };
 /** Eigener Sprite, einmal je Seite direkt nach dem Sprite des Rahmens. */
@@ -48,6 +52,8 @@ export const bildVon = (it, seite) => {
   const w = it.wende.find((x) => x.id === seite) || it.wende[0];
   return w.bild;
 };
+/** Bild in der Sammlung: bei zwei Seiten dasselbe, das die Kinder am Ende der Station bekommen (app/spiele/inhalte.js item.foto); die Wahl der Seite in der Collage bleibt davon unberührt. */
+export const albumBild = (it) => it.album || bildVon(it);
 export const stickerPfad = (name) => `bildbeitrag/items/${name}.webp`;
 
 /** Zwei Fassungen eines Satzes (normal / einfache Sprache); ohne Skript gilt „normal“. */
@@ -104,7 +110,7 @@ export function finaleSperre(kicker) {
 <figure class="finale-bild"><img src="bild/verwaltung/ort-albrechtsburg-klein.webp" width="640" height="400" alt="Die Albrechtsburg in Meißen über der Elbe" decoding="async"></figure>
 <div class="finale-text"><p class="kicker">${icon('schloss')}${esc(kicker)}</p>
 <h1 id="finale-titel">Erst die Albrechtsburg schaffen</h1>
-<p class="satz"><span data-fassung="normal">Euer Bild baut ihr nach der letzten Quest. Erst alle Stationen der Albrechtsburg spielen, <b data-finale-rest>noch 1: Grubenschacht</b>.</span><span data-fassung="einfach"><span class="bb-satzzeile">Spielt erst alle Stationen der Albrechtsburg.</span> <span class="bb-satzzeile">Dann baut ihr euer Bild.</span> <span class="bb-satzzeile">Es fehlt <b data-finale-rest>noch 1: Grubenschacht</b>.</span></span></p>
+<p class="satz"><span data-fassung="normal">Hier baut ihr aus euren Fundstücken ein Bild für die Ausstellung. Das kommt zum Schluss, wenn ihr alle Stationen der Albrechtsburg gespielt habt. Es <span data-finale-verb>fehlt</span> <b data-finale-rest>noch 1: Grubenschacht</b>.</span><span data-fassung="einfach"><span class="bb-satzzeile">Hier baut ihr aus euren Fundstücken ein Bild.</span> <span class="bb-satzzeile">Das kommt zum Schluss.</span> <span class="bb-satzzeile">Spielt erst alle Stationen der Albrechtsburg.</span> <span class="bb-satzzeile">Es <span data-finale-verb>fehlt</span> <b data-finale-rest>noch 1: Grubenschacht</b>.</span></span></p>
 <p class="finale-zahl"><b data-finale-zahl>4 von 5</b> Stationen gespielt</p>
 <ul class="finale-liste" role="list" data-finale-liste></ul>
 <div class="finale-knoepfe"><a class="haupt" href="albrechtsburg.html?station=grubenschacht" data-finale-weg data-hauptaktion>${icon('karte')}<span>Zur Station <span data-finale-ziel>Grubenschacht</span></span></a>

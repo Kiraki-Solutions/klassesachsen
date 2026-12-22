@@ -22,6 +22,10 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
+<script src="spielwelt/offline.js" defer></script>
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
 </head>
@@ -36,12 +40,14 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -83,7 +89,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

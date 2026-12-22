@@ -37,7 +37,7 @@ SPDX-License-Identifier = "OFL-1.1"
 
 # Aus Geodaten des GeoSN abgeleitete Ansichten (Datenlizenz Deutschland – Namensnennung 2.0, Daten verändert)
 [[annotations]]
-path = ["app/bild/3d/karte-*.webp", "app/bild/3d/start-*.webp", "app/bild/3d/schnitt-*.webp", "app/bild/szene/grubenschacht.webp", "app/bild/verwaltung/ort-albrechtsburg*.webp"]
+path = ["app/bild/3d/karte-*.webp", "app/bild/3d/start-*.webp", "app/bild/3d/schnitt-*.webp", "app/bild/szene/burgberg-gelaende.webp", "app/bild/szene/grubenschacht.webp", "app/bild/verwaltung/ort-albrechtsburg*.webp", "app/bild/verwaltung/spiel-grubenschacht.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)"]
 SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0"
@@ -49,22 +49,67 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)", "OpenStreetMap-Mitwirkende"]
 SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0 AND ODbL-1.0"
 
-# Nach freien Fotos (Wikimedia Commons) gemalte Ortsbilder, Nachweise in THIRD-PARTY.md
 [[annotations]]
-path = ["app/bild/szene/burgbrunnen.webp", "app/bild/verwaltung/ort-stolpen*.webp"]
+path = "app/bild/verwaltung/spiel-schlosshof.webp"
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: BaiJo (CC BY 4.0)", "Fotovorlage: Rigorius (CC BY-SA 4.0)"]
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)", "OpenStreetMap-Mitwirkende"]
+SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0 AND ODbL-1.0"
+
+# Mit KI nach freien Fotos (Wikimedia Commons) gemalte Bilder: CC BY-SA 4.0, Nachweise in THIRD-PARTY.md
+[[annotations]]
+path = ["app/bild/szene/burgbrunnen.webp", "app/bild/verwaltung/ort-stolpen*.webp", "app/bild/verwaltung/spiel-burgbrunnen.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: BaiJo, Stolpen 4ter Burghof.jpg (CC BY 4.0)", "Fotovorlage: Rigorius, Burg-Stolpen 4-Burghof 20240829 151156.jpg (CC BY-SA 4.0)", "Fotovorlage: Brück & Sohn Kunstverlag Meißen, 1903 (CC0 1.0)"]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = ["app/bild/szene/kamelienhaus*.webp", "app/bild/szene/schlosspark.webp", "app/bild/verwaltung/ort-pillnitz*.webp"]
+path = ["app/bild/szene/bischofsburg.webp", "app/bild/verwaltung/spiel-bischofsburg.webp"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Kiraki Solutions UG (haftungsbeschränkt)"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Johannes Baier, Stolpen Burg.jpg (CC BY 4.0)"]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-# Gemalte Sachsen-Karte, Umriss aus VG250 des BKG (Daten verändert)
 [[annotations]]
-path = "app/bild/karte/*.webp"
+path = ["app/bild/szene/coselturm*.webp", "app/bild/verwaltung/spiel-coselturm.webp", "app/bildbeitrag/items/coselturm.webp",
+        "app/bildbeitrag/galerie/galerie-1.webp", "app/bildbeitrag/galerie/galerie-3.webp", "app/bildbeitrag/galerie/b.webp",
+        "app/bildbeitrag/galerie/d.webp", "app/bildbeitrag/galerie/e.webp", "app/bildbeitrag/galerie/f.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Rigorius, Burg-Stolpen 4-Burghof 20240829 151156.jpg (CC BY-SA 4.0)", "Fotovorlage: BaiJo, Stolpen 4ter Burghof.jpg (CC BY 4.0)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["app/bild/szene/burgberg-elbe-*.webp", "app/bild/szene/porzellanwerkstatt.webp", "app/bild/szene/ratstisch*.webp", "app/bild/verwaltung/spiel-porzellan.webp", "app/bild/verwaltung/spiel-wappensaal.webp", "app/bild/verwaltung/spiel-wendelstein.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Rolf Kranz, Meißen, Albrechtsburg corrected.jpg (CC BY-SA 4.0)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["app/bild/szene/kamelienhaus*.webp", "app/bild/verwaltung/ort-pillnitz*.webp", "app/bild/verwaltung/spiel-kamelie.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Mbdortmund, Schloss Pillnitz von der Elbe.jpg (CC BY 2.5)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["app/bild/szene/wasserpalais.webp", "app/bild/verwaltung/spiel-wasserpalais.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Mbdortmund, Schloss Pillnitz von der Elbe.jpg (CC BY 2.5)", "Fotovorlage: Kolossos, Pillnitz-Wasseransicht.jpg (CC BY-SA 3.0)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["app/bild/szene/schlosspark.webp", "app/bild/verwaltung/spiel-spielplatz.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: Kolossos, Pillnitz-Wasseransicht.jpg (CC BY-SA 3.0)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Bildschirmaufnahmen der App: zeigen Bilder nach Fotos (CC BY-SA 4.0) und Ansichten aus Geodaten, deshalb alle unter CC BY-SA 4.0
+[[annotations]]
+path = "app/bild/rundgang/*.webp"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Fotovorlage: BaiJo, Stolpen 4ter Burghof.jpg (CC BY 4.0)", "Fotovorlage: Rigorius, Burg-Stolpen 4-Burghof 20240829 151156.jpg (CC BY-SA 4.0)", "Fotovorlage: Brück & Sohn Kunstverlag Meißen, 1903 (CC0 1.0)", "Fotovorlage: Johannes Baier, Stolpen Burg.jpg (CC BY 4.0)", "Fotovorlage: Rolf Kranz, Meißen, Albrechtsburg corrected.jpg (CC BY-SA 4.0)", "Fotovorlage: Mbdortmund, Schloss Pillnitz von der Elbe.jpg (CC BY 2.5)", "Fotovorlage: Kolossos, Pillnitz-Wasseransicht.jpg (CC BY-SA 3.0)", "Geodaten: Staatsbetrieb Geobasisinformation und Vermessung Sachsen (GeoSN)", "Geodaten: Bundesamt für Kartographie und Geodäsie (BKG) 2026", "OpenStreetMap-Mitwirkende"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND DL-DE-BY-2.0 AND ODbL-1.0"
+
+# Gemalte Sachsen-Karte, Umriss aus VG250 des BKG (Daten verändert), und das daraus gemalte Gelände der Karte von 1485
+[[annotations]]
+path = ["app/bild/karte/*.webp", "app/bild/szene/landkarte-1485-*.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Kiraki Solutions UG (haftungsbeschränkt)", "Geodaten: Bundesamt für Kartographie und Geodäsie (BKG) 2026"]
 SPDX-License-Identifier = "EUPL-1.2 AND DL-DE-BY-2.0"
@@ -75,3 +120,11 @@ path = "_quelle/spielwelt/sachsen-karte.json"
 precedence = "override"
 SPDX-FileCopyrightText = "Bundesamt für Kartographie und Geodäsie (BKG) 2026"
 SPDX-License-Identifier = "DL-DE-BY-2.0"
+
+# Vorlese-Stimme der App: KI-generierte Aufnahmen (ElevenLabs Multilingual v2 über fal.ai, Stimme Jessica, erzeugt am 21.12.2026
+# mit _quelle/vorlesen/ton_alle.py) und ihre Wortzeiten; genutzt nach den Bedingungen von fal.ai und ElevenLabs, siehe THIRD-PARTY.md
+[[annotations]]
+path = ["app/ton/*.mp3", "app/ton/*.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Kiraki Solutions UG (haftungsbeschränkt)"
+SPDX-License-Identifier = "EUPL-1.2"

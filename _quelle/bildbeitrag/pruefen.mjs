@@ -26,8 +26,11 @@ const browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-
 const bericht = { zeit: new Date().toISOString(), messung: [], wege: [], befunde: [] };
 const befund = (t) => { bericht.befunde.push(t); console.log('BEFUND', t); };
 
+// Dev-Server mit Anmeldung (z. B. http://localhost:3351/klassesachsen/app): KS_ANMELDUNG=<E-Mail der Simulationsanmeldung> setzen
+const ANMELDUNG = process.env.KS_ANMELDUNG;
 async function kontext(g) {
-  const ctx = await browser.newContext({ viewport: g.viewport, isMobile: !!g.isMobile, hasTouch: !!g.hasTouch, deviceScaleFactor: g.deviceScaleFactor || 1, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: g.viewport, isMobile: !!g.isMobile, hasTouch: !!g.hasTouch, deviceScaleFactor: g.deviceScaleFactor || 1, serviceWorkers: 'block', bypassCSP: !!ANMELDUNG }); // CSP des Dev-Servers sperrt das eingespielte axe
+  if (ANMELDUNG) await ctx.request.post(new URL('/cockpit/anmelden/simulation', basis).href, { form: { email: ANMELDUNG }, maxRedirects: 0 });
   await ctx.addInitScript(() => {
     window.__gespielt = [];
     HTMLMediaElement.prototype.play = function () { window.__gespielt.push(this.currentSrc || this.src); return Promise.resolve(); };
@@ -192,14 +195,36 @@ async function wegCollage(g) {
     await p.click(`[data-tafel="${f}"] [data-einsetzen]`);
     await p.waitForTimeout(120);
     const nullMeldung = await p.textContent('[data-meldung]');
+    pruef(w, !(await p.isVisible(`[data-tafel="${f}"] [data-hand-item="${items[1]}"][data-hand="1"]`)), 'Händezähler erst nach dem Antippen');
+    await p.click(`[data-tafel="${f}"] [data-aufnehmen="${items[1]}"]`);
     await p.click(`[data-tafel="${f}"] [data-hand-item="${items[1]}"][data-hand="1"]`);
     await p.click(`[data-tafel="${f}"] [data-hand-item="${items[1]}"][data-hand="1"]`);
+    await p.click(`[data-tafel="${f}"] [data-aufnehmen="${items[0]}"]`);
     await p.click(`[data-tafel="${f}"] [data-hand-item="${items[0]}"][data-hand="1"]`);
+    // Gewinner erst, wenn nach jedem Fundstück gefragt wurde (Kindersicht 22.12.2026)
+    for (let i = 2; i < items.length; i += 1) { pruef(w, (await p.textContent(`[data-tafel="${f}"] [data-einsetzen-text]`)).startsWith('Weiter: Wer ist für'), 'Knopf führt zum nächsten Fundstück'); await p.click(`[data-tafel="${f}"] [data-einsetzen]`); }
     await p.click(`[data-tafel="${f}"] [data-einsetzen]`);
     await p.waitForTimeout(150);
     const plan = await p.evaluate(() => JSON.parse(localStorage.getItem('klassesachsen-collage')));
     pruef(w, plan.felder[f] && plan.felder[f].id === items[1] && plan.felder[f].stimmen === 2, `Abstimmung ${f}: 2 gegen 1 setzt ${items[1]} (Meldung ohne Hände: „${(nullMeldung || '').trim().slice(0, 40)}“)`);
   } else pruef(w, false, 'kein Feld mit zwei Fundstücken zum Abstimmen');
+  // Gesetztes Fundstück schieben, über den Rand hinaus, größer, per Tastatur, Rückgängig (collage-teile.js)
+  const lagen = () => p.evaluate(() => { const C = window.klasseSachsenCollage, pl = JSON.parse(localStorage.getItem('klassesachsen-collage')); return Object.fromEntries(C.FELDER.filter((f) => C.eigen(pl, f)).map((f) => [f, C.teil(pl, f)])); });
+  const stueck = `.bb-feld[data-feld="${leer[0]}"]`;
+  await p.locator('.bb-rahmen').evaluate((e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(120);
+  const s1 = await mitte(p, stueck), hoehe0 = await p.evaluate(() => scrollY);
+  await p.mouse.move(s1.x, s1.y); await p.mouse.down(); await p.mouse.move(3, 3, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(120);
+  let lg = (await lagen())[leer[0]];
+  pruef(w, !!lg && lg.x - lg.d / 2 > 0 && lg.y - lg.d / 2 > 0, `Fundstück in ${leer[0]} geschoben, bleibt ganz im Bild`);
+  pruef(w, Math.abs((await p.evaluate(() => scrollY)) - hoehe0) < 2, 'Seite bleibt beim Schieben stehen');
+  // Kleiner, Größer, Drehen stehen am gewählten Fundstück (Leiste erscheint nach dem Antippen oder Schieben)
+  pruef(w, await p.isVisible('[data-teil-leiste]'), 'Leiste Kleiner/Größer/Drehen am gewählten Fundstück sichtbar');
+  await p.click('[data-teil="groesser"]'); const groesser = (await lagen())[leer[0]];
+  pruef(w, !!lg && groesser.g > lg.g, 'Größer macht das gewählte Fundstück größer');
+  await p.click('[data-aktion="rueckgaengig"]'); await p.click('[data-aktion="rueckgaengig"]');
+  pruef(w, !(await lagen())[leer[0]], 'Rückgängig legt das Fundstück an seinen Platz zurück');
+  await p.focus(stueck); await p.keyboard.press('ArrowRight'); await p.keyboard.press('+'); lg = (await lagen())[leer[0]];
+  pruef(w, !!lg && lg.g > 1 && (await p.evaluate(() => document.activeElement.getAttribute('data-feld'))) === leer[0], 'Pfeiltaste und Plus wirken, der Fokus bleibt');
   // Regler: Form, Anordnung, Größe, Farbstimmung wirken sofort
   await p.click('[data-reiter="gestalten"]');
   let h0 = await hash(p);

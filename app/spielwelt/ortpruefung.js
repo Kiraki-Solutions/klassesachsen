@@ -7,6 +7,11 @@
   'use strict';
   var stand = window.klasseSachsenSpielstand;
   var formulare = Array.prototype.slice.call(document.querySelectorAll('[data-qr-form], [data-ortpruefung-form]'));
+  /* Beispielcode mit einem Tipp: ohne Schild am Eingang endete der Neuanfang vor dieser Abfrage (Kindersicht 22.12.2026) */
+  formulare.forEach(function (form) {
+    var probe = form.querySelector('[data-ort-probe]');
+    if (probe) probe.addEventListener('click', function () { form.querySelector('input').value = probe.getAttribute('data-ort-probe'); form.requestSubmit(); });
+  });
   var RADIUS_M = 300;
   var SCAN_DAUER_MS = 45000;
   var ordnen = function (w) { return String(w || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]+)(\d+)$/, '$1-$2'); };

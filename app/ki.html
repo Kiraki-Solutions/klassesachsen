@@ -24,6 +24,11 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
+<script src="spielwelt/offline.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
@@ -40,12 +45,14 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -69,18 +76,53 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-kopf"><div class="hilfe-kopf-text"><p class="kicker">Hilfe</p>
 <h1 id="titel">Einsatz von KI</h1>
 <p class="satz">Wo in klasseSachsen ein KI-Programm mitgeholfen hat und wo nicht.</p></div>
-<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Ruprecht, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
+<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Hasel, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
 <div class="hilfe-fragen">
-<section class="hilfe-frage" aria-labelledby="k-bilder-t"><h2 id="k-bilder-t">Die Bilder von Meißen</h2>
-<div class="hilfe-zeile"><p id="k-bilder">Die Bilder von Meißen beginnen mit echten Messdaten. Die Landesvermessung von Sachsen hat die Häuser und den Burgberg vermessen. Daraus gibt es ein 3D-Modell. Darum stimmen Lage und Form der Burg. Aus dem Modell hat ein Computer die Ansicht gerechnet. Danach hat ein KI-Programm die meisten Ansichten übermalt, damit sie wie gemalt aussehen. Dafür haben wir den Dienst fal.ai mit Bildmodellen von OpenAI (GPT Image) und Google (Nano Banana Pro) genutzt. In den Bildern steht das auch, ein Computer kann es dort lesen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-bilder" aria-label="Die Bilder von Meißen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<section class="hilfe-frage" aria-labelledby="k-bilder-t"><h2 id="k-bilder-t">Die Bilder von der Burg in Meißen</h2>
+<div class="hilfe-zeile"><p id="k-bilder">Die Bilder von der Burg beginnen mit echten Messdaten. Die Landesvermessung von Sachsen hat die Häuser und den Burgberg vermessen. Daraus gibt es ein 3D-Modell. Darum stimmen Lage und Form der Burg. Aus dem Modell hat ein Computer die Ansicht gerechnet. Danach hat ein KI-Programm die meisten Ansichten übermalt, damit sie wie gemalt aussehen. Landschaft und Himmel am Rand sind dazugemalt. Genutzt haben wir den Dienst fal.ai mit Programmen von OpenAI (GPT Image), Google (Nano Banana Pro) und Bria (Expand).</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-bilder" aria-label="Die Bilder von der Burg in Meißen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
-<section class="hilfe-frage" aria-labelledby="k-ruprecht-t"><h2 id="k-ruprecht-t">Ruprecht, Karte und Fundstücke</h2>
-<div class="hilfe-zeile"><p id="k-ruprecht">Ruprecht, die Sachsen-Karte, eure Fundstücke, die gemalten Szenen am Kamelienhaus in Pillnitz und am Burgbrunnen in Stolpen und die Ortsbilder für Lehrkräfte hat ein KI-Programm gemalt. Es heißt Nano Banana Pro. Die Bilder sind einmal vorab entstanden. Daten von euch hat das Programm nie bekommen. In den Bildern steht, dass eine KI sie gemalt hat. Ein Computer kann das dort lesen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-ruprecht" aria-label="Ruprecht, Karte und Fundstücke vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<section class="hilfe-frage" aria-labelledby="k-orte-t"><h2 id="k-orte-t">Die Bilder an den Stationen</h2>
+<div class="hilfe-zeile" data-fassung="normal"><p id="k-orte-n">Kamelienhaus, Burgbrunnen und Grubenschacht hat das KI-Programm GPT Image gemalt. Bischofsburg, Coselturm, Burgberg an der Elbe, Wasserpalais, Schlosspark, Porzellanwerkstatt und Ratstisch hat das KI-Programm Nano Banana Pro gemalt. Die Programme haben dafür Fotos der echten Orte bekommen, beim Grubenschacht das 3D-Modell der Burg. Darum erkennt ihr Türme und Dächer wieder. Die Porzellanwerkstatt und der Ratstisch sind ausgedacht: So könnte es ausgesehen haben. Auch die Menschen in den Spielen, etwa Ernst und Albrecht, hat Nano Banana Pro gemalt. So könnten sie ausgesehen haben.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-orte-n" aria-label="Die Bilder an den Stationen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="einfach"><p id="k-orte-e">Die Bilder an den Stationen haben KI-Programme gemalt. Sie heißen GPT Image und Nano Banana Pro. Die Programme haben Fotos der echten Orte bekommen. Zwei Bilder sind ausgedacht: die Porzellanwerkstatt und der Ratstisch. Auch die Menschen in den Spielen sind so gemalt.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-orte-e" aria-label="Die Bilder an den Stationen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+</section>
+<section class="hilfe-frage" aria-labelledby="k-fotos-t"><h2 id="k-fotos-t">Fotos als Vorlage</h2>
+<p class="hilfe-leise">Diese Fotos stammen von Wikimedia Commons. Die App zeigt sie nicht, sie zeigt danach gemalte und veränderte Bilder. Die gemalten Bilder stehen unter der Lizenz CC BY-SA 4.0, creativecommons.org/<wbr>licenses/<wbr>by-sa/<wbr>4.0.</p>
+<ul class="hilfe-vorlagen"><li><b>Burgbrunnen und Coselturm</b>
+<span>nach einem Foto von BaiJo, „Stolpen 4ter Burghof“</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Stolpen_<wbr>4ter_<wbr>Burghof.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY 4.0, creativecommons.org/<wbr>licenses/<wbr>by/<wbr>4.0</span></li>
+<li><b>Burgbrunnen und Coselturm</b>
+<span>nach einem Foto von Rigorius</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Burg-Stolpen_<wbr>4-Burghof_<wbr>20240829_<wbr>151156.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY-SA 4.0, creativecommons.org/<wbr>licenses/<wbr>by-sa/<wbr>4.0</span></li>
+<li><b>Bischofsburg</b>
+<span>nach einem Foto von Johannes Baier, „Stolpen Burg“</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Stolpen_<wbr>Burg.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY 4.0, creativecommons.org/<wbr>licenses/<wbr>by/<wbr>4.0</span></li>
+<li><b>Burgberg an der Elbe</b>
+<span>nach einem Foto von Rolf Kranz, „Meißen, Albrechtsburg corrected“</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Meißen,_<wbr>Albrechtsburg_<wbr>corrected.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY-SA 4.0, creativecommons.org/<wbr>licenses/<wbr>by-sa/<wbr>4.0</span></li>
+<li><b>Kamelienhaus und Wasserpalais</b>
+<span>nach einem Foto von Mbdortmund, „Schloss Pillnitz von der Elbe“</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Schloss_<wbr>Pillnitz_<wbr>von_<wbr>der_<wbr>Elbe.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY 2.5, creativecommons.org/<wbr>licenses/<wbr>by/<wbr>2.5</span></li>
+<li><b>Wasserpalais und Schlosspark</b>
+<span>nach einem Foto von Kolossos, „Pillnitz-Wasseransicht“</span>
+<span class="hilfe-adresse">Quelle: commons.wikimedia.org/<wbr>wiki/<wbr>File:<wbr>Pillnitz-Wasseransicht.jpg</span>
+<span class="hilfe-adresse">Lizenz: CC BY-SA 3.0, creativecommons.org/<wbr>licenses/<wbr>by-sa/<wbr>3.0</span></li></ul>
+</section>
+<section class="hilfe-frage" aria-labelledby="k-ruprecht-t"><h2 id="k-ruprecht-t">Figuren, Karte und Fundstücke</h2>
+<div class="hilfe-zeile"><p id="k-ruprecht">Hasel, eure Eichhörnchen-Figur mit ihrer Ausrüstung, die Sachsen-Karte und eure Fundstücke hat das KI-Programm Nano Banana Pro gemalt. Auch die Bilder vom Klassenzimmer und vom Projekttag im Bereich für Lehrkräfte sind so entstanden. Das KI-Programm BiRefNet hat Figuren und Gegenstände ausgeschnitten. Alle Bilder sind einmal vorab entstanden. Daten von euch haben die Programme nie bekommen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-ruprecht" aria-label="Figuren, Karte und Fundstücke vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+</section>
+<section class="hilfe-frage" aria-labelledby="k-vermerk-t"><h2 id="k-vermerk-t">Woran man KI-Bilder erkennt</h2>
+<div class="hilfe-zeile"><p id="k-vermerk">In jeder Bilddatei, an der ein KI-Programm mitgearbeitet hat, steht ein unsichtbarer Vermerk. Ein Computer kann ihn lesen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-vermerk" aria-label="Woran man KI-Bilder erkennt vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="k-stimme-t"><h2 id="k-stimme-t">Wer liest vor?</h2>
-<div class="hilfe-zeile"><p id="k-stimme">In der fertigen App liest das Programm Piper mit der Stimme „Thorsten“ vor. Piper macht aus Text gesprochene Sprache. Es läuft auf dem Server der App in der EU. Eure Daten gehen dabei an keinen KI-Dienst.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-stimme" aria-label="Wer liest vor? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="normal"><p id="k-stimme-n">Alle Texte liest eine KI-Stimme vor, auch das, was Hasel sagt. Die Stimme heißt Jessica und kommt vom KI-Programm ElevenLabs. Genutzt haben wir es über den Dienst fal.ai. Jeder Text wurde einmal vorab gesprochen. Die App spielt dann die fertigen Tondateien ab. Daten von euch hat das Programm nie bekommen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-stimme-n" aria-label="Wer liest vor? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="einfach"><p id="k-stimme-e">Eine KI-Stimme liest alle Texte vor. Das KI-Programm heißt ElevenLabs. Jeder Text wurde einmal vorab gesprochen. Daten von euch bekommt das Programm nie.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-stimme-e" aria-label="Wer liest vor? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
-<p class="hilfe-leise">So ist es gewollt: In dieser Vorschau liest meist noch die Stimme eures Geräts vor. Sie zeigt, wie Vorlesen, Tempo und das mitleuchtende Wort funktionieren. In Sammlung, Bild und Freigabe hört ihr bei den meisten Texten eine Stimme, die einmal vorab mit ElevenLabs vertont wurde. Die fertige App liest überall mit Piper vor.</p>
+<p class="hilfe-leise">Gibt es zu einem Satz keine Tondatei, liest die Stimme eures Geräts vor.</p>
 <section class="hilfe-frage" aria-labelledby="k-bild-t"><h2 id="k-bild-t">Wo keine KI arbeitet</h2>
 <div class="hilfe-zeile"><p id="k-bild">Euer Bild für die Ausstellung legt ihr selbst: Ihr setzt eure Fundstücke in die Felder. Die App setzt sie nach festen Regeln zusammen. Kein KI-Programm malt oder verändert euer Bild. Auch eure Antworten in den Minispielen prüft die App nach festen Regeln, ohne KI.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="k-bild" aria-label="Wo keine KI arbeitet vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
@@ -106,7 +148,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

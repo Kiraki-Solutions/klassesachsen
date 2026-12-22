@@ -8,11 +8,35 @@
 .ms--suchbild .ms-feld { overflow: hidden; }
 .sb-bild { position: absolute; overflow: hidden; cursor: crosshair; }
 .sb-bild img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+/* Großer Wendelstein quer ab 1280: Burg und Dom rücken als Ganzes links neben die Tafel (Breite .ms-seite + Rand), rechts malt ein
+   eigener Streifen das Bild weiter. Stellen und Ringe sind Kinder des Bilds und wandern mit, Marken und Hilfe bekommen denselben Weg. */
+@media (min-width: 1280px) and (min-aspect-ratio: 31/20) {
+  [data-station="wendelstein"] .ms--suchbild {
+    --wl-bild: max(100vw, 179.2vh);
+    --wl-tafel: calc(clamp(320 * var(--e,1px), 28vw, 400 * var(--e,1px)) + 16 * var(--e,1px));
+    --wl-weg: clamp(-.195 * var(--wl-bild), .155 * var(--wl-bild) - var(--wl-tafel) - 10 * var(--e,1px), 0px);
+  }
+  [data-station="wendelstein"] :is(.sb-bild, .sb-marke, .sb-gegend, .sb-geste) { translate: var(--wl-weg) 0; }
+  [data-station="wendelstein"] .sb-bild { overflow: visible; }
+  [data-station="wendelstein"] .sb-bild::before {
+    content: ""; position: absolute; pointer-events: none; top: 0; left: 85.9375%; width: 34.0625%; height: 100%;
+    background: url("../bild/szene/burgberg-elbe-quer-rechts.webp") 0 0 / 100% 100% no-repeat;
+  }
+  /* suchbild.js schneidet am alten Platz der Tafel ab: Burg (Fokus, Ring) wieder ganz, Elbe bis in den Streifen und Ring im freien Bild */
+  [data-station="wendelstein"] .sb-stelle[data-ding="0"]:not([aria-hidden]) { left: 55.6% !important; width: 28.4% !important; }
+  [data-station="wendelstein"] .sb-ring[data-ding="0"] { left: 54.5% !important; width: 30.5% !important; }
+  [data-station="wendelstein"] .sb-ring[data-ding="2"] { left: calc(var(--wl-bild) - 100vw - var(--wl-weg) + 10px) !important; width: calc(100vw - var(--wl-tafel) - 20px) !important; }
+  [data-station="wendelstein"] .sb-ring[data-ding="3"] { left: calc(var(--wl-bild) - 100vw - var(--wl-weg) + 10px) !important; width: calc(.456 * var(--wl-bild) - (var(--wl-bild) - 100vw - var(--wl-weg)) - 10px) !important; }
+  [data-station="wendelstein"] .sb-stelle[data-ding="2"]::after { content: ""; position: absolute; top: 0; left: 100%; width: calc(.2 * var(--wl-bild)); height: 100%; }
+}
 .sb-bereit .sb-bild { transition: left var(--ms-dauer) ease-out, top var(--ms-dauer) ease-out, width var(--ms-dauer) ease-out, height var(--ms-dauer) ease-out; }
 .sb-bereit .sb-marke { transition: left var(--ms-dauer) ease-out, top var(--ms-dauer) ease-out; }
 /* Stellen: unsichtbar bis zum Fokus (Tastatur); der Zeiger verrät nichts (gleich über dem ganzen Bild) */
 .sb-stelle { position: absolute; margin: 0; padding: 0; border: 0; background: transparent; cursor: crosshair; border-radius: calc(12*var(--e,1px)); -webkit-tap-highlight-color: transparent; }
-.sb-stelle[data-ding] { z-index: 1; }
+.sb-stelle[data-extra] { z-index: 1; }
+.sb-stelle[data-ding] { z-index: 2; }
+/* Coselturm: am kleinen Handy wächst die Fläche des Basalts über die Blätter; ihre eigenen Flächen überschneiden sich nicht */
+[data-station="coselturm"] .sb-stelle[data-extra] { z-index: 3; }
 .sb-stelle:focus-visible { outline: calc(4*var(--e,1px)) solid var(--fokus, var(--farbe-tinte)); outline-offset: calc(-4*var(--e,1px)); box-shadow: inset 0 0 0 calc(8*var(--e,1px)) var(--fokus-hof, rgb(255 255 255 / .6)); }
 
 /* Fund: Ring um das Ding, Name als Schild; frühere Funde bleiben als kleiner Haken, in der Auflösung stehen wieder alle Namen */
@@ -21,7 +45,17 @@
   box-shadow: 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte);
   animation: sb-auf var(--ms-dauer) ease-out both;
 }
-.sb-ring[data-ding="2"] { border-radius: calc(26*var(--e,1px)); }
+/* Fund leuchtet einmal auf: Schein im Ring, eine Welle läuft nach außen, der Rest des Bilds wird für einen Augenblick dunkler */
+.sb-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, transparent 30%, color-mix(in oklab, var(--farbe-akzent-hell) 75%, transparent)); box-shadow: 0 0 calc(34*var(--e,1px)) calc(14*var(--e,1px)) var(--farbe-akzent-hell), 0 0 0 200vmax color-mix(in oklab, var(--farbe-tinte) 55%, transparent); }
+.sb-ring::after { content: ""; position: absolute; inset: calc(-5*var(--e,1px)); border-radius: inherit; pointer-events: none; opacity: 0; border: calc(6*var(--e,1px)) solid var(--farbe-akzent); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-einst-bewegung="ruhig"]) .sb-ring::before { animation: sb-leuchtet 900ms ease-out; }
+  html:not([data-einst-bewegung="ruhig"]) .sb-ring::after { animation: sb-welle 620ms ease-out 160ms both; }
+}
+@keyframes sb-leuchtet { 0% { opacity: 0; } 25%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sb-welle { 0% { transform: scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+.sb-ring:is([data-ding="2"], [data-ding="3"]) { border-radius: calc(26*var(--e,1px)); }
 .sb-ebene, .sb-dunkel { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sb-marke {
   position: absolute; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: calc(4*var(--e,1px));
@@ -44,9 +78,23 @@
 .sb-antwort {
   position: absolute; z-index: 3; margin: 0; width: max-content; max-width: min(calc(270*var(--e,1px)), 78%); padding: calc(8*var(--e,1px)) calc(14*var(--e,1px));
   background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(16*var(--e,1px));
-  box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte); font-size: calc(17*var(--e,1px)); line-height: 1.3; font-weight: var(--schrift-text-gewicht-stark);
+  box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte); font-size: calc(17*var(--e,1px)); line-height: 1.3; font-weight: var(--schrift-text-gewicht-stark); text-wrap: balance;
   animation: sb-auf var(--ms-dauer) ease-out both;
 }
+/* Anfang: Tippring und Wort zeigen einmal, dass man ins Bild tippt */
+.sb-geste { position: absolute; z-index: 3; display: grid; justify-items: center; gap: calc(12*var(--e,1px)); padding: calc(14*var(--e,1px)) 0 0; animation: sb-ein var(--ms-dauer) ease-out both; }
+.sb-geste-ring {
+  width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); border-radius: 50%; border: calc(4*var(--e,1px)) solid var(--farbe-flaeche);
+  box-shadow: 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(2.5*var(--e,1px)) var(--farbe-tinte); transition: scale 260ms ease-out;
+}
+.sb-geste-ring--druck { scale: .78; }
+.sb-geste-text {
+  padding: calc(5*var(--e,1px)) calc(14*var(--e,1px)); background: var(--farbe-tinte); color: var(--farbe-flaeche); border-radius: 999px;
+  font-size: max(15px, calc(16*var(--e,1px))); line-height: 1.3; font-weight: var(--schrift-text-gewicht-stark); white-space: nowrap;
+}
+.sb-geste--klein { padding: calc(5*var(--e,1px)); }
+.sb-geste--klein .sb-geste-ring { width: 32px; height: 32px; }
+.sb-geste--klein .sb-geste-text { display: none; }
 /* letzte Hilfe: nur die Gegend bleibt hell */
 .sb-gegend {
   position: absolute; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--farbe-tinte) 48%, transparent);
@@ -57,6 +105,32 @@
 @keyframes sb-auf { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
 @keyframes sb-tipp { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
 @keyframes sb-ein { from { opacity: 0; } to { opacity: 1; } }
+
+/* Nebendinge antworten (nebendinge.js): gemaltes Fenster wird hell, Rauch, Vögel, Blätter, Tropfen; Linie und Farben wie im Bild */
+.nb { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.nb-licht { position: absolute; background: #ffdf6b; border-radius: 1px; box-shadow: 0 0 0 1px #ffdf6b, 0 0 calc(9*var(--e,1px)) calc(3*var(--e,1px)) rgb(255 214 92 / .75); animation: sb-ein 240ms ease-out var(--warten, 0ms) both; }
+.nb-kasten { position: absolute; aspect-ratio: 1; translate: -50% -100%; }
+.nb-kasten--faellt { translate: -50% 0; }
+.nb-feld { display: block; width: 100%; height: 100%; overflow: visible; }
+.nb-form { scale: var(--gross, 1); fill: #fff3dc; stroke: #3a1a16; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.nb-voegel .nb-form { fill: #fbe3b4; }
+.nb-form--gespiegelt { scale: calc(-1*var(--gross, 1)) var(--gross, 1); }
+.nb-auge { fill: #3a1a16; stroke: none; }
+.nb-blaetter .nb-form { fill: #f47a2c; stroke-width: 2; }
+.nb-blaetter g:nth-child(even) .nb-form { fill: #f9b03c; }
+.nb-tropfen .nb-form { fill: #bfe6ff; }
+/* Jede Bewegung höchstens 300 ms (bau_tor UEBERGANG): Rauch, Vögel und Blätter steigen in 300 ms auf, bleiben kurz stehen (die Flügel
+   schlagen weiter) und blenden dann in 300 ms aus; Tropfen fallen in 300 ms. Der Zeitversatz (--warten) staffelt die Teile. */
+.nb-weg { transform-box: view-box; transform-origin: 0 0; animation: nb-steigt 300ms cubic-bezier(.2,.7,.4,1) var(--warten, 0ms) both, nb-aus 300ms ease-in calc(var(--warten, 0ms) + 1500ms) forwards; }
+.nb-tropfen .nb-weg { animation: nb-faellt 300ms cubic-bezier(.5,0,.9,.6) var(--warten, 0ms) both; }
+.nb-voegel .nb-weg { animation-timing-function: cubic-bezier(.3,.1,.5,1), ease-in; }
+.nb-fluegel { transform-box: fill-box; transform-origin: 50% 100%; animation: nb-fluegel 180ms ease-in-out 10 alternate; }
+.nb--still :is(.nb-weg, .nb-fluegel, .nb-licht) { animation: none; }
+.nb--still .nb-weg { transform: translate(calc(var(--dx)*.6), calc(var(--dy)*.6)) rotate(calc(var(--dreh)*.4)); }
+@keyframes nb-steigt { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 30% { opacity: 1; } 100% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--dreh)); } }
+@keyframes nb-aus { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nb-faellt { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes nb-fluegel { from { transform: rotate(0); } to { transform: scaleY(-.4); } }
 
 /* Leiste: Stand und Hilfe in einer Zeile */
 .sb-zeile { display: flex; align-items: center; justify-content: space-between; gap: calc(10*var(--e,1px)); flex-wrap: wrap; }
@@ -77,15 +151,59 @@
 
 /* ---------- Zuordnen gegen die Uhr: Wörter links, Sätze mit Lücke rechts ---------- */
 .zo-grund { position: absolute; inset: 0; overflow: hidden; }
+.zo-grund { user-select: none; -webkit-user-select: none; pointer-events: none; }
 .zo-grund img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.zo-buehne { position: absolute; display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); align-items: stretch; justify-content: safe center; }
+/* E14 Ausschnitt hoch */
+/* Handy und Tablet hochkant: Im Bild stehen über der Tafel und über dem Brett die Dinge, von denen der Text spricht: Dach, Treppe, Elbe und
+   Gondel, in der Werkstatt Ofen und Tisch mit Kannen. Die Lage ist beim Start und beim Spielen gleich. Unter dem Bildrand laufen Elbe und
+   Steinboden als Zeichnung weiter. --h: Bildhöhe, --o: Oberkante, --m: halbe Bildbreite bis zur Mitte des Ausschnitts. */
+[data-station="wasserpalais"] .ms[data-lage="hoch"] .zo-grund { --h: max(76cqw, 85cqh - 290px); --o: calc(92px - .285*var(--h)); --m: .6696; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cpath d='M757 14q31 -4 62 0q-31 4 -62 0z' fill='%233f6b8f'/%3E%3Cpath d='M487 33q16 -5 33 0q-16 5 -33 0z' fill='%236d9cc0'/%3E%3Cpath d='M596 52q30 -6 61 0q-30 6 -61 0z' fill='%236d9cc0'/%3E%3Cpath d='M784 71q18 -4 36 0q-18 4 -36 0z' fill='%233f6b8f'/%3E%3Cpath d='M280 90q22 -5 44 0q-22 5 -44 0z' fill='%236d9cc0'/%3E%3Cpath d='M500 109q45 -6 90 0q-45 6 -90 0z' fill='%236d9cc0'/%3E%3Cpath d='M372 128q39 -4 78 0q-39 4 -78 0z' fill='%233f6b8f'/%3E%3Cpath d='M676 147q21 -5 43 0q-21 5 -43 0z' fill='%236d9cc0'/%3E%3Cpath d='M707 166q30 -6 61 0q-30 6 -61 0z' fill='%236d9cc0'/%3E%3Cpath d='M133 185q28 -4 57 0q-28 4 -57 0z' fill='%233f6b8f'/%3E%3Cpath d='M537 204q32 -5 65 0q-32 5 -65 0z' fill='%236d9cc0'/%3E%3Cpath d='M306 223q39 -6 79 0q-39 6 -79 0z' fill='%236d9cc0'/%3E%3Cpath d='M283 242q19 -4 39 0q-19 4 -39 0z' fill='%233f6b8f'/%3E%3Cpath d='M262 261q43 -5 86 0q-43 5 -86 0z' fill='%236d9cc0'/%3E%3Cpath d='M249 280q23 -6 46 0q-23 6 -46 0z' fill='%236d9cc0'/%3E%3C/svg%3E") calc(50cqw - var(--m)*var(--h)) calc(var(--o) + var(--h) - 1px) / calc(1.3393*var(--h)) calc(.4018*var(--h)) no-repeat #4f7ea1; }
+[data-station="porzellan"] .ms[data-lage="hoch"] .zo-grund { --h: max(120cqw, 100cqh - 326px); --o: max(92px - .42*var(--h), 100cqh - 480px - var(--h)); --m: .59; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3ClinearGradient id='v'%3E%3Cstop offset='0.19' stop-color='%23a68a87'/%3E%3Cstop offset='0.3' stop-color='%23a88c88'/%3E%3Cstop offset='0.38' stop-color='%23a99087'/%3E%3Cstop offset='0.46' stop-color='%23ac9288'/%3E%3Cstop offset='0.55' stop-color='%23aa9388'/%3E%3Cstop offset='0.64' stop-color='%23ac9289'/%3E%3Cstop offset='0.72' stop-color='%23a78d88'/%3E%3Cstop offset='0.8' stop-color='%23a58a87'/%3E%3C/linearGradient%3E%3Crect width='1000' height='300' fill='url(%23v)'/%3E%3Cpath d='M345 0L520 0L524 78L313 78z' fill='%23fff' fill-opacity='.14'/%3E%3Cpath d='M690 0L880 0L959 78L729 78z' fill='%233a2620' fill-opacity='.14'/%3E%3Cpath d='M174 78L428 78L412 178L103 178z' fill='%233a2620' fill-opacity='.14'/%3E%3Cpath d='M633 78L862 78L942 178L662 178z' fill='%23fff' fill-opacity='.14'/%3E%3Cpath d='M250 178L544 178L554 300L195 300z' fill='%23fff' fill-opacity='.14'/%3E%3Cpath d='M0 2H1000M0 78H1000M0 178H1000M150 0L78 78M345 0L313 78M520 0L524 78M690 0L729 78M880 0L959 78M174 78L103 178M428 78L412 178M633 78L662 178M862 78L942 178M250 178L195 300M544 178L554 300M824 178L895 300' fill='none' stroke='%235a2c28' stroke-width='1.7'/%3E%3Cpath d='M48 -1C50 12 62 17 84 18Q122 21 150 16C164 13 169 8 169 -1' fill='%23b39286' stroke='%234a201c' stroke-width='2.4'/%3E%3C/svg%3E") calc(50cqw - var(--m)*var(--h)) calc(var(--o) + var(--h) - 1px) / calc(1.3393*var(--h)) calc(.4018*var(--h)) no-repeat #ab9288; }
+@media (min-width: 700px) {
+  [data-station="wasserpalais"] .ms[data-lage="hoch"] .zo-grund { --h: max(76cqw, 140cqh - 865px); --o: calc(82px - .285*var(--h)); }
+  [data-station="porzellan"] .ms[data-lage="hoch"] .zo-grund { --h: max(76cqw, 156cqh - 940px); --o: calc(82px - .36*var(--h)); }
+}
+:is([data-station="wasserpalais"], [data-station="porzellan"]) .ms[data-lage="hoch"] .zo-grund img {
+  width: calc(1.3393*var(--h)) !important; height: var(--h) !important; left: calc(50cqw - var(--m)*var(--h)) !important; top: var(--o) !important;
+}
+/* Handy quer: statt des Gewölbes der Tisch mit den Kannen */
+@media (max-height: 500px) { [data-station="porzellan"] .ms[data-lage="quer"] .zo-grund img { top: calc(100cqh - 74.67cqw) !important; } }
+/* Ende E14 Ausschnitt hoch */
+/* Das Brett steht unten, darüber bleibt das Wahrzeichen der Station zu sehen: Dach des Wasserpalais, Gewölbe der Werkstatt */
+.ms--zuordnen .ms-wer { user-select: none; -webkit-user-select: none; } /* Ziehen mit der Maus markiert keinen Text */
+.zo-buehne { position: absolute; display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); align-items: stretch; justify-content: safe end; transition: opacity 260ms ease-out; }
+/* Einstieg: das Ortsbild gehört dem Ort allein; Brett und Uhr kommen mit dem Start */
+.ms--zuordnen[data-zustand="leer"] .zo-buehne { visibility: hidden; opacity: 0; }
+.ms--zuordnen.ms--ruhig .zo-buehne { transition: none; }
 .zo-buehne > * { flex: 0 1 auto; min-height: 0; }
 .zo-uhr {
-  align-self: center; margin: 0; display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(14*var(--e,1px));
+  margin: 0; display: inline-flex; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(14*var(--e,1px));
   border-radius: calc(999*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark);
   font-size: calc(18*var(--e,1px)); font-variant-numeric: tabular-nums;
 }
-.zo-buehne > .zo-uhr { flex: none; }
+.zo-buehne > .zo-zeile { flex: none; }
+.zo-zeile { align-self: center; display: flex; align-items: center; justify-content: space-between; gap: calc(10*var(--e,1px)); width: min(100%, calc(920*var(--e,1px))); }
+.zo-nachlesen { min-height: calc(46*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(14*var(--e,1px)); font-size: calc(17*var(--e,1px)); white-space: nowrap; }
+/* Zettel zum Nachlesen: liegt genau über dem Brett, solange wartet die Uhr */
+.zo-zettel {
+  position: absolute; z-index: 4; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: calc(10*var(--e,1px)); overflow: auto;
+  padding: calc(16*var(--e,1px)) calc(20*var(--e,1px)); background: var(--ms-karte); border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten); color: var(--farbe-tinte);
+  animation: sb-ein var(--ms-dauer) ease-out both;
+}
+.zo-zettel[hidden], .zo-mehr[hidden] { display: none; }
+.zo-nachlesen[inert], .ms--zuordnen.zo-liest .ms-seite { visibility: hidden; }
+.zo-mehr {
+  position: absolute; z-index: 3; display: grid; place-items: end center; height: calc(46*var(--e,1px)); padding-bottom: calc(3*var(--e,1px)); box-sizing: border-box; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--ms-karte) 62%); border-radius: 0 0 calc(14*var(--e,1px)) calc(14*var(--e,1px)); color: var(--farbe-tinte);
+}
+.zo-mehr .ms-sym { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); stroke-width: 3; }
+.zo-zettel:focus-visible { outline: calc(4*var(--e,1px)) solid var(--fokus, var(--farbe-tinte)); outline-offset: calc(2*var(--e,1px)); }
+.zo-zettel-kopf, .zo-zettel-fuss { display: flex; align-items: center; justify-content: space-between; gap: calc(12*var(--e,1px)); }
+.zo-zettel-titel { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(25*var(--e,1px)); line-height: 1.2; }
+.zo-zettel-text { margin: 0; padding: 0 0 0 1.1em; display: grid; gap: calc(7*var(--e,1px)); font-size: calc(20*var(--e,1px)); line-height: 1.35; max-width: 40em; }
+.zo-zettel-text li::marker { color: var(--farbe-kicker); }
+.zo-zettel-uhr { margin: 0; font-size: calc(17*var(--e,1px)); line-height: 1.3; }
+.zo-zettel-zu { flex: none; min-height: calc(52*var(--e,1px)); }
 .zo-uhr-sym { display: inline-flex; }
 .zo-brett {
   display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: calc(12*var(--e,1px)); width: min(100%, calc(920*var(--e,1px))); align-self: center;
@@ -94,20 +212,21 @@
   border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten);
 }
 .zo-brett--zieht { overflow: visible; }
-.zo-spalte { display: grid; grid-auto-rows: minmax(calc(66*var(--e,1px)), 1fr); gap: calc(10*var(--e,1px)); }
+.zo-brett { user-select: none; -webkit-user-select: none; }
+.zo-spalte { display: grid; grid-auto-rows: minmax(calc(54*var(--e,1px)), 1fr); gap: calc(8*var(--e,1px)); }
 .zo-karte {
   position: relative; display: flex; align-items: center; gap: calc(8*var(--e,1px)); min-width: 0; margin: 0; text-align: left; cursor: pointer;
   padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)); background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte);
   border-radius: calc(14*var(--e,1px)); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); font-size: calc(20*var(--e,1px)); line-height: 1.35;
   transition: translate 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out, opacity 120ms ease-out;
 }
-.zo-karte--wort { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(21*var(--e,1px)); line-height: 1.2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zo-karte--wort { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(21*var(--e,1px)); line-height: 1.2; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zo-karte:disabled { cursor: default; }
-.zo-text { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.zo-text { min-width: 0; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 14 6 6; }
 .zo-karte--satz .zo-text { flex: 1; hyphens: manual; }
 /* Lücke: immer so breit wie das längste Wort (verrät nichts, Satz bricht beim Füllen nicht um) */
 .zo-luecke {
-  display: inline-block; box-sizing: border-box; min-width: calc(var(--zo-luecke, 16) * .56em + 1em); max-width: 100%; height: 1.5em; line-height: 1.3; vertical-align: middle; text-align: center; white-space: nowrap;
+  display: inline-block; box-sizing: border-box; min-width: min(100%, calc(var(--zo-luecke, 16) * .5em + .9em)); max-width: 100%; height: 1.5em; line-height: 1.3; vertical-align: middle; text-align: center; white-space: nowrap;
   padding: 0 .4em; border: calc(2.5*var(--e,1px)) dashed var(--farbe-tinte); border-radius: calc(8*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
   background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); transition: background-color 120ms ease-out;
 }
@@ -117,8 +236,10 @@
 @media (hover: hover) { .zo-karte:not(:disabled):not(.zo-karte--fertig):hover { background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); } }
 .zo-karte:focus-visible { outline: calc(4*var(--e,1px)) solid var(--fokus, var(--farbe-tinte)); outline-offset: calc(2*var(--e,1px)); }
 .zo-karte[aria-pressed="true"] { translate: 0 calc(-3*var(--e,1px)); background: var(--farbe-akzent-hell); box-shadow: 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte); }
-.zo-karte--zieht { z-index: 5; cursor: grabbing; pointer-events: none; transition: none; background: var(--farbe-akzent-hell); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
+.zo-karte--zieht { z-index: 5; pointer-events: none; transition: none; background: var(--farbe-akzent-hell); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
 .zo-karte--satz.zo-karte--ziel { background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-akzent), 0 calc(6*var(--e,1px)) 0 var(--farbe-tinte); }
+/* Klasse 7–8: letzte Zeile für das Wort zu viel, dunkler als die Sätze */
+.zo-karte--rest:not(.zo-karte--fertig) { background: color-mix(in oklab, var(--farbe-tinte) 9%, var(--farbe-flaeche)); }
 /* Hilfe in Stufen */
 .zo-karte--blass:not(:has(.zo-luecke--falsch)) { opacity: .38; }
 .zo-karte--leuchtet { box-shadow: 0 0 0 calc(5*var(--e,1px)) var(--farbe-akzent), 0 calc(7*var(--e,1px)) 0 var(--farbe-tinte); }
@@ -127,12 +248,19 @@
 .zo-karte--wort.zo-karte--fertig { background: transparent; border-style: dashed; border-color: color-mix(in oklab, var(--farbe-tinte) 40%, transparent); color: color-mix(in oklab, var(--farbe-tinte) 45%, transparent); }
 .zo-karte--satz.zo-karte--fertig { background: color-mix(in oklab, var(--farbe-akzent-hell) 34%, var(--farbe-flaeche)); }
 .zo-karte--fertig .zo-luecke { min-width: 0; padding: 0 .35em; border-style: solid; background: var(--farbe-akzent); animation: sb-auf var(--ms-dauer) ease-out both; }
+/* Wort fliegt in die Lücke (zuordnen.js wortFliegt); bis es ankommt, ist die Lücke noch leer */
+.zo-karte--fertig .zo-luecke.zo-luecke--landet { animation: none; background: color-mix(in oklab, var(--farbe-akzent-hell) 22%, var(--farbe-flaeche)); color: transparent; }
+.zo-karte--fertig .zo-luecke.zo-luecke--da { animation: zo-da 200ms ease-out; }
+@keyframes zo-da { from { scale: 1.25; } }
+.zo-flug { position: fixed; z-index: 1000; pointer-events: none; display: flex; align-items: center; justify-content: center; padding: 0 calc(10*var(--e,1px)); text-align: center;
+  background: var(--farbe-akzent); color: var(--farbe-tinte); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(14*var(--e,1px)); box-shadow: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte);
+  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(21*var(--e,1px)); line-height: 1.1; }
 /* Haken als kleine Marke auf der Ecke: er nimmt dem Satz keine Breite */
 .zo-haken { position: absolute; top: calc(-11*var(--e,1px)); right: calc(-9*var(--e,1px)); display: grid; place-items: center; width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); border-radius: 50%; background: var(--farbe-akzent); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); }
 .zo-haken .ms-sym { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); stroke-width: 3.6; }
 /* Auflösung: nur noch die fertigen Sätze, eine Spalte; die Zeit steht als Satz auf der Tafel */
 .ms--zuordnen[data-zustand="aufloesung"] .zo-spalte--woerter, .ms--zuordnen[data-zustand="geschafft"] .zo-spalte--woerter,
-.ms--zuordnen[data-zustand="aufloesung"] .zo-uhr, .ms--zuordnen[data-zustand="geschafft"] .zo-uhr { display: none; }
+.ms--zuordnen[data-zustand="aufloesung"] .zo-zeile, .ms--zuordnen[data-zustand="geschafft"] .zo-zeile { display: none; }
 .ms--zuordnen[data-zustand="aufloesung"] .zo-brett, .ms--zuordnen[data-zustand="geschafft"] .zo-brett { grid-template-columns: minmax(0, 1fr); width: min(100%, calc(700*var(--e,1px))); }
 
 /* Nur das Handy hoch setzt enger, damit alle fünf Sätze ohne Rollen passen; das iPad hochkant behält die großen Karten */
@@ -142,14 +270,51 @@
   .ms--zuordnen[data-lage="hoch"] .zo-spalte { gap: calc(7*var(--e,1px)); grid-auto-rows: minmax(calc(48*var(--e,1px)), 1fr); }
   .ms--zuordnen[data-lage="hoch"] .zo-karte { font-size: calc(16*var(--e,1px)); line-height: 1.3; padding: calc(4*var(--e,1px)) calc(8*var(--e,1px)); }
   .ms--zuordnen[data-lage="hoch"] .zo-karte--wort { font-size: calc(16*var(--e,1px)); line-height: 1.15; }
-  /* Einstieg am Handy: nur der Auftrag steht auf der Karte, die Uhr erscheint mit dem Start; so liegt das ganze Brett frei */
-  .ms--zuordnen[data-lage="hoch"][data-zustand="leer"] .ms-satz--neben, .ms--zuordnen[data-lage="hoch"][data-zustand="leer"] .zo-uhr { display: none; }
+  /* beim Spielen gehört die Höhe dem Brett: „Alle zusammen“ stand schon auf der Startkarte */
+  .ms--zuordnen[data-lage="hoch"][data-zustand="spielen"] .ms-wer { display: none; }
+  /* jede Zeile nur so hoch wie ihr Satz, Wort und Satz auf gleicher Höhe */
+  .ms--zuordnen[data-lage="hoch"] .zo-brett { grid-template-rows: repeat(var(--zo-zeilen, 5), minmax(min-content, auto)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-karte { min-height: calc(48*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-spalte { grid-row: 1 / -1; grid-template-rows: subgrid; }
   .ms--zuordnen[data-lage="hoch"] .zo-uhr { font-size: calc(16*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(12*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-nachlesen { min-height: 44px; padding: 0 12px; font-size: calc(16*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-zettel { padding: calc(12*var(--e,1px)) calc(14*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-zettel-titel { font-size: calc(21*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-zettel-text { font-size: calc(17*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-zettel-uhr { font-size: calc(15*var(--e,1px)); }
 }
+
+/* Kleines Handy hoch (bis 700 px): beim Spielen zählt jede Zeile. Quelle und „0 von 5“ stehen am Anfang und am Ende auf der Karte. */
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 699px) {
+  .ms--zuordnen[data-lage="hoch"][data-zustand="spielen"] :is(.ms-quelle, .ms-kicker) { display: none; }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="spielen"] .ms-seite { padding-top: 8px; padding-bottom: 8px; gap: 4px; }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="spielen"] .ms-sprech-inhalt::before { height: calc(62*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-buehne { gap: 5px; }
+  .ms--zuordnen[data-lage="hoch"] .zo-brett { padding: 5px; row-gap: 5px; }
+  .ms--zuordnen[data-lage="hoch"] .zo-karte { padding: 2px 7px; line-height: 1.25; }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="aufloesung"] .zo-karte { min-height: 40px; }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="aufloesung"] .zo-spalte { grid-auto-rows: minmax(40px, 1fr); }
+}
+
+/* Klasse 7–8 mit sechs Zeilen: auf dem Handy rücken sie etwas enger zusammen, jede bleibt 44 px hoch */
+@media (max-width: 699px) {
+  .ms--zuordnen[data-lage="hoch"] .zo-brett[data-rest] { row-gap: calc(5*var(--e,1px)); }
+  .ms--zuordnen[data-lage="hoch"] .zo-brett[data-rest] .zo-karte { min-height: 44px; padding-block: 2px; line-height: 1.25; }
+}
+/* kleines Handy, Auflösung: niemand tippt mehr auf die Sätze, also dürfen alle sechs flacher stehen und bleiben ohne Rollen sichtbar */
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 699px) {
+  .ms--zuordnen[data-lage="hoch"][data-zustand="aufloesung"] .zo-brett[data-rest] { row-gap: 3px; }
+  .ms--zuordnen[data-lage="hoch"][data-zustand="aufloesung"] .zo-brett[data-rest] .zo-karte { min-height: 33px; padding-block: 0; line-height: 1.15; }
+}
+.sb-anreiz { font-size: calc(17*var(--e,1px)); line-height: 1.3; }
+
+@media (max-width: 349px) { .zo-zettel-fuss { flex-direction: column; align-items: stretch; gap: 6px; } }
 
 /* Handy quer, Suchbild: die Aufgabe steht als Spalte bis an die Ränder, links davon gehört alles dem Bild (Domspitzen und Elbe zugleich) */
 @media (orientation: landscape) and (max-height: 500px) {
-  .sw-station .ms--suchbild.ms[data-lage="quer"][data-zustand] .ms-seite { right: 0; top: 0; bottom: 0; height: 100%; max-height: none; border-radius: calc(20*var(--e,1px)) 0 0 calc(20*var(--e,1px)); border-right: 0; border-top: 0; border-bottom: 0; }
+  .sw-station .ms--suchbild.ms[data-lage="quer"][data-zustand] .ms-seite { right: 0; top: 0; bottom: 0; height: 100%; max-height: none; border-radius: calc(20*var(--e,1px)) 0 0 calc(20*var(--e,1px)); border-right: 0; border-top: 0; border-bottom: 0;
+    /* die Innenlinie nur links: ein Rahmen, der oben, rechts und unten am Bildschirmrand klebt, sieht abgeschnitten aus */
+    box-shadow: inset 4px 0 0 var(--ms-karte), inset 5.5px 0 0 color-mix(in srgb, var(--farbe-tinte) 22%, transparent), -6px 0 24px rgba(20, 12, 4, .28); }
   .ms--suchbild .ms-wer { display: none; }
   .ms--suchbild .sb-zeile { flex-wrap: nowrap; }
   .ms--suchbild .sb-stand { gap: 6px; }
@@ -157,17 +322,53 @@
   .ms--suchbild .sb-hilfe { min-height: 44px; padding: 0 12px; font-size: 15px; gap: 6px; }
   .ms--suchbild .sb-antwort { font-size: 15px; }
   /* Zuordnen: die Uhr steht unter der Tafel, so passen alle fünf Sätze ohne Rollen */
-  .ms--zuordnen[data-lage="quer"] .zo-uhr { position: absolute; left: calc(100% + 26px); bottom: 4px; font-size: 16px; }
-  .ms--zuordnen[data-lage="quer"][data-zustand="leer"] .zo-uhr { display: none; }
+  .ms--zuordnen[data-lage="quer"] .zo-zeile { position: absolute; left: calc(100% + 26px); bottom: 2px; width: auto; white-space: nowrap; }
+  .ms--zuordnen[data-lage="quer"] .zo-uhr { font-size: 16px; }
+  .ms--zuordnen[data-lage="quer"][data-zustand="spielen"] .ms-wer { display: none; }
+  .ms--zuordnen[data-lage="quer"] .zo-nachlesen { min-height: 44px; padding: 0 12px; font-size: 15px; }
+  .ms--zuordnen[data-lage="quer"] .zo-zettel { padding: 10px 14px; gap: 6px; }
+  .ms--zuordnen[data-lage="quer"] .zo-zettel-titel { font-size: 19px; }
+  .ms--zuordnen[data-lage="quer"] .zo-zettel-text { font-size: 16px; line-height: 1.3; gap: 4px; }
+  .ms--zuordnen[data-lage="quer"] .zo-zettel-uhr { font-size: 14px; }
+  .ms--zuordnen[data-lage="quer"] .zo-zettel-zu { min-height: 44px; }
+  /* Einstieg: breite Karte mit allen Sätzen, links daneben das Ortsbild */
+  .sw-station .ms--zuordnen.ms[data-lage="quer"][data-zustand="leer"] .ms-seite { width: min(410px, 48.5vw); gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+  .sw-station:has(.ms--zuordnen[data-zustand="leer"]) .sw-hud--station { max-width: calc(100vw - min(410px, 48.5vw) - 30px); }
+  .ms--zuordnen[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="aufloesung"]) :is(.ms-wer, .ms-figur) { display: none; }
+  .ms--zuordnen[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="aufloesung"]) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"] .zo-brett { grid-template-rows: repeat(var(--zo-zeilen, 5), minmax(min-content, auto)); row-gap: 6px; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"] .zo-karte { min-height: 44px; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"] .zo-spalte { grid-row: 1 / -1; grid-template-rows: subgrid; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"] .zo-brett[data-rest] { row-gap: 2px; padding-block: 4px; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"] .zo-brett[data-rest] .zo-karte { padding-block: 0; line-height: 1.2; }
+  /* Sätze mit Lücke in der Mitte brauchen die Breite: schmale Wortspalte, so bleiben sie zweizeilig */
+  .ms--zuordnen[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="spielen"]) .zo-brett { grid-template-columns: minmax(0, .56fr) minmax(0, 1.44fr); }
   .ms--zuordnen[data-lage="quer"] .ms-item-text > .ms-item-name { margin-right: 48px; font-size: 18px; hyphens: manual; }
 }
 
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 799px) {
+  .ms--zuordnen[data-lage="quer"] .ms-item-text > .ms-item-name { font-size: 16px; }
+  .ms--zuordnen[data-lage="quer"] .ms-item-tag { padding: 2px 8px; font-size: 13px; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="aufloesung"]) .ms-kicker { display: none; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="aufloesung"]) .ms-satz { font-size: 14px; line-height: 1.3; }
+  .sw-station .ms--zuordnen.ms[data-lage="quer"]:is([data-zustand="leer"], [data-zustand="geschafft"]) .ms-seite { gap: 2px; padding-top: 6px; padding-bottom: 6px; }
+  /* kleines Handy quer, Suchbild: eine Zeile für Überschrift und Knöpfe, so rollt die Karte nicht */
+  .sw-station .ms--suchbild.ms[data-lage="quer"]:is([data-zustand="aufloesung"], [data-zustand="geschafft"]) .ms-kicker { display: none; }
+  .sw-station .ms--suchbild.ms[data-lage="quer"]:not([data-zustand="geschafft"]) .ms-satz { font-size: 14px; line-height: 1.3; }
+  .sw-station .ms--suchbild.ms[data-lage="quer"] .ms-quelle { font-size: 13px; line-height: 1.2; }
+  .ms--suchbild .sb-stand { gap: 4px; }
+  .ms--suchbild .sb-zeile { gap: 4px; }
+  .ms--suchbild .sb-hilfe { padding: 0 5px; gap: 4px; font-size: 14px; white-space: nowrap; }
+  .sw-station :is(.ms--suchbild, .ms--zuordnen).ms[data-lage="quer"] .ms-knoepfe > a.ms-haupt { padding: 4px 12px; font-size: 16px; line-height: 1.2; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sb-marke, .sb-ring, .sb-tipp, .sb-antwort, .sb-gegend, .zo-karte--fertig .zo-luecke { animation: none; }
-  .zo-karte, .zo-luecke, .sb-bereit .sb-bild, .sb-bereit .sb-marke { transition: none; }
+  .sb-marke, .sb-ring, .sb-tipp, .sb-antwort, .sb-gegend, .sb-geste, .zo-karte--fertig .zo-luecke { animation: none; }
+  .nb :is(.nb-weg, .nb-fluegel, .nb-licht) { animation: none; }
+  .zo-buehne, .zo-karte, .zo-luecke, .sb-bereit .sb-bild, .sb-bereit .sb-marke { transition: none; }
   .zo-karte[aria-pressed="true"], .zo-karte--fertig { translate: none; }
 }
-.ms--ruhig .sb-marke, .ms--ruhig .sb-ring, .ms--ruhig .sb-tipp, .ms--ruhig .sb-antwort, .ms--ruhig .sb-gegend { animation: none; }
+.ms--ruhig .sb-marke, .ms--ruhig .sb-ring, .ms--ruhig .sb-tipp, .ms--ruhig .sb-antwort, .ms--ruhig .sb-gegend, .ms--ruhig .sb-geste { animation: none; }
 @media (forced-colors: active) {
   .sb-ring { outline: calc(3*var(--e,1px)) solid Highlight; }
   .zo-karte[aria-pressed="true"], .zo-karte--leuchtet, .zo-karte--ziel { outline: calc(3*var(--e,1px)) solid Highlight; }
@@ -175,6 +376,8 @@
 
 /* Vorlese-Knopf oben rechts in der Tafel: der Text fließt um ihn herum, nie darunter (Durchspiel 390 px, 17.12.2026) */
 .ms--suchbild .ms-sprech-inhalt::before, .ms--zuordnen .ms-sprech-inhalt::before { content: ""; float: right; width: calc(66*var(--e,1px)); height: calc(44*var(--e,1px)); }
+/* kleines Handy: ohne die rote Zeile darüber reicht der Vorlesen-Knopf eine Textzeile tiefer */
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 699px) { .ms--suchbild[data-lage="hoch"]:not([data-zustand="geschafft"]) .ms-sprech-inhalt::before { height: calc(62*var(--e,1px)); } }
 .ms--suchbild[data-lage="quer"] .ms-frage, .ms--zuordnen[data-lage="quer"] .ms-frage { font-size: calc(27*var(--e,1px)); }
 /* quer ist die Überschrift größer: der Umfluss endet über der ersten Zeile des Texts */
 .ms--suchbild[data-lage="quer"] .ms-sprech-inhalt::before, .ms--zuordnen[data-lage="quer"] .ms-sprech-inhalt::before { height: calc(34*var(--e,1px)); }
@@ -188,3 +391,7 @@
 .ms--zuordnen[data-lage="hoch"][data-zustand="geschafft"] .zo-buehne { visibility: hidden; }
 /* Name des Fundstücks bricht vor dem Vorlese-Knopf um, nicht darunter */
 .ms--suchbild .ms-item-text > .ms-item-name, .ms--zuordnen .ms-item-text > .ms-item-name { margin-right: calc(60*var(--e,1px)); font-size: calc(21*var(--e,1px)); line-height: 1.15; }
+
+/* Zähler der Überraschungen in der Antwort am Tipport (Spielvergleich 20.12.2026: Nebendinge als kleine Nebenziele) */
+.sb-antwort > span { display: block; }
+.sb-antwort > .sb-antwort-zahl { margin-top: calc(2*var(--e,1px)); font-size: calc(14*var(--e,1px)); font-weight: var(--schrift-text-gewicht, 500); color: var(--farbe-tinte-leise); }

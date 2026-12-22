@@ -57,14 +57,15 @@ svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none;
 .rund svg.i { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); }
 .rund:active, .neben:active { transform: translateY(calc(3*var(--e,1px))); }
 /* Zugang zur Redaktion: deutlich als Demo gekennzeichnet, nie Teil der Spielnavigation */
-/* Umrissknopf, 40 px hoch, leiser als die Aufgabenknöpfe; Ziel bleibt 44 px über den Rand */
+/* Umrissknopf, 40 px hoch, leiser als die Aufgabenknöpfe; Ziel bleibt 44 px über den Rand.
+   Grund zu 85 % deckend (20.12.2026): über dem hellen Himmel der Karte waren es mit 55 % nur 4,35:1 */
 .demo-knopf { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(44*var(--e,1px)); padding: 0 calc(12*var(--e,1px)); border-radius: calc(12*var(--e,1px)); margin-block: calc(2*var(--e,1px));
-  border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--hud-text) 70%, transparent); background: color-mix(in srgb, var(--hud-flaeche) 55%, transparent);
+  border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--hud-text) 70%, transparent); background: color-mix(in srgb, var(--hud-flaeche) 85%, transparent);
   color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(14*var(--e,1px)); }
 .demo-knopf svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
 .demo-knopf .marke-demo { font-size: calc(13*var(--e,1px)); letter-spacing: .06em; text-transform: uppercase; border: calc(1.5*var(--e,1px)) solid currentColor; border-radius: calc(6*var(--e,1px)); padding: calc(1*var(--e,1px)) calc(6*var(--e,1px)); }
 .demo-knopf .kurz { display: none; }
-@media (max-width: 767px) { .demo-knopf .lang { display: none; } .demo-knopf .kurz { display: inline; } .demo-knopf { padding: 0 calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); } }
+@media (max-width: 899px) { .demo-knopf .lang { display: none; } .demo-knopf .kurz { display: inline; } .demo-knopf { padding: 0 calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); } }
 
 /* ---------- Marke der 5. Sächsischen Landesausstellung: gesetzter Schriftzug, alles über Tokens (--la-marke-*) ---------- */
 .la-marke { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); margin: 0; min-height: calc(48*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(14*var(--e,1px)) calc(6*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px));
@@ -88,7 +89,7 @@ svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none;
 .einfach-knopf svg.i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
 .einfach-knopf[aria-pressed="true"] { background: var(--farbe-akzent); }
 .einfach-knopf .kurz { display: none; }
-@media (max-width: 767px) { .einfach-knopf { padding: 0 calc(12*var(--e,1px)); gap: calc(6*var(--e,1px)); } .einfach-knopf .lang { display: none; } .einfach-knopf .kurz { display: inline; } .einfach-knopf svg.i { display: none; } }
+@media (max-width: 899px) { .einfach-knopf { padding: 0 calc(12*var(--e,1px)); gap: calc(6*var(--e,1px)); } .einfach-knopf .lang { display: none; } .einfach-knopf .kurz { display: inline; } .einfach-knopf svg.i { display: none; } }
 
 /* ---------- Kennzeichnung KI-Bild (EU-KI-Verordnung Art. 50) ---------- */
 .ki { display: inline-block; align-self: flex-start; font-size: calc(13*var(--e,1px)); font-weight: 700; color: var(--hud-text); background: var(--hud-flaeche);
@@ -146,18 +147,18 @@ svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none;
    Bühne: gemalte Welt bis zum Bildschirmrand, Spielspalte darüber; Handy: Leiste unten, ab 768 px: Schiene links
    ========================================================================================================== */
 .buehne { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
-.welt { position: absolute; inset: 0; z-index: -1; background-color: var(--farbe-buehne); background-image: var(--welt-bild);
+.welt { position: absolute; inset: 0; z-index: -1; background-color: var(--farbe-buehne); background-image: var(--welt-bild), var(--welt-lqip, none);
   background-size: cover; background-position: var(--welt-lage, 50% 50%); background-repeat: no-repeat; }
-.welt--start { --welt-bild: var(--bild-start-quer); --welt-lage: var(--bild-start-lage); }
+.welt--start { --welt-bild: var(--bild-start-quer); --welt-lqip: var(--lqip-start-quer); --welt-lage: var(--bild-start-lage); } /* --lqip-*: winzige Fassung darunter, bis das Bild da ist */
 .welt--karte { --welt-bild: var(--bild-karte-quer); --welt-lage: var(--bild-karte-lage); }
 .welt--station { --welt-bild: var(--bild-station-quer); --welt-lage: var(--bild-station-lage); }
-.welt--gedimmt { --welt-bild: var(--bild-start-quer); --welt-lage: var(--bild-start-lage); filter: blur(calc(5*var(--e,1px))) saturate(.9); inset: calc(-16*var(--e,1px)); }
+.welt--gedimmt { --welt-bild: var(--bild-start-quer); --welt-lqip: var(--lqip-start-quer); --welt-lage: var(--bild-start-lage); filter: blur(calc(5*var(--e,1px))) saturate(.9); inset: calc(-16*var(--e,1px)); }
 .welt--gedimmt::after { content: ""; position: absolute; inset: 0; background: var(--bild-gedimmt); }
 @media (max-aspect-ratio: 4/5) {
-  .welt--start { --welt-bild: var(--bild-start-hoch); --welt-lage: var(--bild-start-lage-hoch); }
+  .welt--start { --welt-bild: var(--bild-start-hoch); --welt-lqip: var(--lqip-start-hoch); --welt-lage: var(--bild-start-lage-hoch); }
   .welt--karte { --welt-bild: var(--bild-karte-hoch); --welt-lage: 50% 50%; }
   .welt--station { --welt-bild: var(--bild-station-hoch); --welt-lage: 50% 40%; }
-  .welt--gedimmt { --welt-bild: var(--bild-start-hoch); --welt-lage: var(--bild-start-lage-hoch); }
+  .welt--gedimmt { --welt-bild: var(--bild-start-hoch); --welt-lqip: var(--lqip-start-hoch); --welt-lage: var(--bild-start-lage-hoch); }
 }
 .welt-schatten { position: absolute; left: 0; right: 0; top: 0; height: calc(140*var(--e,1px)); z-index: -1; pointer-events: none;
   background: linear-gradient(rgba(10, 8, 12, .5), rgba(10, 8, 12, 0)); }
@@ -210,7 +211,7 @@ svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none;
 @media (min-width: 768px) {
   .spielnav { top: 0; right: auto; width: var(--schiene-b); height: auto; flex-direction: column; justify-content: flex-start; gap: calc(6*var(--e,1px));
     padding: calc(108*var(--e,1px)) calc(8*var(--e,1px)) calc(16*var(--e,1px)); border-top: 0; border-right: var(--hud-rand); }
-  .spielnav a { flex: none; max-width: none; min-height: calc(80*var(--e,1px)); font-size: calc(13.5*var(--e,1px)); text-align: center; }
+  .spielnav a { flex: none; max-width: none; min-height: calc(80*var(--e,1px)); font-size: calc(13*var(--e,1px)); text-align: center; padding-inline: 0; }
   .mit-leiste .buehne, .mit-leiste .fuss { padding-left: var(--schiene-b); }
   .mit-leiste .buehne { padding-bottom: 0; }
   .mit-leiste .fuss { padding-bottom: calc(32*var(--e,1px)); }
@@ -383,7 +384,7 @@ svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none;
 
 /* Demo-Schublade (Kinderansichten): Knopf wie der Redaktionsknopf, Tafel mit Redaktion, Codes und Erscheinungsbild für die Jury */
 .demo-schublade > summary.demo-knopf { min-height: calc(44*var(--e,1px)); min-width: 0; padding: 0 calc(12*var(--e,1px)); border-radius: calc(12*var(--e,1px)); box-shadow: none;
-  border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--hud-text) 70%, transparent); background: color-mix(in srgb, var(--hud-flaeche) 55%, transparent);
+  border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--hud-text) 70%, transparent); background: color-mix(in srgb, var(--hud-flaeche) 85%, transparent);
   color: var(--hud-text); font-size: calc(14*var(--e,1px)); }
 @media (max-width: 1023px) { .demo-schublade > summary.demo-knopf { border-radius: calc(12*var(--e,1px)); padding: 0 calc(10*var(--e,1px)); } }
 .demo-tafel { width: min(calc(380*var(--e,1px)), calc(100vw - calc(28*var(--e,1px)))); display: grid; gap: calc(10*var(--e,1px)); max-height: calc(100vh - calc(120*var(--e,1px))); overflow: auto; }
@@ -403,3 +404,16 @@ html[data-finale="geschafft"] [data-finale-sperre] { display: none !important; }
 .spielnav a[data-gesperrt] .finale-schloss { display: grid; place-items: center; position: absolute; top: calc(6*var(--e,1px)); left: calc(50% + calc(6*var(--e,1px)));
   width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); border-radius: 50%; background: var(--hud-flaeche); color: var(--hud-text); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--hud-leise); }
 .spielnav a[data-gesperrt] .finale-schloss svg.i { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); stroke-width: 2.6; }
+
+/* Handprüfung WCAG 21.12.2026 B1 (2.4.7): in der dunklen Kopfleiste ist der dunkle Fokusrahmen unsichtbar, darum gelb mit Hof */
+.arbeit-kopf :is(a, button, summary, input, select):focus-visible { outline: calc(3*var(--e,1px)) solid var(--fokus-hof); outline-offset: calc(3*var(--e,1px)); box-shadow: 0 0 0 calc(7*var(--e,1px)) var(--fokus-hof); }
+
+/* 21.12.2026: Silbentrennung statt Wortbruch auf schmalen Bildschirmen (Deutsch, 1.4.10/1.4.12) */
+/* Nur lange Wörter trennen (ab 14 Zeichen, je 6 vor und nach dem Strich): „sächsisch“, „Fundstück“, „Albrechtsburg“ bleiben ganz */
+@media (max-width: 400px) { body { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 14 6 6; -webkit-hyphenate-limit-before: 7; -webkit-hyphenate-limit-after: 7; } }
+/* Größere Textabstände (WCAG 1.4.12, 21.12.2026): Beschriftungen der Spielleiste brechen notfalls im Wort um, statt über die Leiste zu ragen */
+.spielnav a > span { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+/* H-1 (Firefox, 390 px): Firefox achtet beim Fokus-Rollen nicht auf scroll-padding der Seite; der Abstand am Element selbst hält Fokusziele über der unteren Leiste */
+@media (max-width: 767px) { body.mit-leiste :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom) + calc(16*var(--e,1px))); } }
+/* Handy quer: „Einstellungen“ brach in der schmalen Leiste mitten im Wort */
+@media (min-width: 768px) and (max-height: 500px) { .spielnav { padding-inline: 2px; } html:not([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .spielnav a { font-size: 11.5px; letter-spacing: -.01em; } }

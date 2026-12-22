@@ -30,9 +30,37 @@
       var z = o.querySelector('[data-zahl-ort]'); if (z) z.textContent = n;
       ring(o.querySelector('.bb-ring'), n, alle.length);
     });
+    /* Albumseiten mit Fundstücken stehen vorn, damit am Handy im ersten Bildschirm ein Fundstück zu sehen ist */
+    var seiten = Array.prototype.slice.call(document.querySelectorAll('.bb-ort[data-ort]'));
+    var hat = function (o) { return !!o.querySelector('.bb-sticker[data-gefunden="ja"]'); };
+    var folge = seiten.filter(hat).concat(seiten.filter(function (o) { return !hat(o); }));
+    if (folge.some(function (o, i) { return o !== seiten[i]; })) { var nach = seiten[seiten.length - 1].nextSibling; folge.forEach(function (o) { o.parentNode.insertBefore(o, nach); }); }
     var g = document.querySelector('[data-zahl-gesamt]'); if (g) g.textContent = gesamt;
+    var album = document.querySelector('.bb-album'); if (album) album.toggleAttribute('data-leer', !gesamt);
     var box = document.querySelector('.bb-gesamt');
     if (box) { box.setAttribute('aria-label', gesamt + ' von ' + I.katalog.length + ' Fundstücken gefunden'); ring(box.querySelector('.bb-ring'), gesamt, I.katalog.length); }
+  }
+
+  /** Hat die Gruppe ihr Bild abgegeben (Speicher wie freigabe.js), hängt es gerahmt im Kopf, Satz und Hauptknopf passen dazu. */
+  function bildZeigen() {
+    var C = window.klasseSachsenCollage, album = document.querySelector('.bb-album'), satz = document.querySelector('[data-album-bildsatz]'), b = null;
+    try { b = JSON.parse(window.localStorage.getItem('klassesachsen-beitrag') || 'null'); } catch (fehler) { b = null; /* kein Speicher: noch kein Bild */ }
+    var saetze = satz ? JSON.parse(satz.getAttribute('data-saetze')) : {}, st = window.klasseSachsenSpielstand, g = st && st.lesen().gruppe;
+    var s = b && b.v === 1 && saetze[b.zustand === 'wartet' && g && g.art === 'familie' ? 'familie' : b.zustand]; // Familien geben selbst frei
+    if (!C || !album || !s || !b.bauplan || !C.vollstaendig(b.bauplan) || document.documentElement.getAttribute('data-finale') !== 'geschafft') return;
+    album.setAttribute('data-bild', b.zustand);
+    satz.textContent = s[document.documentElement.getAttribute('data-einst-sprache') === 'einfach' ? 1 : 0];
+    document.querySelector('[data-album-weg]').setAttribute('href', 'freigabe.html');
+    document.querySelector('[data-album-weg-text]').textContent = s[2];
+    // Einmal nach der Freigabe hängt sich das Bild ein; danach steht es ruhig da
+    var rahmen = album.querySelector('[data-album-bild]'), gesehen = 'klassesachsen-bild-haengt';
+    try {
+      if (b.zustand !== 'freigegeben') window.localStorage.removeItem(gesehen);
+      else if (window.localStorage.getItem(gesehen) !== b.kennung) { rahmen.setAttribute('data-neu', ''); window.localStorage.setItem(gesehen, b.kennung); }
+    } catch (fehler) { rahmen.removeAttribute('data-neu'); /* kein Speicher: ohne Bewegung */ }
+    var c = rahmen.querySelector('canvas');
+    C.zeichnen(c.getContext('2d'), c.width, b.bauplan, {}, { editor: false });
+    C.bilderLaden(b.bauplan).then(function (bilder) { C.zeichnen(c.getContext('2d'), c.width, b.bauplan, bilder, { editor: false }); });
   }
 
   function textBlock(it, f) {
@@ -46,7 +74,7 @@
     var gefunden = knopf.getAttribute('data-gefunden') === 'ja', f = feldName(it.feld), o = I.orte[it.ort];
     if (window.klasseSachsenVorlesen) window.klasseSachsenVorlesen.stopp();
     var q = function (s) { return dialog.querySelector('[data-detail-' + s + ']'); };
-    q('bild').src = 'bildbeitrag/items/' + (it.bild || it.wende[0].bild) + '.webp';
+    q('bild').src = 'bildbeitrag/items/' + (it.album || it.bild || it.wende[0].bild) + '.webp';
     dialog.setAttribute('data-gefunden', gefunden ? 'ja' : 'nein');
     q('ort').textContent = o.name;
     q('name').textContent = gefunden ? it.name : 'Noch offen';
@@ -71,5 +99,5 @@
   });
   if (dialog) dialog.addEventListener('close', function () { if (window.klasseSachsenVorlesen) window.klasseSachsenVorlesen.stopp(); });
   window.addEventListener('sammlung-geaendert', stand);
-  stand();
+  stand(); bildZeigen();
 })();

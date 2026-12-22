@@ -22,8 +22,32 @@
   daten.thema = document.documentElement.getAttribute('data-thema') || 'start';
   /* vor dem Spiel noch offen? Nur dann schließt diese Station den Ort ab (weiterZiel) */
   var warOffen = !(stand && stand.stationGespielt(ort, document.body.getAttribute('data-station')));
+  var ortFertig = false; // diese Station war die letzte offene des Orts: nach dem Fundstück klingt „fertig“
   daten.weiter = weiterZiel();
   var modus = document.querySelector('[data-modus-text]');
+  /* Ladeschicht: unscharfe erste Ansicht und Hinweis liegen ab dem
+     ersten Bild über der Bühne; weg, sobald das Spiel gebaut und seine Szenenbilder (im Kopf vorgeladen) da sind, höchstens nach 10 s */
+  var laden = document.querySelector('[data-station-laden]');
+  var bilderDa = Promise.all(Array.prototype.map.call(document.querySelectorAll('link[rel="preload"][as="image"]'), function (l) {
+    if (l.media && !window.matchMedia(l.media).matches) return null;
+    var bild = new Image();
+    bild.src = l.href;
+    return bild.decode ? bild.decode().catch(function () {}) : null;
+  }));
+  function ladenFertig() {
+    if (!laden || laden.hasAttribute('data-fertig')) return;
+    var schicht = laden;
+    var weg = function () { if (schicht.parentNode) schicht.parentNode.removeChild(schicht); };
+    schicht.setAttribute('data-fertig', '');
+    schicht.addEventListener('transitionend', weg);
+    window.setTimeout(weg, 400);
+  }
+  function ladenNachSpiel() {
+    var spaetestens = new Promise(function (fertig) { window.setTimeout(fertig, 10000); });
+    Promise.race([bilderDa, spaetestens]).then(function () {
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(ladenFertig); });
+    });
+  }
   var ordnen = function (w) { return String(w || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]+)(\d+)$/, '$1-$2'); };
 
   if (ersatz) {
@@ -61,6 +85,8 @@
     var o = FOLGE[ort];
     var hier = document.body.getAttribute('data-station');
     if (!o) return null;
+    /* Zurück auf Karte oder Burg sagt Hasel, wofür das neue Fundstück im Bild steht (?fund=, karte-auswahl.js fundZeigen) */
+    var fund = '&fund=' + hier;
     var i = -1;
     o.st.forEach(function (x, n) { if (x[0] === hier) i = n; });
     var offen = function (x) { return x[0] !== hier && !(stand && stand.stationGespielt(ort, x[0])); };
@@ -73,22 +99,31 @@
     /* Albrechtsburg ist die finale Quest: mit ihrer letzten offenen Station geht es zum Bildbeitrag, egal welche es war (20.12.2026:
        nach dem Grubenschacht führte Weiter zum schon gespielten Wappensaal); ebenso am Ende der Reihe, wenn alles gespielt ist */
     var nochOffen = o.st.filter(offen);
-    if (ort === 'albrechtsburg' && !nochOffen.length && (warOffen || !naechste)) return { text: 'Burg geschafft: Bild bauen', href: 'collage.html' };
+    ortFertig = warOffen && !nochOffen.length;
+    /* Ort geschafft: „Bild bauen“ nur, wenn sich mit diesem Fundstück alle 6 Felder füllen lassen; sonst weiter zu dem Ort, der die
+       fehlenden Fundstücke bringt (finale.js wege, 22.12.2026: Albrechtsburg zuerst gespielt führte in ein Bild, das nie fertig wird) */
+    if (!nochOffen.length && (warOffen || !naechste)) {
+      var wege = window.klasseSachsenFinale ? window.klasseSachsenFinale.wege(ort + '/' + hier) : [];
+      if (ort === 'albrechtsburg') {
+        return wege.length ? { text: 'Burg geschafft: weiter nach ' + wege[0].name, href: 'karte.html?nach=albrechtsburg' } : { text: 'Burg geschafft: Bild bauen', href: 'collage.html' };
+      }
+      return warOffen && !wege.length ? { text: o.name + ' geschafft: Bild bauen', href: 'collage.html' } : { text: o.name + ' geschafft: zur Karte', href: o.ende + fund };
+    }
     /* Ende der Reihe, aber vorher übersprungene Stationen: nicht „geschafft“ sagen; die Ortsansicht zeigt, was fehlt */
     if (!naechste && nochOffen.length) {
       return { text: (ort === 'albrechtsburg' ? 'Zur Burg: noch ' : 'Zur Karte: noch ') + (nochOffen.length === 1 ? '1 Station' : nochOffen.length + ' Stationen'),
-        href: ort === 'albrechtsburg' ? 'albrechtsburg.html?station=' + nochOffen[0][0] : o.ende };
+        href: ort === 'albrechtsburg' ? 'albrechtsburg.html?station=' + nochOffen[0][0] + fund : o.ende + fund };
     }
-    if (!naechste) return { text: o.name + ' geschafft: zur Karte', href: o.ende };
     var nr = o.st.indexOf(naechste) + 1;
-    var text = 'Weiter zu Station ' + nr + ': ' + naechste[1];
+    var text = 'Weiter zu Station\u00a0' + nr + ': ' + naechste[1];
     if (naechste[2]) return { text: text, href: naechste[2] + zusatz };
     /* Station ohne Spielseite im Demonstrator: ihr Minispiel läuft im Produkt, die Ortsansicht zeigt sie */
-    return { text: text, href: ort === 'albrechtsburg' ? 'albrechtsburg.html?station=' + naechste[0] : o.ende,
+    return { text: text, href: ort === 'albrechtsburg' ? 'albrechtsburg.html?station=' + naechste[0] + fund : o.ende + fund,
       hinweis: 'Das Spiel dieser Station kommt im fertigen Produkt.' };
   }
 
   function fehler() {
+    ladenFertig();
     flaeche.textContent = '';
     meldung.textContent = 'Das Minispiel lädt gerade nicht.';
     if (wirt.querySelector('[data-neu-laden]')) return;
@@ -127,6 +162,8 @@
 
   wirt.addEventListener('minispiel-fertig', function (e) {
     var item = (e.detail && e.detail.item) || {};
+    if (ortFertig && window.klasseSachsenKlang) window.setTimeout(function () { window.klasseSachsenKlang.ton('fertig'); }, 1000); // erst landet das Fundstück
+    ortFertig = false;
     var teileVorher = window.klasseSachsenFigur ? window.klasseSachsenFigur.freieTeile() : null;
     if (stand) stand.itemHinzu(item, { ort: daten.ort, station: daten.station });
     ausruestungNennen(teileVorher, flaeche.querySelector('.ms-item'));
@@ -225,6 +262,7 @@
     if (!m || typeof m.start !== 'function') { fehler(); return; }
     meldung.textContent = '';
     m.start(flaeche, daten);
+    ladenNachSpiel();
     /* Kleine, flache Handys (320 × 640): das Spiel ist höher als der Bildschirm und rollt; damit die Hauptaktion im ersten
        Bildschirm steht, rollt die Station einmal so weit, dass das Ende der Aufgabenkarte über der Leiste steht */
     window.requestAnimationFrame(function () { window.setTimeout(hauptaktionZeigen, 60); window.setTimeout(hauptaktionZeigen, 450); });
@@ -244,6 +282,7 @@
     spielStarten();
     return;
   }
+  ladenFertig();
   wirt.hidden = true;
   pruefung.hidden = false;
   document.body.setAttribute('data-ort-offen', '');

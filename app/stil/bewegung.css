@@ -1,0 +1,105 @@
+/* Bewegung im gemalten Bild: Start, Sachsen-Karte und Albrechtsburg. Wolken ziehen, Vögel fliegen, die Elbe glitzert, Hasel atmet, wippt
+   und hüpft, die gewählte Marke pulst. Ersetzt für diese drei
+   Seiten die Pause der Endlos-Bewegung vom 20.12.2026.
+   Regeln: nur transform (translate, scale, rotate) und opacity; höchstens rund acht dauernd bewegte Teile je Seite; nichts zieht über
+   Namen, Text oder Knöpfe; jede Ebene ohne Bedienung (pointer-events: none) und für Vorleseprogramme unsichtbar (aria-hidden).
+   Aus bei „Weniger Bewegung“ (html[data-einst-bewegung="ruhig"]), bei prefers-reduced-motion, im Kontrastmodus und im Druck.
+   Die Ebenen legt stil/bewegung.js an. */
+
+/* ---------- Bausteine ---------- */
+.bw-szene, .bw-himmel { display: none; position: absolute; pointer-events: none; }
+.bw-himmel { inset: 0; }
+.bw-wolke { position: absolute; left: var(--x); top: var(--y); width: var(--b); aspect-ratio: 210 / 96; opacity: 0; pointer-events: none; background: var(--bw-wolke) 0 0 / 100% 100% no-repeat; }
+.sw-start { --bw-wolke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 96'%3E%3Cpath fill='%23F3BDB4' stroke='%23FFE2B8' stroke-width='2.6' stroke-linejoin='round' d='M30 84q-22 0-22-17t20-19q2-20 26-20 10-20 36-18 22 2 28 20 12-10 28-4 14 5 15 19 22-4 34 6 14 13 3 24-6 9-24 9z'/%3E%3Cpath fill='%23E4A5AC' d='M12 70q14 6 34 1 22 9 46 1 24 9 48 0 26 8 56-10 6 8-1 14-5 6-21 6H30q-15 0-18-12z'/%3E%3Cpath fill='none' stroke='%23FFE2B8' stroke-width='2.6' stroke-linecap='round' d='M56 50q9-13 25-10M118 56q12-11 27-5'/%3E%3C/svg%3E"); }
+html[data-thema="thema2"] .sw-start { --bw-wolke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 96'%3E%3Cpath fill='%23F4F8FC' stroke='%23FFFFFF' stroke-width='2.6' stroke-linejoin='round' d='M30 84q-22 0-22-17t20-19q2-20 26-20 10-20 36-18 22 2 28 20 12-10 28-4 14 5 15 19 22-4 34 6 14 13 3 24-6 9-24 9z'/%3E%3Cpath fill='%23D3DFEC' d='M12 70q14 6 34 1 22 9 46 1 24 9 48 0 26 8 56-10 6 8-1 14-5 6-21 6H30q-15 0-18-12z'/%3E%3Cpath fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' d='M56 50q9-13 25-10M118 56q12-11 27-5'/%3E%3C/svg%3E"); }
+.sw-karte--burg { --bw-wolke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 96'%3E%3Cpath fill='%23FFFFFF' stroke='%233F6F95' stroke-width='2' stroke-linejoin='round' d='M30 84q-22 0-22-17t20-19q2-20 26-20 10-20 36-18 22 2 28 20 12-10 28-4 14 5 15 19 22-4 34 6 14 13 3 24-6 9-24 9z'/%3E%3Cpath fill='%23CFE3F2' d='M12 70q14 6 34 1 22 9 46 1 24 9 48 0 26 8 56-10 6 8-1 14-5 6-21 6H30q-15 0-18-12z'/%3E%3Cpath fill='none' stroke='%233F6F95' stroke-width='2' stroke-linecap='round' d='M56 50q9-13 25-10M118 56q12-11 27-5'/%3E%3C/svg%3E"); }
+.sw-karte--sachsen { --bw-wolke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'%3E%3Cpath transform='translate(40 48)' fill='%232b1d14' fill-opacity='.16' d='M30 84q-22 0-22-17t20-19q2-20 26-20 10-20 36-18 22 2 28 20 12-10 28-4 14 5 15 19 22-4 34 6 14 13 3 24-6 9-24 9z'/%3E%3Cpath fill='%23FFFAEC' stroke='%235B3F2C' stroke-width='2.6' stroke-linejoin='round' d='M30 84q-22 0-22-17t20-19q2-20 26-20 10-20 36-18 22 2 28 20 12-10 28-4 14 5 15 19 22-4 34 6 14 13 3 24-6 9-24 9z'/%3E%3Cpath fill='%23E7DABA' d='M12 70q14 6 34 1 22 9 46 1 24 9 48 0 26 8 56-10 6 8-1 14-5 6-21 6H30q-15 0-18-12z'/%3E%3Cpath fill='none' stroke='%235B3F2C' stroke-width='2.6' stroke-linecap='round' d='M56 50q9-13 25-10M118 56q12-11 27-5'/%3E%3C/svg%3E"); }
+.sw-karte--sachsen .bw-wolke { aspect-ratio: 260 / 150; }
+
+/* Start: die Szene liegt deckungsgleich auf dem gemalten Bild (gleiche Lage wie .sw-welt in spielwelt.css); der Himmel ist an der gemalten
+   Himmelslinie abgeschnitten, die Wolken ziehen hinter Türmen und Dächern vorbei */
+.sw-start .sw-welt { container-type: size; overflow: hidden; }
+.sw-start .bw-szene { --bb: max(100cqw, 160cqh); width: var(--bb); height: calc(var(--bb) / 1.6); left: calc((100cqw - var(--bb)) * .38); top: calc((100cqh - var(--bb) / 1.6) * .6); }
+.sw-start .bw-himmel { clip-path: polygon(0 0, 100% 0, 100% 56.8%, 98.5% 56.6%, 97.4% 57.4%, 96.5% 58.8%, 95.9% 61.2%, 94.5% 59.8%, 92% 59.8%, 90.7% 62%, 90.6% 64.2%, 90.4% 62.6%, 89.2% 60.8%, 85.5% 60.6%, 84% 63%, 83.9% 64.2%, 83.2% 64.4%, 81.7% 63.2%, 80.4% 63.4%, 78.6% 62%, 76.6% 62%, 75.1% 63%, 73.6% 62.2%, 72.1% 59.8%, 71.2% 59.6%, 69.8% 60.4%, 67.1% 58%, 65.3% 59%, 63.8% 58.4%, 63.7% 42.6%, 61.8% 32%, 61.3% 31.6%, 55.9% 33%, 54.6% 35%, 51.2% 35.4%, 49.8% 26.6%, 49.4% 25.8%, 49.1% 26.4%, 47.7% 35.4%, 47.4% 35.4%, 47.2% 34.8%, 47.1% 28%, 45.7% 18.6%, 45.3% 18.2%, 44.9% 19.2%, 42.4% 35.6%, 41.8% 35%, 41.7% 28.4%, 40.3% 19.4%, 39.8% 19.8%, 38.2% 28.8%, 38% 35.8%, 37.2% 37.2%, 35.5% 37.2%, 34.3% 39.2%, 33.9% 38.4%, 33.8% 34.6%, 32.7% 25.4%, 32.4% 24.4%, 32% 24.4%, 30.4% 34.4%, 29.9% 41%, 28.7% 46.8%, 27.5% 45.8%, 26.4% 46%, 23% 45%, 22.2% 46.8%, 21.8% 46.8%, 13.4% 43.8%, 12.1% 43.8%, 11% 45.2%, 10.8% 43.4%, 9.4% 39.8%, 9.3% 33.4%, 8.9% 32.6%, 8.4% 32.6%, 8% 33.6%, 7.8% 40.4%, 6.8% 42.2%, 6% 45.8%, 5.3% 47.4%, 5.1% 62.4%, 4.6% 62.2%, 4.5% 68.6%, 0% 68.6%); }
+html[data-thema="thema2"] .sw-start .bw-himmel { clip-path: polygon(0 0, 100% 0, 100% 60.2%, 99.7% 60.6%, 99.6% 59.6%, 98.9% 58.6%, 98% 58.8%, 97.2% 61.8%, 97% 59.4%, 95.7% 58.6%, 94.9% 60.4%, 93.9% 60%, 93.2% 62%, 92.6% 61.4%, 92% 62%, 70% 62%, 68.7% 58.4%, 67.7% 58%, 67% 59.2%, 66.7% 62%, 63.1% 61.6%, 63% 62%, 62.8% 42.4%, 61.8% 35.2%, 61.7% 62%, 61.5% 32.4%, 56.3% 33.6%, 55.4% 34.2%, 54.9% 35.6%, 51.1% 35.8%, 49.6% 26%, 48.3% 35.2%, 47.1% 35.8%, 46.6% 35.2%, 46.4% 28%, 45.2% 19.2%, 42.9% 36%, 41.4% 36%, 41.3% 28.2%, 40.2% 20.4%, 39% 28.6%, 38.9% 35.6%, 38.4% 35.8%, 38% 37.4%, 36.4% 37.6%, 34.2% 40.6%, 32.3% 25.4%, 31% 34.6%, 30.9% 38.2%, 30.5% 38.4%, 30.4% 41.2%, 29% 48%, 28.2% 46.4%, 26.5% 46.6%, 23.5% 45.4%, 23.4% 57.8%, 23.2% 48.4%, 22.8% 48.4%, 22.5% 56.8%, 22.3% 47%, 12.8% 44.2%, 12% 44.2%, 10.3% 46.4%, 10.1% 42.4%, 9.5% 41.2%, 8.8% 36%, 8% 40.8%, 7.1% 42.2%, 5.9% 47.8%, 5.8% 62%, 0% 62%); }
+.sw-start .bw-wolke:nth-child(1) { --x: -12%; --y: 27%; --b: 17%; --weg: 330%; --dauer: 44s; --ab: -10s; }
+.sw-start .bw-wolke:nth-child(2) { --x: 15%; --y: 3%; --b: 11%; --weg: 190%; --dauer: 38s; --ab: -14s; }
+.sw-start .bw-wolke:nth-child(3) { --x: 56%; --y: 44%; --b: 15%; --weg: 200%; --dauer: 41s; --ab: -6s; }
+.sw-start .sw-schwarm { position: absolute; opacity: 0; left: 6%; top: 24%; width: 7%; height: auto; aspect-ratio: 110 / 60; --fx: 640%; --fy: -170%; }
+.sw-start .sw-schwarm i { position: absolute; width: 31%; height: 28%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath fill='%232b1d14' d='M1 17Q13 1 26 13 39 1 51 17 39 9 28 19q-2 2-4 0Q13 9 1 17z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.sw-start .sw-schwarm i:nth-child(1) { left: 51%; top: 23%; }
+.sw-start .sw-schwarm i:nth-child(2) { left: 20%; top: 3%; }
+.sw-start .sw-schwarm i:nth-child(3) { left: 7%; top: 53%; }
+@media (max-aspect-ratio: 4/5) {
+  .sw-start .bw-szene { --bh: max(130svh, 282vw); --bl: .325; width: calc(var(--bh) * .46137); height: var(--bh); left: calc((100cqw - var(--bh) * .46137) / 2); top: auto; bottom: calc(160*var(--e,1px) - var(--bl) * var(--bh)); }
+  html[data-thema="thema2"] .sw-start .bw-szene { --bh: max(112svh, 242vw); --bl: .23; }
+  .sw-start .bw-himmel { clip-path: polygon(0 0, 100% 0, 100% 54.6%, 99.3% 54.8%, 97.2% 54.5%, 97% 46.9%, 93.9% 42%, 92.3% 41.7%, 83.9% 42.4%, 81.8% 43.3%, 76% 43.5%, 74.1% 39.5%, 73.4% 38.9%, 72.7% 39.4%, 70.6% 43.5%, 70.2% 43.6%, 69.7% 43.2%, 69.5% 39.9%, 66.7% 35.3%, 61.8% 43.7%, 60.8% 43.3%, 60.6% 40.2%, 58.7% 36.4%, 58% 35.8%, 55% 40%, 54.8% 43.7%, 53.4% 44.3%, 50.3% 44.4%, 48.3% 45.4%, 45.7% 38.6%, 45.5% 38.3%, 44.5% 38.4%, 42% 43.1%, 41% 46.4%, 38.9% 48.9%, 38% 48.5%, 29.8% 48.1%, 28.4% 48.9%, 27.5% 48.9%, 12.8% 47.4%, 10% 48.2%, 9.6% 47.3%, 7.2% 45.5%, 7% 42.5%, 6.5% 42.2%, 5.6% 42.2%, 5.1% 42.5%, 4.7% 45.8%, 3% 46.7%, 1.6% 48.5%, 0.5% 49.2%, 0% 56.3%); }
+  html[data-thema="thema2"] .sw-start .bw-himmel { clip-path: polygon(0 0, 100% 0, 100% 56%, 97.4% 57.1%, 97% 59.3%, 94.2% 59.4%, 90.9% 58.6%, 88.3% 58.6%, 88.1% 45.9%, 84.6% 38.7%, 72.7% 39.5%, 70.4% 39.9%, 69.2% 40.9%, 59.9% 41%, 56.4% 34.3%, 53.6% 40.6%, 52.7% 41.1%, 50.6% 41.1%, 50.3% 40.7%, 49.4% 40.6%, 49.2% 35.7%, 46.4% 29.7%, 40.8% 41.2%, 37.5% 41.1%, 37.3% 36.4%, 34.5% 30.5%, 31.7% 36.4%, 31.5% 41%, 30.3% 41%, 29.6% 42.1%, 25.4% 42.3%, 19.8% 44.4%, 15.9% 33.9%, 12.8% 40.5%, 12.6% 42.6%, 11.9% 42.6%, 11.7% 44.4%, 8.2% 49.4%, 5.8% 48.2%, 0% 48.1%); }
+  .sw-start .bw-wolke:nth-child(1) { --x: 2%; --y: 35.5%; --b: 30%; --weg: 190%; }
+  .sw-start .bw-wolke:nth-child(2) { --x: 24%; --y: 28.6%; --b: 21%; --weg: 230%; }
+  .sw-start .bw-wolke:nth-child(3) { --x: 58%; --y: 38.5%; --b: 26%; --weg: 90%; }
+  .sw-start .sw-schwarm { left: 14%; top: 34%; width: 15%; --fx: 330%; --fy: -110%; }
+  html[data-thema="thema2"] .sw-start .bw-wolke:nth-child(2) { --y: 31.5%; }
+}
+/* Tablet hochkant: Titel und Satz stehen tiefer im Bild, Wolken und Vögel bleiben darunter */
+@media (max-aspect-ratio: 4/5) and (min-width: 600px) {
+  .sw-start .bw-wolke:nth-child(1) { --y: 38%; }
+  .sw-start .bw-wolke:nth-child(2) { display: none; }
+  .sw-start .bw-wolke:nth-child(3) { --y: 42%; }
+  .sw-start .sw-schwarm { top: 41%; width: 9%; --fx: 560%; --fy: -60%; }
+}
+
+/* Karte: Wolken mit Schlagschatten auf dem Land, Bahnen frei von Orts- und Ländernamen (Maß der Ebene 1000 × 780) */
+.sw-karte--sachsen .bw-wolke:nth-of-type(1) { --x: -190px; --y: 226px; --b: 200px; --weg: 82%; --dauer: 21s; --ab: -6s; }
+.sw-karte--sachsen .bw-wolke:nth-of-type(2) { --x: 372px; --y: 548px; --b: 215px; --weg: 86%; --dauer: 24s; --ab: -4s; }
+.sw-karte--sachsen .bw-wolke:nth-of-type(3) { --x: 770px; --y: 96px; --b: 190px; --weg: 95%; --dauer: 22s; --ab: -10s; }
+.sw-leben--sachsen .sw-schwarm { left: 170px; top: 478px; --fx: 520px; --fy: 14px; }
+/* Burg: Wolken über dem Elbtal, abgeschnitten an Türmen und Dächern (Maß des Bilds 4400 × 4700) */
+.sw-leben--burg .bw-himmel { clip-path: polygon(0 0, 100% 0, 100% 34%, 68% 34%, 66% 31%, 63.5% 29.5%, 60% 27.3%, 57.5% 30.5%, 57% 32%, 52.8% 33.5%, 51.7% 26.3%, 50.6% 33.5%, 49.6% 33.5%, 48% 28.3%, 46.6% 33.5%, 44.8% 33.5%, 44.5% 30%, 43.1% 22.5%, 41.8% 30%, 41.3% 34%, 38% 34%, 38% 31.5%, 36.7% 28.5%, 35.4% 31.5%, 35.3% 34%, 0 34%); }
+.sw-leben--burg .bw-wolke:nth-child(1) { --x: 200px; --y: 800px; --b: 1050px; --weg: 130%; --dauer: 36s; --ab: -13s; }
+.sw-leben--burg .bw-wolke:nth-child(2) { --x: 2150px; --y: 930px; --b: 820px; --weg: 170%; --dauer: 33s; --ab: -8s; }
+.sw-leben--burg .sw-schwarm { left: 500px; top: 1300px; --fx: 2700px; --fy: -430px; }
+.sw-leben--burg .sw-wolkenschatten { left: 300px; top: 2900px; }
+.sw-leben .sw-glitzer:nth-of-type(2), .sw-leben .sw-glitzer:nth-of-type(5), .sw-leben--burg .sw-glitzer:nth-of-type(1), .sw-leben--sachsen .sw-glitzer:nth-of-type(3) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not([data-einst-bewegung="ruhig"]) :is(.bw-szene, .bw-himmel, .sw-karte .sw-leben) { display: block; }
+  html:not([data-einst-bewegung="ruhig"]) .bw-wolke { animation: bw-zug var(--dauer) linear var(--ab) infinite; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-leben--burg .sw-wolkenschatten { animation: bw-schatten 44s linear -12s infinite; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-glitzer { animation: bw-glitzer 4.4s ease-in-out calc(var(--nr) * -1.3s) infinite; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-schwarm { animation: bw-flug 24s linear -1.5s infinite, bw-schlag .62s ease-in-out infinite alternate; }
+
+  /* Hasel: atmet, wiegt sich leicht, hüpft ab und zu; Füße bleiben stehen (Drehpunkt unten) */
+  html:not([data-einst-bewegung="ruhig"]) .sw-figur:is(.sw-figur--start, .sw-figur--karte) { transform-origin: 50% 100%;
+    animation: sw-figur-auftritt 280ms cubic-bezier(.2, .9, .3, 1.2) both, bw-hasel 6.4s ease-in-out 500ms infinite; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-wir .fg-figur { transform-origin: 50% 100%; animation: bw-hasel 5.2s ease-in-out infinite; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-karte .sw-wir { transition: none; } /* den Weg zum neuen Platz hüpft Hasel (bewegung.js) */
+  html:not([data-einst-bewegung="ruhig"]) .sw-karte .sw-wir[data-freut] .fg-figur { animation: bw-freude 620ms cubic-bezier(.3, 0, .4, 1) 3; }
+
+  /* Gewählte Marke: ein gelber Ring läuft sanft nach außen */
+  html:not([data-einst-bewegung="ruhig"]) :is(.sw-ort, .sw-pin)[aria-pressed="true"]::before { content: ""; position: absolute; inset: calc(-6*var(--e,1px)); border-radius: 50%; pointer-events: none;
+    border: calc(5*var(--e,1px)) solid var(--hud-aktiv); animation: bw-ring 2.4s ease-out infinite; }
+
+  /* Schilder und Fenster kommen weich herein, bedienbar vom ersten Bild an */
+  html:not([data-einst-bewegung="ruhig"]) .sw-karte .sw-karte-tafel:not([hidden]) { animation: bw-herein 240ms cubic-bezier(.2, .8, .3, 1) both; }
+  html:not([data-einst-bewegung="ruhig"]) .sw-karte dialog[open] { animation: bw-fenster 240ms cubic-bezier(.2, .8, .3, 1) both; }
+}
+@keyframes bw-zug { 0% { translate: 0 0; opacity: 0; } 9%, 88% { opacity: .96; } 100% { translate: var(--weg) 0; opacity: 0; } }
+@keyframes bw-schatten { 0% { translate: 0 0; opacity: 0; } 14%, 84% { opacity: .2; } 100% { translate: 2000px -240px; opacity: 0; } }
+@keyframes bw-glitzer { 0%, 100% { scale: .3; rotate: 0deg; opacity: 0; } 45%, 58% { scale: 1; rotate: 20deg; opacity: .95; } }
+@keyframes bw-flug { 0% { translate: 0 0; opacity: 0; } 5%, 58% { opacity: .9; } 34% { translate: calc(var(--fx) * .52) calc(var(--fy) * .7); } 64%, 100% { translate: var(--fx) var(--fy); opacity: 0; } }
+@keyframes bw-schlag { from { scale: 1 1; } to { scale: 1 .62; } }
+@keyframes bw-hasel { 0%, 50%, 82%, 100% { scale: 1 1; rotate: 0deg; translate: 0 0; } 25% { scale: .992 1.024; rotate: -1.1deg; } 70% { scale: .992 1.024; rotate: 1.1deg; }
+  85% { scale: 1.035 .955; translate: 0 0; } 90% { scale: .985 1.03; translate: 0 -5%; } 95% { scale: 1.03 .965; translate: 0 0; } }
+@keyframes bw-freude { 0%, 100% { scale: 1.06 .92; rotate: 0deg; translate: 0 0; } 45% { scale: .95 1.07; rotate: -5deg; translate: 0 -22%; } 60% { scale: .97 1.05; rotate: 5deg; translate: 0 -20%; } }
+@keyframes bw-ring { 0% { scale: 1.05; opacity: 0; } 18% { scale: 1.2; opacity: .95; } 85%, 100% { scale: 1.9; opacity: 0; } }
+@keyframes bw-herein { from { translate: 0 calc(14*var(--e,1px)); opacity: 0; } }
+@keyframes bw-fenster { from { translate: 0 calc(18*var(--e,1px)); scale: .97; opacity: 0; } }
+
+/* Freude nach einem gewonnenen Fundstück: Sterne steigen einmal auf */
+.bw-sterne { position: absolute; inset: 0; pointer-events: none; }
+.bw-sterne i { position: absolute; left: 50%; top: 38%; width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); margin: calc(-12*var(--e,1px)); opacity: 0; animation: bw-stern 1.3s cubic-bezier(.15, .7, .4, 1) var(--ab) both;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F7D117' stroke='%231A171B' stroke-width='1.8' stroke-linejoin='round' d='M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+@keyframes bw-stern { 0% { translate: 0 0; scale: .2; opacity: 0; } 25% { opacity: 1; } 70% { opacity: 1; } 100% { translate: var(--sx) var(--sy); scale: 1.1; rotate: 70deg; opacity: 0; } }
+
+@media print { .bw-szene, .bw-himmel, .bw-wolke, .bw-sterne { display: none !important; } }

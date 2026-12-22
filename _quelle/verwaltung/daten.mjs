@@ -17,7 +17,7 @@ export const ZUSTAENDE = {
    der Gruppe, wenn er anders lautet; zusatz = Hinweis unter der Auswahl, solange keine Station der Demo die Spielart nutzt. */
 export const FORMATE = [
   { name: 'Puzzle' }, { name: 'Schätzfrage' }, { name: 'Dilemma', app: 'Gemeinsam entscheiden' }, { name: 'Suchbild' },
-  { name: 'Quellenrätsel' }, { name: 'Zeitleiste', zusatz: 'Im Produkt, nicht in dieser Demo.' }, { name: 'Zuordnen gegen die Uhr' },
+  { name: 'Quellenrätsel' }, { name: 'Zeitleiste', zusatz: 'Im Produkt, hier noch ohne Beispiel.' }, { name: 'Zuordnen mit Uhr' },
   { name: 'Ortsauftrag mit Fotobeweis', zusatz: 'Unser Vorschlag für den Workshop.' },
 ];
 /** Name der Spielart wie im Konzept; unbekannte Namen brechen den Bau ab, damit Liste und Minispiele nie auseinanderlaufen */
@@ -36,11 +36,11 @@ export { ORTE_GESAMT };
 
 const ORT_ZUSATZ = {
   albrechtsburg: { rolle: 'Finale Quest', bild: 'bild/verwaltung/ort-albrechtsburg', alt: 'Gemalte Albrechtsburg mit dem Dom auf dem Felsen über der Elbe',
-    einfach: 'Hier begann Sachsen. Drei Herren wohnten auf dem Felsen.', code: 'ALB-3', lage: '51.1661, 13.4706' },
+    einfach: 'Vor fast 1100 Jahren entstand hier eine Burg. Drei Herren wohnten auf dem Felsen.', code: 'ALB-3', lage: '51.1661, 13.4706' },
   stolpen: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-stolpen', alt: 'Gemalter Burghof von Stolpen mit Türmen, Brunnen und Basaltmauern',
     einfach: 'Die Burg steht auf einem alten Vulkan. Ihr Brunnen ist sehr tief.', code: 'STO-2', lage: '51.0491, 14.0839' },
   pillnitz: { rolle: 'Beispielort', bild: 'bild/verwaltung/ort-pillnitz', alt: 'Gemalter Schlosspark Pillnitz mit dem Kamelienhaus vor dem Schloss',
-    einfach: 'Das Schloss sieht aus wie aus einem fernen Land. Im Park steht eine sehr alte Pflanze.', code: 'PIL-1', lage: '51.0091, 13.8696' },
+    einfach: 'Das Schloss sollte aussehen wie aus einem fernen Land. Im Park steht eine sehr alte Pflanze.', code: 'PIL-1', lage: '51.0091, 13.8696' },
 };
 export const ORTE = SW_ORTE.map((o) => ({ ...o, ...ORT_ZUSATZ[o.id], zustand: 'live', zeit: o.dauer }));
 
@@ -53,9 +53,13 @@ const LIVE_ZUSATZ = {
   wappensaal: { titel: DILEMMA.name, einfach: 'Sollen die Brüder ihr Land teilen? Hört beide Brüder an. Dann wählt ihr zusammen.',
     aufloesung: 'Ernst wollte teilen, Albrecht wollte es nicht. Geteilt wurde trotzdem.' },
   burgbrunnen: { titel: 'Wie tief ist der Burgbrunnen?', einfach: 'Wie tief ist der Brunnen? Schätzt zusammen.', skala: '0 bis 120 m', loesung: 'rund 84 m',
-    aufloesung: 'Bergleute gruben 24 Jahre lang. Der Brunnen ist rund 84 Meter tief.' },
+    aufloesung: 'Bergleute gruben über 20 Jahre lang. Der Brunnen ist rund 84 Meter tief.', zweite: 'Wie tief gruben Bergleute in einem Jahr?',
+    // zweite Frage mit eigener Lösung und Auflösung wie im Spiel (app/spiele/inhalte.js, burgbrunnen.zweite: loesungSchild, aufloesung)
+    zweiteLoesung: '3 bis 4 m', zweiteAufloesung: 'In einem Jahr kamen sie 3 bis 4 Meter tiefer. Sie arbeiteten mit Hammer, Meißel und Feuer.' },
   kamelie: { titel: 'Wie hoch ist die Kamelie?', einfach: 'Wie hoch ist die Pflanze? Schätzt zusammen.', skala: '0 bis 15 m', loesung: '8,94 m',
-    aufloesung: 'Die Kamelie ist 8,94 Meter hoch. Sie blüht von Mitte Februar bis Mitte April.' },
+    aufloesung: 'Die Kamelie ist 8,94 Meter hoch. Sie blüht von Mitte Februar bis Mitte April.', zweite: 'Wie breit ist die Kamelie?',
+    // wie im Spiel (inhalte.js, kamelie.zweite: loesung 11.9 nach P15, aufloesung)
+    zweiteLoesung: '11,90 m', zweiteAufloesung: 'Ihre Krone ist fast 12 Meter breit. Die Kamelie ist also breiter als hoch.' },
 };
 /* Alle Stationen der Spielwelt sind live (eine Wahrheit); Stationen ohne Spielmodul tragen Format und Texte selbst */
 const LIVE = STATIONEN.map((s) => ({
@@ -67,7 +71,7 @@ const WEITERE = [
   { id: 'weitergraben', ort: 'stolpen', station: 'Burgbrunnen', format: 'Dilemma', titel: 'Weitergraben?', zustand: 'entwurf', dauer: 6, item: null,
     aufgabe: 'Ihr seid Bergleute. Nach vielen Jahren ist im Brunnen immer noch kein Wasser. Weitergraben oder aufhören?',
     einfach: 'Ihr grabt einen Brunnen. Es gibt noch kein Wasser. Weitergraben?',
-    aufloesung: 'Sie gruben 24 Jahre lang. Heute ist der Brunnen rund 84 Meter tief.' },
+    aufloesung: 'Sie gruben über 20 Jahre lang. Heute ist der Brunnen rund 84 Meter tief.' },
   { id: 'feuer', ort: 'pillnitz', station: 'Kamelie', format: 'Dilemma', titel: 'Feuer im Winter', zustand: 'entwurf', dauer: 6, item: null,
     aufgabe: 'Das Haus der Kamelie brennt, es ist eiskalt. Mit Wasser löschen, obwohl es gefrieren wird?',
     // absichtlich zu lang: zeigt die Lese-Ampel im Entwurf (einfache Sprache: längster Satz höchstens 10 Wörter)
@@ -84,7 +88,7 @@ export const ITEMS = [
   { id: 'porzellan', name: 'Porzellan', ort: 'albrechtsburg', feld: 'innovation', herkunft: 'Station Porzellan', wende: ['Geheimnis', 'Erste in Europa'], satz: 'Das Rezept war geheim, der Burgberg gut bewacht.' },
   { id: 'burg-oder-schloss', name: 'Burg oder Schloss?', ort: 'albrechtsburg', feld: 'raum', herkunft: 'Start der Quest', wende: ['Burg', 'Schloss'], satz: 'So heißt sie seit 1676, zur Erinnerung an Herzog Albrecht.' },
   { id: 'basaltsaeule', name: 'Basaltsäule', ort: 'stolpen', feld: 'raum', herkunft: 'Puzzle „Basaltsäulen“', satz: 'Der Basalt bildet Säulen, die meist fünf oder sechs Ecken haben.' },
-  { id: 'coselturm', name: 'Coselturm', ort: 'stolpen', feld: 'macht', herkunft: 'Station Coselturm', satz: 'Ab 1716 saß die Gräfin Cosel hier 49 Jahre gefangen.' },
+  { id: 'coselturm', name: 'Coselturm', ort: 'stolpen', feld: 'macht', herkunft: 'Station Coselturm', satz: 'Ab 1716 saß die Gräfin Cosel hier fast 49 Jahre gefangen.' },
   { id: 'bischofsburg', name: 'Bischofsburg', ort: 'stolpen', feld: 'glaube', herkunft: 'Station Bischofsburg', satz: 'Bis 1559 gehörte die Burg den Bischöfen von Meißen.' },
   { id: 'geschwungenes-dach', name: 'Geschwungenes Dach', ort: 'pillnitz', feld: 'begegnung', herkunft: 'Puzzle „Geschwungenes Dach“', wende: ['Fremd', 'Sächsisch'], satz: 'Das Schloss sollte „indianisch“ sein, also wie aus fernen Ländern.' },
   { id: 'riesenschaukel', name: 'Riesenschaukel', ort: 'pillnitz', feld: 'kultur', herkunft: 'Station Platz im Schlosspark', satz: 'Zum Vergnügen der Fürsten gab es Brettspiele und Schaukeln.' },

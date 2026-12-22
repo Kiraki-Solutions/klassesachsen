@@ -15,7 +15,7 @@
   var leer = function () { return { v: 3, gruppe: null, zeit: null, orte: {}, stationen: {}, items: [] }; };
   /* Beispielstand einer Schulklasse: ERZEUGT von _quelle/spielwelt/seiten.mjs aus _quelle/spielwelt/daten.mjs (BEISPIEL_GESPIELT),
      dieselbe Quelle wie die Sammlung. Ein neues Gerät beginnt mit diesem Stand (ein Spielstand für alle Ansichten). */
-  var BEISPIEL = /*BEISPIEL*/{"gruppe":{"art":"schulklasse","code":"TZAC-3295"},"zeit":{"ablauf":"Ausflug","minuten":120,"vorbei":70},"gespielt":[{"ort":"stolpen","station":"burgbrunnen","zeit":"2026-10-08T10:40:00","item":{"id":"basaltsaeule","name":"Basaltsäule","feld":"Raum","text":"Der Stein vom Vulkan bildet Säulen. Die meisten haben 5 oder 6 Ecken."}},{"ort":"stolpen","station":"coselturm","zeit":"2026-10-08T11:15:00","item":{"id":"coselturm","name":"Coselturm","feld":"Macht","text":"Die Gräfin Cosel war hier 49 Jahre lang gefangen."}},{"ort":"stolpen","station":"bischofsburg","zeit":"2026-10-08T11:40:00","item":{"id":"bischofsburg","name":"Bischofsburg","feld":"Glaube","text":"Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg."}},{"ort":"pillnitz","station":"wasserpalais","zeit":"2026-11-12T09:55:00","item":{"id":"geschwungenes-dach","name":"Geschwungenes Dach","feld":"Begegnung","text":"Die Dächer sind geschwungen wie in fernen Ländern."}},{"ort":"pillnitz","station":"kamelie","zeit":"2026-11-12T10:30:00","item":{"id":"kamelienhaus","name":"Fahrbares Kamelienhaus","feld":"Innovation","text":"Das Haus ist über 13 Meter hoch und wiegt 54 Tonnen. Im Mai fährt es auf Schienen weg."}},{"ort":"pillnitz","station":"spielplatz","zeit":"2026-11-12T11:05:00","item":{"id":"riesenschaukel","name":"Riesenschaukel","feld":"Kultur","text":"Es gab sogar Riesenschaukeln."}},{"ort":"albrechtsburg","station":"schlosshof","zeit":"2026-12-16T09:20:00","item":{"id":"felsen-drei-herren","name":"Felsen der drei Herren","feld":"Macht","text":"Im Mittelalter teilten sich drei Herren den Felsen und die Macht: der Markgraf, der Burggraf und der Bischof."}},{"ort":"albrechtsburg","station":"wappensaal","zeit":"2026-12-16T09:40:00","item":{"id":"geteilte-karte","name":"Die geteilte Karte","feld":"Macht","text":"Vor über 500 Jahren teilten Ernst und Albrecht ihr Land. Meißen bekam Albrecht."}},{"ort":"albrechtsburg","station":"wendelstein","zeit":"2026-12-16T09:55:00","item":{"id":"burg-oder-schloss","name":"Burg oder Schloss?","feld":"Raum","text":"Sie heißt Burg, ist aber ein Schloss."}},{"ort":"albrechtsburg","station":"porzellan","zeit":"2026-12-16T10:08:00","item":{"id":"porzellan","name":"Porzellan","feld":"Innovation","text":"In den großen Sälen machte man Porzellan."}}]}/*ENDE*/;
+  var BEISPIEL = /*BEISPIEL*/{"gruppe":{"art":"schulklasse","code":"TZAC-3295"},"zeit":{"ablauf":"Ausflug","minuten":120,"vorbei":70},"gespielt":[{"ort":"stolpen","station":"burgbrunnen","zeit":"2026-10-08T10:40:00","item":{"id":"basaltsaeule","name":"Basaltsäule","feld":"Raum","text":"Der Stein vom Vulkan bildet Säulen. Die meisten haben 5 oder 6 Ecken."}},{"ort":"stolpen","station":"coselturm","zeit":"2026-10-08T11:15:00","item":{"id":"coselturm","name":"Coselturm","feld":"Macht","text":"Die Gräfin Cosel war auf dieser Burg fast 49 Jahre gefangen."}},{"ort":"stolpen","station":"bischofsburg","zeit":"2026-10-08T11:40:00","item":{"id":"bischofsburg","name":"Bischofsburg","feld":"Glaube","text":"Vor über 800 Jahren bekamen die Bischöfe von Meißen diese Burg."}},{"ort":"pillnitz","station":"wasserpalais","zeit":"2026-11-12T09:55:00","item":{"id":"geschwungenes-dach","name":"Geschwungenes Dach","feld":"Begegnung","text":"Die Dächer sind geschwungen wie in fernen Ländern."}},{"ort":"pillnitz","station":"kamelie","zeit":"2026-11-12T10:30:00","item":{"id":"kamelienhaus","name":"Fahrbares Kamelienhaus","feld":"Innovation","text":"Das Haus ist über 13 Meter hoch und wiegt 54 Tonnen. Im Mai fährt es auf Schienen weg."}},{"ort":"pillnitz","station":"spielplatz","zeit":"2026-11-12T11:05:00","item":{"id":"riesenschaukel","name":"Riesenschaukel","feld":"Kultur","text":"Es gab sogar Riesenschaukeln."}},{"ort":"albrechtsburg","station":"schlosshof","zeit":"2026-12-16T09:20:00","item":{"id":"felsen-drei-herren","name":"Felsen der drei Herren","feld":"Macht","text":"Im Mittelalter teilten sich drei Herren den Felsen und die Macht: der Markgraf, der Burggraf und der Bischof."}},{"ort":"albrechtsburg","station":"wappensaal","zeit":"2026-12-16T09:40:00","item":{"id":"geteilte-karte","name":"Die geteilte Karte","feld":"Macht","text":"Vor über 500 Jahren teilten Ernst und Albrecht ihr Land. Meißen bekam Albrecht."}},{"ort":"albrechtsburg","station":"wendelstein","zeit":"2026-12-16T09:55:00","item":{"id":"burg-oder-schloss","name":"Burg oder Schloss?","feld":"Raum","text":"Sie heißt Burg, ist aber ein Schloss."}},{"ort":"albrechtsburg","station":"porzellan","zeit":"2026-12-16T10:08:00","item":{"id":"porzellan","name":"Porzellan","feld":"Innovation","text":"In den großen Sälen machte man Porzellan."}}]}/*ENDE*/;
   function beispielStand() {
     var st = leer(), jetzt = Date.now();
     var b = BEISPIEL || {};
@@ -29,6 +29,22 @@
     return st;
   }
   var speicherFrei = true;
+
+  /* Je Gruppe ein eigener Stand (Logikprüfung 22.12.2026): Spielt am selben Gerät eine andere Gruppe, liegt der Stand der vorigen samt Bild und
+     Freigabe unter „klassesachsen-gruppe-<Name>“ und kommt mit ihrem Code oder Teamnamen zurück. Eine neue Gruppe beginnt wie ein neues Gerät. */
+  var JE_GRUPPE = ['klassesachsen-beitrag', 'klassesachsen-beitrag-lehrkraft', 'klassesachsen-collage'], ABLAGE = 'klassesachsen-gruppe-';
+  function gruppeTauschen(alt, name) {
+    var da = null;
+    try {
+      var L = window.localStorage, weg = { stand: alt };
+      da = JSON.parse(L.getItem(ABLAGE + name) || 'null');
+      JE_GRUPPE.forEach(function (k) { weg[k] = L.getItem(k); L.removeItem(k); });
+      L.setItem(ABLAGE + alt.gruppe.name, JSON.stringify(weg));
+      if (da) JE_GRUPPE.forEach(function (k) { if (da[k]) L.setItem(k, da[k]); });
+      L.removeItem(da ? ABLAGE + name : 'klassesachsen-auftrag'); /* neue Gruppe: „So geht’s“ öffnet sich wieder von selbst */
+    } catch (fehler) { speicherFrei = false; }
+    return da && da.stand && da.stand.v === 3 ? da.stand : beispielStand();
+  }
 
   function lesen() {
     try {
@@ -66,9 +82,11 @@
     gruppeSetzen: function (art, code, name) {
       var st = lesen();
       var alt = st.gruppe || {};
+      var neuerName = name || (alt.code === code && alt.name ? alt.name : (code ? nameAusCode(code) : zufallsName()));
+      /* Der Name steht für die Gruppe (aus dem Code abgeleitet); der Wechsel Schulklasse/Familie in den Einstellungen behält ihn und damit den Stand */
+      if (st.eigen && alt.name && alt.name !== neuerName) st = gruppeTauschen(st, neuerName);
       st.eigen = true; /* eigener Spielstand (nicht das Beispiel): die Startseite bietet „Weiterspielen“ an (finale.js) */
-      st.gruppe = { art: art, code: code || null,
-        name: name || (alt.code === code && alt.name ? alt.name : (code ? nameAusCode(code) : zufallsName())) };
+      st.gruppe = { art: art, code: code || null, name: neuerName };
       return schreiben(st).gruppe;
     },
     stationGespielt: function (ort, station) { return !!lesen().stationen[ort + '/' + station]; },
@@ -132,6 +150,23 @@
     },
     /** Beispielstand für Aufnahmen und Vorführung (Adresse ?spielstand=beispiel): setzt das Gerät auf den Beispielstand zurück */
     beispiel: function () { return schreiben(beispielStand()); },
+    /** Gilt noch der Beispielstand? Ja, solange die Fundstücke der Beispielklasse auf dem Gerät liegen und nicht neu begonnen wurde */
+    istBeispiel: function () {
+      var st = lesen(), b = (BEISPIEL && BEISPIEL.gespielt) || [];
+      return !st.neu && b.length > 0 && b.every(function (g) { return !!st.stationen[g.ort + '/' + g.station]; });
+    },
+    /** Hat die Gruppe „Ganz neu anfangen“ gewählt? Dann zählen nur eigene Fundstücke */
+    neuBegonnen: function () { return !!lesen().neu; },
+    /** Ganz neu anfangen: Gruppe bleibt, Stationen, Fundstücke und Bild sind leer (Familientest 21.12.2026) */
+    neuBeginnen: function () {
+      var alt = lesen(), st = leer();
+      st.gruppe = alt.gruppe; st.eigen = true; st.neu = true;
+      if (alt.zeit) st.zeit = { start: Date.now(), minuten: alt.zeit.minuten, ablauf: alt.zeit.ablauf };
+      try {
+        ['klassesachsen-beitrag', 'klassesachsen-beitrag-lehrkraft', 'klassesachsen-collage'].forEach(function (k) { window.localStorage.removeItem(k); });
+      } catch (fehler) { speicherFrei = false; }
+      return schreiben(st);
+    },
   };
   window.klasseSachsenSpielstand = api;
 

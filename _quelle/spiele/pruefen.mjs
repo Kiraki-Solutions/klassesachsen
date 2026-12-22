@@ -47,7 +47,7 @@ const GERAETE = {
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PFAD || undefined,
-  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+  args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 const bericht = { zeit: new Date().toISOString(), laeufe: [] };
 const axeQuelle = await readFile(AXE, 'utf8');
@@ -59,6 +59,13 @@ async function seiteOeffnen(geraet, query) {
     if (window.speechSynthesis) window.speechSynthesis.speak = () => {};
     window.__fertig = [];
     window.__cls = 0;
+    // seit wann die Ansicht gezeichnet steht: die großen Knöpfe sind danach 700 ms gesperrt (gemeinsam.js, Doppeltipp)
+    window.__steht = Infinity;
+    let nummer = 0;
+    const neueAnsicht = () => { window.__steht = Infinity; nummer += 1; const n = nummer; requestAnimationFrame(() => requestAnimationFrame(() => { if (n === nummer) window.__steht = performance.now(); })); };
+    new MutationObserver((l) => {
+      for (const m of l) if (m.type === 'attributes' ? m.target.matches('.ms') && m.oldValue !== m.target.dataset.zustand : [...m.addedNodes].some((k) => k.nodeType === 1 && (k.matches('.ms') || k.querySelector('.ms')))) neueAnsicht();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-zustand'], attributeOldValue: true });
     window.__clsQ = []; // Quellen der Verschiebungen, damit ein Wert über 0,01 sich erklären lässt
     try {
       new PerformanceObserver((l) => {
@@ -80,6 +87,9 @@ async function seiteOeffnen(geraet, query) {
   await seite.waitForTimeout(250);
   return { ctx, seite, konsole };
 }
+
+/** Wartet, bis die großen Knöpfe der gezeichneten Ansicht wieder frei sind. */
+const frei = (seite) => seite.waitForFunction(() => performance.now() - window.__steht > 740);
 
 async function messen(seite) {
   return seite.evaluate(() => {
@@ -112,8 +122,10 @@ async function messen(seite) {
       if (!sichtbar(el)) continue;
       const b = el.getBoundingClientRect();
       ziele.push([kurz(el), Math.round(b.width), Math.round(b.height)]);
-      const spielteil = el.matches('.ms-haupt, .pz-stein, .pz-ziel, .ms-eimer, .dl-wahl, .dl-zahl, .ms-rund--gross');
-      if (Math.min(b.width, b.height) < (spielteil ? 64 : 48)) befunde.push({ art: 'ziel-klein', el: kurz(el), wert: `${Math.round(b.width)}x${Math.round(b.height)}` });
+      const spielteil = el.matches('.ms-haupt, .pz-stein, .pz-ziel, .dl-wahl, .dl-zahl, .ms-rund--gross');
+      // Eimer: 48 px Greiffläche mit Absicht (Maßstab des Brunnens), die ganze Skala ist zusätzlich antippbar
+      // bei 320 px sind die großen Knöpfe mit Absicht 52 px hoch
+      if (Math.min(b.width, b.height) < (spielteil && innerWidth > 340 ? 64 : 48)) befunde.push({ art: 'ziel-klein', el: kurz(el), wert: `${Math.round(b.width)}x${Math.round(b.height)}` });
     }
     // Schriftgrößen
     let minSchrift = 99;
@@ -169,6 +181,7 @@ async function aufnahme(lauf, seite, name, { mitAxe = false } = {}) {
     .filter((a) => a.playState === 'running')
     .map((a) => `${a.effect && a.effect.target ? a.effect.target.getAttribute('class') : '?'}:${a.animationName || a.transitionProperty || 'flug'}`)) : [];
   await seite.waitForTimeout(350);
+  await frei(seite);
   // Spiel ganz ins Bild (wie ein Kind, das zum Spiel gerollt hat) und ein frisches Bild erzwingen
   await seite.evaluate(() => new Promise((ok) => {
     const ms = document.querySelector('.ms');
@@ -223,6 +236,7 @@ async function schaetzfrage(geraet, thema, art, variante = 'grubenschacht', spra
     await seite.touchscreen.tap(sk.x + sk.width / 2, sk.y + sk.height * 0.4);
     await seite.locator('.ms-regler .ms-rund').nth(1).tap();
   } else {
+    await seite.keyboard.press('Shift'); // beendet die gezeigte Geste, sonst wandert der Eimer zwischen Messen und Greifen
     const von = await mitte(seite, '.ms-eimer');
     const sk = await seite.locator('.ms-skala').boundingBox();
     await ziehen(seite, von, [von[0], sk.y + sk.height * 0.33]);
@@ -275,7 +289,7 @@ async function puzzle(geraet, thema, art, sprache = '', stufe = '7-8') {
     await aufnahme(lauf, seite, `${name}-2-gewaehlt`);
     await tippen(zielEl('markgraf'));
     await aufnahme(lauf, seite, `${name}-3-noch-nicht`, { mitAxe: true });
-    await tippen(seite.locator('.ms-kopf .ms-rund').first());
+    await tippen(seite.locator('.ms-kopf .ms-rund:not(.ms-pause-knopf)').first());
     await aufnahme(lauf, seite, `${name}-4-tipp`);
     if (art === 'maus') {
       await ziehen(seite, await mitte(seite, '.pz-stein[data-teil="bischof"]'), await mitte(seite, '.pz-ziel[data-zone="bischof"]'));
@@ -286,6 +300,7 @@ async function puzzle(geraet, thema, art, sprache = '', stufe = '7-8') {
     await tippen(stein('burggraf')); await tippen(zielEl('burggraf'));
     await tippen(stein('markgraf')); await tippen(zielEl('markgraf'));
   }
+  await seite.locator('.ms[data-zustand="aufloesung"]').waitFor({ timeout: 12000 }); // Schlussbild nach dem letzten Zug abwarten (E10, 20.12.2026)
   await seite.waitForTimeout(400);
   await aufnahme(lauf, seite, `${name}-6-aufloesung`, { mitAxe: true });
   if (art === 'tastatur') await seite.keyboard.press('Enter'); else await seite.locator('.ms-leiste [data-hauptaktion]').click();
@@ -312,6 +327,7 @@ async function puzzle46(geraet, thema, art) {
   await aufnahme(lauf, seite, `${name}-2-noch-nicht-tipp`);
   await tippen(seite.locator('.pz-stein[data-teil="markgraf"]')); await tippen(seite.locator('.pz-ziel[data-zone="markgraf"]'));
   await tippen(seite.locator('.pz-stein[data-teil="burggraf"]')); await tippen(seite.locator('.pz-ziel[data-zone="burggraf"]'));
+  await seite.locator('.ms[data-zustand="aufloesung"]').waitFor({ timeout: 12000 }); // Schlussbild nach dem letzten Zug abwarten (E10, 20.12.2026)
   await seite.waitForTimeout(400);
   await aufnahme(lauf, seite, `${name}-3-aufloesung`, { mitAxe: true });
   await seite.locator('.ms-leiste [data-hauptaktion]').click();
@@ -321,23 +337,24 @@ async function puzzle46(geraet, thema, art) {
   return lauf;
 }
 
-// Puzzle ohne Wahl der Lehrkraft auf diesem Gerät: Stufe der Beispielklasse 7b (Klasse 7–8)
+// Puzzle ohne Wahl der Lehrkraft auf diesem Gerät: Stufe 4–6
 async function puzzleStandard(geraet) {
   const { ctx, seite, konsole } = await seiteOeffnen(geraet, 'spiel=puzzle&thema=start');
   const lauf = { spiel: 'puzzle', variante: 'ohne-stufe', thema: 'start', geraet, art: 'maus', zustaende: [], konsole };
   await aufnahme(lauf, seite, `pz-start-${geraet}-ohne-stufe-1-leer`);
   const stufe = await seite.evaluate(() => (document.querySelector('.ms--puzzle') || {}).dataset?.stufe);
-  if (stufe !== '7-8') lauf.zustaende.at(-1).befunde.push({ art: 'stufe-nicht-beispielklasse', wert: String(stufe) });
+  if (stufe !== '4-6') lauf.zustaende.at(-1).befunde.push({ art: 'stufe-ohne-wahl', wert: String(stufe) });
   lauf.fertig = [1];
   await ctx.close();
   return lauf;
 }
 
 // Teilung 1485: beide Seiten und Brief ansehen, beraten, gemeinsam entscheiden, Folge, Geschichte
-async function dilemma(geraet, thema, art, sprache = '', entscheidung = 'teilen') {
+async function dilemma(geraet, thema, art, sprache = '', entscheidung = 'teilen', stufe = '7-8') {
   // Ablauf ohne Rollen je Kind: Lage → beide Seiten → Brief des Boten → beraten → entscheiden → Folge → So war es wirklich
-  const { ctx, seite, konsole } = await seiteOeffnen(geraet, `spiel=dilemma&thema=${thema}${sprache}`);
-  const name = `dl-${thema}-${geraet}${zusatz(sprache)}-${entscheidung}`;
+  // Klasse 4–6 und ohne Wahl der Lehrkraft: ein Bildschirm weniger, nach dem Brief gleich entscheiden
+  const { ctx, seite, konsole } = await seiteOeffnen(geraet, `spiel=dilemma&thema=${thema}${sprache}${stufe ? `&stufe=${stufe}` : ''}`);
+  const name = `dl-${thema}-${geraet}${zusatz(sprache)}-${entscheidung}${stufe === '7-8' ? '' : '-ohne-wahl'}`;
   const lauf = { spiel: 'dilemma', thema, geraet, art, zustaende: [], konsole };
   await aufnahme(lauf, seite, `${name}-1-leer`, { mitAxe: true });
   const klick = async (loc) => (art === 'finger' ? loc.tap() : loc.click());
@@ -350,8 +367,12 @@ async function dilemma(geraet, thema, art, sprache = '', entscheidung = 'teilen'
   await enter(seite.locator('.dl-vorhang [data-hauptaktion]'));
   await aufnahme(lauf, seite, `${name}-3-brief`, { mitAxe: true });
   await enter(seite.locator('.dl-vorhang [data-hauptaktion]'));
-  await aufnahme(lauf, seite, `${name}-4-beraten`, { mitAxe: true });
-  await enter(seite.locator('.ms-leiste [data-hauptaktion]'));
+  if (stufe === '7-8') {
+    await aufnahme(lauf, seite, `${name}-4-beraten`, { mitAxe: true });
+    await enter(seite.locator('.ms-leiste [data-hauptaktion]'));
+  }
+  await seite.locator('.ms[data-zustand="entscheiden"]').waitFor();
+  await frei(seite);
   // Hände zählen: die gewählte Seite bekommt zwei Hände, die andere eine
   for (const eine of await seite.locator('.dl-wahl .dl-mehr').all()) await klick(eine);
   await klick(seite.locator(`.dl-wahl[data-wahl="${entscheidung}"] .dl-mehr`));
@@ -384,6 +405,7 @@ else for (const g of SCHNELL ? ['1440', '390', '320'] : ['1440', '1180', '820', 
     plan.push(['schaetzfrage', () => schaetzfrage(g, t, art(g))]);
     plan.push(['puzzle', () => puzzle(g, t, art(g))]);
     plan.push(['dilemma', () => dilemma(g, t, art(g))]);
+    if (t === 'start') plan.push(['dilemma', () => dilemma(g, t, art(g), '', 'teilen', '')]);
   }
 }
 if (!SCHNELL && !NUR_RUHIG) plan.push(['schaetzfrage', () => schaetzfrage('1440', 'start', 'tastatur')]);
@@ -405,14 +427,18 @@ plan.push(['puzzle', () => puzzleStandard('1440')]);
 if (SCHNELL) plan.push(['puzzle', () => puzzle46('1440', 'start', 'maus')], ['puzzle', () => puzzle46('390', 'start', 'finger')]);
 
 try {
-  for (const [spiel, lauf] of plan) {
-    if (NUR && NUR !== spiel) continue;
-    try {
-      bericht.laeufe.push(await lauf());
-    } catch (fehler) {
-      bericht.laeufe.push({ spiel, fehler: String(fehler.message || fehler).split('\n').slice(0, 4).join(' | ') });
+  // vier Läufe nebeneinander, jeder in eigenem Browserkontext; der Bericht behält die Reihenfolge des Plans
+  const offen = plan.filter(([spiel]) => !NUR || NUR === spiel).map((eintrag, nr) => [nr, ...eintrag]);
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (offen.length) {
+      const [nr, spiel, lauf] = offen.shift();
+      try {
+        bericht.laeufe[nr] = await lauf();
+      } catch (fehler) {
+        bericht.laeufe[nr] = { spiel, nr, fehler: String(fehler.message || fehler).split('\n').slice(0, 14).join(' | ') };
+      }
     }
-  }
+  }));
 } finally {
   await browser.close();
   server.close();
@@ -420,7 +446,7 @@ try {
 await writeFile(join(ziel, `pruefung${NUR ? `-${NUR}` : ''}${NUR_RUHIG ? '-ruhig' : ''}${SCHNELL ? '-schnell' : ''}.json`), JSON.stringify(bericht, null, 1));
 let summe = 0;
 for (const l of bericht.laeufe) {
-  if (l.fehler) { console.log(`FEHLER ${l.spiel}: ${l.fehler}`); summe += 1; continue; }
+  if (l.fehler) { console.log(`FEHLER ${l.spiel} (Lauf ${l.nr}): ${l.fehler}`); summe += 1; continue; }
   const bef = l.zustaende.flatMap((z) => z.befunde.map((b) => `${z.name}: ${b.art} ${b.el || ''} ${b.wert || ''} ${b.von || ''}`));
   const ax = l.zustaende.flatMap((z) => (z.axe || []).map((a) => `${z.name}: axe ${a}`));
   const ko = l.konsole;

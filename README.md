@@ -31,6 +31,9 @@ python -m http.server 3377
 Dann im Browser `http://localhost:3377/app/` öffnen. Gruppencode für die Demo: `TZAC-3295` (die Codes in
 `app/spielwelt/gruppencodes.json` sind Beispielcodes, keine Zugangsdaten).
 
+Die App startet mit einer Beispielklasse: 10 von 11 Fundstücken sind gesammelt, offen ist die Station Grubenschacht auf der
+Albrechtsburg. Danach lässt sich der Bildbeitrag bauen. „Ganz neu anfangen“ im Einstieg beginnt mit leerer Sammlung.
+
 ## Aufbau
 
 | Ordner | Inhalt |
@@ -43,6 +46,7 @@ Dann im Browser `http://localhost:3377/app/` öffnen. Gruppencode für die Demo:
 | `_quelle/**/*.py` | einmalige Erzeuger für Bilder, Ton und Geodaten; brauchen Pillow, je nach Skript numpy, scipy, scikit-image, shapely und ffmpeg; Vorstufen und Rohbilder sind nicht im Repository |
 | `package.json`, `.npmrc` | Werkzeuge der Erzeuger- und Prüfskripte mit festen Versionen (`qrcode`, `playwright`); die App selbst braucht keine Pakete |
 | `LICENSE`, `LICENSES/`, `REUSE.toml`, `THIRD-PARTY.md` | Lizenz des Projekts, Lizenztexte und Lizenz je Datei (REUSE), Bestandteile Dritter |
+| `docs/` | Rückmeldungen aus dem Familientest und die Änderungen daraus |
 | `publiccode.yml` | Metadaten für Software-Verzeichnisse der öffentlichen Verwaltung (z. B. openCode) |
 
 Umgebungsvariablen der Erzeuger (nur nötig, wenn Bilder, Ton oder Geodaten neu erzeugt werden):
@@ -61,17 +65,20 @@ Der Quellcode und die eigenen Inhalte dieses Repositorys stehen unter der **Open
 (EUPL) v. 1.2**, Volltext in [`LICENSE`](LICENSE). Copyright 2026 Kiraki Solutions UG (haftungsbeschränkt).
 Lizenziert unter der EUPL.
 
+`LICENSE` enthält die englische Fassung. Alle von der Europäischen Kommission genehmigten Sprachfassungen sind gleichwertig
+(Artikel 13 der Lizenz); die deutsche Fassung steht unter https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12.
+
 Ausgenommen sind die Bestandteile Dritter in [`THIRD-PARTY.md`](THIRD-PARTY.md); sie behalten ihre eigene Lizenz
 (Schriften: SIL Open Font License 1.1; Geodaten: Datenlizenz Deutschland – Namensnennung 2.0; Kartendaten: ODbL; nach Fotos
-gemalte Ortsbilder: CC BY-SA 4.0).
+gemalte Bilder und Bilder, die solche zeigen: CC BY-SA 4.0).
 
 **Marken:** Logo und Bildmarke des Herausgebers der Ausstellungsorte sind in diesem Repository durch neutrale
 Platzhalter gleichen Dateinamens ersetzt (`app/marke/`). Marken der Staatlichen Schlösser, Burgen und Gärten Sachsen
 gGmbH sind nicht Teil dieses Repositorys und nicht von der EUPL erfasst.
 
 **KI-erzeugte Inhalte:** Gemalte Bilder und Vorlese-Ton wurden mit KI-Modellen erzeugt (Herkunft je Datei-Art in
-`THIRD-PARTY.md`). Ein Teil der Bilder trägt den Vermerk zusätzlich in den XMP-Metadaten (IPTC DigitalSourceType), die
-Ton-Dateien im MP3-Kommentar; maßgeblich ist `THIRD-PARTY.md`.
+`THIRD-PARTY.md`). Jede Bilddatei, an der ein KI-Modell mitgearbeitet hat, trägt den Vermerk
+zusätzlich in den XMP-Metadaten (IPTC DigitalSourceType), die Ton-Dateien im MP3-Kommentar; maßgeblich ist `THIRD-PARTY.md`.
 
 **Besucherstatistik und Rechtstexte:** `app/stats.js` ist in dieser Fassung leer; Betreiber binden dort ihre eigene Zählung ein.
 Impressum, Datenschutztext und Erklärung zur Barrierefreiheit (`_quelle/hilfe.mjs`, `_quelle/seiten.mjs`) beschreiben die

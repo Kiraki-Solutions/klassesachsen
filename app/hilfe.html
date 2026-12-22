@@ -24,6 +24,11 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
+<script src="spielwelt/offline.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="stil/hilfe.js" defer></script>
 <script src="stil/installieren.js" defer></script>
@@ -42,12 +47,14 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -71,7 +78,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-kopf"><div class="hilfe-kopf-text"><p class="kicker">Fragen zum Spiel</p>
 <h1 id="titel">Hilfe</h1>
 <p class="satz">Antworten zum Spielen, Vorlesen und ohne Netz. Und so erreicht ihr uns, wenn etwas nicht geht.</p></div>
-<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Ruprecht, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
+<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Hasel, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
 <section class="hilfe-so" id="so-gehts" aria-labelledby="so-t">
 <h2 id="so-t">So geht’s</h2>
 <ol class="sw-schritte"><li><span class="sw-schritt-bild" aria-hidden="true"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg><b>1</b></span>
@@ -86,6 +93,10 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-zeile" data-fassung="normal"><p id="h-spielen-n">Wählt auf der Karte einen Ort. Geht hin, tippt „Wir sind da“ und scannt das Schild am Eingang oder tippt seinen Code ein. Dann startet das Minispiel. Jedes Spiel bringt euch ein Fundstück.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-spielen-n" aria-label="Wie spielen wir? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 <div class="hilfe-zeile" data-fassung="einfach"><p id="h-spielen-e">Wählt einen Ort auf der Karte. Tippt auf „Wir sind da“. Scannt das Schild am Eingang. Dann beginnt das Spiel.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-spielen-e" aria-label="Wie spielen wir? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
+<section class="hilfe-frage" aria-labelledby="h-fragen-t"><h2 id="h-fragen-t">Woher kommen die Fragen?</h2>
+<div class="hilfe-zeile" data-fassung="normal"><p id="h-fragen-n">Jede Frage gehört zu einem echten Ort oder Gegenstand in Sachsen. Das Wissen dazu stammt zum Beispiel vom Schlösserland Sachsen. Bei den meisten Rätseln steht die Quelle unten.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-fragen-n" aria-label="Woher kommen die Fragen? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="einfach"><p id="h-fragen-e">Jede Frage gehört zu einem echten Ort in Sachsen. Das Wissen kommt zum Beispiel vom Schlösserland Sachsen. Bei den meisten Rätseln steht unten, woher es kommt.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-fragen-e" aria-label="Woher kommen die Fragen? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+</section>
 <section class="hilfe-frage" aria-labelledby="h-vorlesen-t"><h2 id="h-vorlesen-t">Wie geht das Vorlesen?</h2>
 <div class="hilfe-zeile" data-fassung="normal"><p id="h-vorlesen-n">Tippt auf den Lautsprecher neben einem Text. Dann wird er vorgelesen. In den Einstellungen wählt ihr langsam, normal oder schnell. Dort schaltet ihr das Vorlesen auch aus.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-vorlesen-n" aria-label="Wie geht das Vorlesen? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 <div class="hilfe-zeile" data-fassung="einfach"><p id="h-vorlesen-e">Tippt auf den Lautsprecher. Dann hört ihr den Text. Langsam oder schnell stellt ihr in den Einstellungen ein.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-vorlesen-e" aria-label="Wie geht das Vorlesen? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
@@ -95,7 +106,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-zeile" data-fassung="einfach"><p id="h-netz-e">Kein Internet? Spielt einfach weiter. Alles bleibt auf dem Gerät gespeichert.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-netz-e" aria-label="Was passiert ohne Netz? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="h-einstellen-t"><h2 id="h-einstellen-t">Wie wird es leichter?</h2>
-<div class="hilfe-zeile" data-fassung="normal"><p id="h-einstellen-n">Oben rechts schaltet ihr die einfache Sprache ein. Schriftgröße, starken Kontrast, Spieltempo und weniger Bewegung stellt ihr in den Einstellungen ein.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-einstellen-n" aria-label="Wie wird es leichter? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="normal"><p id="h-einstellen-n">Oben rechts schaltet ihr die einfache Sprache ein. Schriftgröße, starken Kontrast, Spieltempo, Geräusche und weniger Bewegung stellt ihr in den Einstellungen ein.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-einstellen-n" aria-label="Wie wird es leichter? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 <div class="hilfe-zeile" data-fassung="einfach"><p id="h-einstellen-e">Oben rechts gibt es einfache Sprache. Alles andere stellt ihr in den Einstellungen ein.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="h-einstellen-e" aria-label="Wie wird es leichter? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="h-loeschen-t"><h2 id="h-loeschen-t">Wann werden unsere Daten gelöscht?</h2>
@@ -171,7 +182,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

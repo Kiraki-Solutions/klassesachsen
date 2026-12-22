@@ -20,10 +20,11 @@
       if (!m) return;
       m.setAttribute('tabindex', '-1');
       if (art) m.setAttribute('data-art', art); else m.removeAttribute('data-art');
-      m.innerHTML = symbol(art === 'fehler' ? 'warnung' : 'haken') + '<span>' + esc(text) + '</span>';
+      m.innerHTML = symbol(art === 'fehler' ? 'warnung' : art === 'hinweis' ? 'info' : 'haken') + '<span>' + esc(text) + '</span>';
       m.focus({ preventScroll: true });
       m.scrollIntoView({ block: 'center', behavior: 'auto' });
     },
+    meldungWeg: function () { var m = $('#inhalt [data-meldung]'); if (m) m.innerHTML = ''; },
     jetzt: function () { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
     herunterladen: function (name, inhalt, typ) {
       var url = URL.createObjectURL(new Blob([inhalt], { type: typ }));
@@ -31,6 +32,20 @@
       setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
     },
   };
+
+  /* ---------- Menü unter 1024 px (Knopf im Kopf, Leiste am Anfang des Inhalts) ---------- */
+  var menueKnopf = $('[data-menue-knopf]'), leiste = document.getElementById('vw-menue');
+  if (menueKnopf && leiste) {
+    var menue = function (auf) { menueKnopf.setAttribute('aria-expanded', String(auf)); leiste.toggleAttribute('data-auf', auf); };
+    menueKnopf.addEventListener('click', function () { menue(menueKnopf.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && leiste.hasAttribute('data-auf')) { menue(false); menueKnopf.focus(); } });
+    document.addEventListener('click', function (e) { if (leiste.hasAttribute('data-auf') && !e.target.closest('#vw-menue, [data-menue-knopf]')) menue(false); });
+  }
+
+  /* ---------- Aufklappbares: am Handy nur das erste offen, im Druck alles offen ---------- */
+  if (matchMedia('(max-width: 719px)').matches) $$('details[data-schmal-zu]').slice(1).forEach(function (d) { d.open = false; });
+  window.addEventListener('beforeprint', function () { $$('details[data-schmal-zu]:not([open])').forEach(function (d) { d.setAttribute('data-war-zu', ''); d.open = true; }); });
+  window.addEventListener('afterprint', function () { $$('details[data-war-zu]').forEach(function (d) { d.removeAttribute('data-war-zu'); d.open = false; }); });
 
   /* ---------- Dialoge ---------- */
   var oeffner = new WeakMap();
@@ -209,20 +224,27 @@
     var max = Number(el.getAttribute('data-zaehler')), rest = max - el.value.length, p = document.getElementById(el.id + '-zaehler');
     if (!p) return;
     var text = rest >= 0 ? 'Noch ' + rest + ' von ' + max + ' Zeichen' : (-rest) + ' Zeichen zu viel';
-    if (still) p.setAttribute('aria-live', 'off');
+    // Handprüfung 21.12.2026 B10 (4.1.3): beim Laden und Setzen still; angesagt wird erst, wenn jemand im Feld steht (focusin unten)
+    if (still && document.activeElement !== el) p.removeAttribute('aria-live');
     p.textContent = text;
-    if (still) setTimeout(function () { p.setAttribute('aria-live', 'polite'); }, 0);
     if (rest < 0) p.setAttribute('data-ueber', ''); else p.removeAttribute('data-ueber');
   }
   VW.ampel = function (el) {
     var aus = document.getElementById(el.id + '-ampel'), A = window.klasseSachsenAmpel;
     if (!aus || !A) return;
     var ziel = el.getAttribute('data-ampel'), alt = aus.getAttribute('data-stufe'), neu = A.stufe(el.value, ziel);
+    var mehr = aus.querySelector('details'), offen = mehr && mehr.open;
     aus.innerHTML = A.html(el.value, ziel); aus.setAttribute('data-stufe', neu);
+    // Was aufgeklappt ist, bleibt beim Tippen aufgeklappt
+    mehr = aus.querySelector('details'); if (mehr && offen) mehr.open = true;
     if (alt !== neu) VW.ansagen('Lese-Ampel: ' + A.STUFE[neu]);
   };
   var ampelSpaeter = VW.entprellen(VW.ampel, 250), zaehlerSpaeter = VW.entprellen(zaehlen, 400);
   $$('[data-zaehler]').forEach(function (el) { zaehlen(el, true); });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target, p = el && el.hasAttribute && el.hasAttribute('data-zaehler') && document.getElementById(el.id + '-zaehler');
+    if (p) p.setAttribute('aria-live', 'polite');
+  });
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (el.hasAttribute && el.hasAttribute('data-zaehler')) zaehlerSpaeter(el);
@@ -233,15 +255,20 @@
   /* ---------- Filter (Chips, Auswahl), Stand in der Adresse ---------- */
   $$('[data-filter]').forEach(function (leiste) {
     var bereich = leiste.closest('section'), ziel = $('[data-filter-ziel]', bereich), stand = $('[data-filter-stand]', leiste), leer = $('[data-filter-leer]', bereich);
-    var eintraege = $$('[data-filter-ort]', ziel), zustand = {}, anfang = stand ? stand.textContent : '';
+    var zustand = {}, anfang = stand ? stand.textContent : '';
     var adresse = new URLSearchParams(location.search);
     function anwenden(schreiben) {
-      var n = 0;
+      // Einträge jedes Mal frisch lesen (neu angelegte zählen mit); ein Eintrag darf mehrere Werte tragen, mit Leerzeichen getrennt
+      var eintraege = $$('[data-filter-ort]', ziel), n = 0;
       eintraege.forEach(function (x) {
-        var zeigen = Object.keys(zustand).every(function (k) { return zustand[k] === 'alle' || x.getAttribute('data-filter-' + k) === zustand[k]; });
+        var zeigen = Object.keys(zustand).every(function (k) { return zustand[k] === 'alle' || (x.getAttribute('data-filter-' + k) || '').split(' ').indexOf(zustand[k]) >= 0; });
         x.hidden = !zeigen; if (zeigen) n++;
       });
-      $$('[data-gruppe-zustand]', ziel).forEach(function (g) { g.hidden = !$$('[data-filter-ort]', g).some(function (x) { return !x.hidden; }); });
+      $$('[data-gruppe-zustand]', ziel).forEach(function (g) {
+        var da = $$('[data-filter-ort]', g).filter(function (x) { return !x.hidden; }).length, zahl = $('[data-gruppe-zahl]', g);
+        g.hidden = !da; if (zahl) zahl.textContent = da + (da === 1 ? ' Minispiel' : ' Minispiele');
+        if (da && g.tagName === 'DETAILS' && n < eintraege.length) g.open = true; // gefiltert: Treffer sofort zeigen
+      });
       if (leer) leer.hidden = n > 0;
       if (stand) stand.textContent = n === eintraege.length ? anfang : n + ' von ' + eintraege.length + ' angezeigt';
       if (schreiben) {
@@ -261,7 +288,11 @@
     // Stand aus der Adresse lesen: beim Laden und bei Zurück/Vor (popstate)
     function ausAdresse() {
       adresse = new URLSearchParams(location.search);
-      Object.keys(zustand).forEach(function (k) { zustand[k] = adresse.get(k) || 'alle'; });
+      var werte = $$('[data-filter-wert]', leiste).map(function (c) { return c.getAttribute('data-filter-wert'); });
+      Object.keys(zustand).forEach(function (k) {
+        var w = adresse.get(k) || 'alle', chips = werte.filter(function (x) { return x.indexOf(k + ':') === 0; });
+        zustand[k] = chips.length && chips.indexOf(k + ':' + w) < 0 ? 'alle' : w; // unbekannter Wert in der Adresse: alles zeigen
+      });
       $$('[data-filter-wert]', leiste).forEach(function (c) { var t = c.getAttribute('data-filter-wert').split(':'); if (zustand[t[0]] === t[1]) { $$('[role=radio]', c.closest('[role=radiogroup]')).forEach(function (r) { r.setAttribute('aria-checked', r === c ? 'true' : 'false'); r.tabIndex = r === c ? 0 : -1; }); } });
       $$('[data-filter-auswahl]', leiste).forEach(function (s) { var w = zustand[s.getAttribute('data-filter-auswahl')]; s.value = $('option[value="' + w + '"]', s) ? w : 'alle'; });
       anwenden(false);

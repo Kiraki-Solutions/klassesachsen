@@ -1,4 +1,4 @@
-/* klasseSachsen · Quest-Karte, Auswahl und Zustände: Ort oder Station wählen (Tafel, Ruprechts Tipp), Stockwerke der Burg,
+/* klasseSachsen · Quest-Karte, Auswahl und Zustände: Ort oder Station wählen (Tafel, Hasels Tipp), Stockwerke der Burg,
    Karte oder Liste, Zustand je Ort und Station aus dem Spielstand, Zähler, Zeit, Code vom Schild. Braucht spielwelt/karte.js. */
 (function () {
   'use strict';
@@ -46,11 +46,18 @@
         feld.setAttribute('data-zustand', z.art);
       });
     });
+    /* „Wir sind da“ (Weg zum Spielen) bleibt immer Hauptknopf. Ein Satz sagt, was hier zu tun ist; „Bild bauen“ steht
+       erst darunter, wenn der Ort fertig ist und das Bild offen ist (finale Quest geschafft, spielwelt/finale.js) */
+    var F = window.klasseSachsenFinale, burgFertig = !!F && F.stand().geschafft;
+    if (!K.istBurg) K.pins.forEach(function (pin) { ortErklaeren(pin, F ? F.wege() : []); });
     var zaehler = document.querySelector('[data-zaehler-text]');
-    if (zaehler) zaehler.textContent = K.istBurg ? besucht + '/' + K.pins.length : besucht + ' von ' + gesamt + ' Orten besucht';
-    if (zaehler && K.istBurg) {
+    /* Sachsen: gezählt wird ein Ort erst mit allen Stationen; „besucht“ stimmte nicht, wenn an der Albrechtsburg noch eine fehlt */
+    var ganz = K.pins.filter(function (pin) { return pin.getAttribute('data-zustand') === 'fertig'; }).length;
+    if (zaehler) zaehler.textContent = K.istBurg ? besucht + '/' + K.pins.length : ganz + ' von ' + gesamt + ' Orten';
+    /* Schlusswort eigens: am Handy hochkant steht es nur für Vorleseprogramme, damit die Fundstücke in derselben Zeile Platz haben */
+    if (zaehler) {
       var wort = document.createElement('span');
-      wort.className = 'sw-zaehler-wort'; wort.textContent = ' Stationen';
+      wort.className = 'sw-zaehler-wort'; wort.textContent = K.istBurg ? ' Stationen' : ' geschafft';
       zaehler.appendChild(wort);
     }
     document.querySelectorAll('.sw-eichel').forEach(function (e, i) { e.classList.toggle('ist-voll', i < besucht); });
@@ -70,10 +77,53 @@
           if (offen) offen.hidden = ja;
           if (wieder) wieder.hidden = !ja;
         });
+        /* Satz unter dem Stationsnamen: wozu die Station da ist, danach wo das Fundstück liegt (Familientest 21.12.2026) */
+        var karte = document.querySelector('[data-stationskarte="' + id + '"]');
+        if (!karte) return;
+        karte.querySelector('[data-lohn-offen]').hidden = ja; karte.querySelector('[data-lohn-gespielt]').hidden = !ja;
+        /* alle geschafft: das Band „Alle 5 Stationen geschafft!“ sagt es, der Satz darüber entfällt */
+        karte.querySelector('.sw-lohn-satz').hidden = burgFertig;
       });
-      var fertig = K.pins.length && besucht >= K.pins.length;
-      document.querySelectorAll('[data-finale-tafel]').forEach(function (f) { f.hidden = !fertig; });
     }
+    document.querySelectorAll('[data-finale-tafel]').forEach(function (f) { f.hidden = !burgFertig; });
+  }
+  /* Ortstafel: Satz je Stand (Sätze: _quelle/spielwelt/seiten.mjs ortSaetze), Fundstücke mit Haken, „Bild bauen“ mit Erklärung.
+     wege = Orte, die bis zum Bild noch fehlen (finale.js); leer heißt: das Bild ist dran */
+  function ortErklaeren(pin, wege) {
+    var id = K.schluessel(pin), tafel = document.querySelector('[data-ortkarte="' + id + '"]');
+    if (!tafel) return;
+    var offen = [];
+    tafel.querySelectorAll('[data-fund-station]').forEach(function (li) {
+      var ja = gespielt(id, li.getAttribute('data-fund-station'));
+      if (!ja) offen.push(li.getAttribute('data-fund-name'));
+      li.setAttribute('data-gefunden', ja ? 'ja' : 'nein');
+      li.querySelector('[data-fund-stand]').textContent = ja ? ', gefunden' : ', noch offen';
+    });
+    stationsZiel(id, tafel);
+    var alle = tafel.querySelectorAll('[data-fund-station]').length;
+    var art = !offen.length ? 'fertig' : offen.length === alle ? 'offen' : offen.length === 1 ? 'letzte' : 'teils';
+    var satz = tafel.querySelector('[data-ort-saetze]'), bauen = tafel.querySelector('[data-bauen]');
+    var fassung = document.documentElement.getAttribute('data-einst-sprache') === 'einfach' ? 1 : 0;
+    satz.textContent = JSON.parse(satz.getAttribute('data-ort-saetze'))[art === 'fertig' && wege.length > 1 ? 'weiter' : art][fassung]
+      .replace('{n}', offen.length).replace('{name}', offen[0] || '').replace('{ziel}', wege.length ? wege[0].name : 'Albrechtsburg');
+    bauen.hidden = !(art === 'fertig' && !wege.length);
+    satz.hidden = !bauen.hidden;
+  }
+  /* Orte ohne eigene Ansicht (Stolpen, Pillnitz): „Wir sind da“, „Im Klassenzimmer“ und der Code vom Schild öffnen in Tafel und Liste die
+     erste offene Station, nicht wieder die schon gespielte; ist alles gespielt, die erste (22.12.2026) */
+  function stationsZiel(id, tafel) {
+    var li = tafel.querySelector('[data-fund-ziel][data-gefunden="nein"]') || tafel.querySelector('[data-fund-ziel]');
+    if (!li) return;
+    var ziel = li.getAttribute('data-fund-ziel');
+    [tafel, document.querySelector('[data-listen-ort="' + id + '"]')].forEach(function (teil) {
+      if (!teil) return;
+      teil.querySelectorAll('[data-vor-ort]').forEach(function (a) { a.setAttribute('href', ziel); });
+      teil.querySelectorAll('[data-qr-form]').forEach(function (form) { form.setAttribute('action', ziel); });
+      teil.querySelectorAll('[data-ersatz]').forEach(function (a) {
+        a.setAttribute('data-ersatz', ziel);
+        a.setAttribute('href', a.getAttribute('href').replace(/^[^?]*/, ziel));
+      });
+    });
   }
 
   /* Figur der Gruppe steht neben dem gewählten Ort bzw. der gewählten Station und läuft beim Wechsel mit */
@@ -94,14 +144,18 @@
     var U = window.swEinheit ? window.swEinheit() : 1;
     var amRand = pin.getBoundingClientRect().left < 120 * U;
     var erste = schild === 'links' ? 'rechts' : amRand ? (schild === 'unten' ? 'rechts' : 'unten') : 'links';
-    var seiten = [erste].concat(['rechts', 'links', 'unten', 'oben', 'unten-links'].filter(function (s) { return s !== erste && s !== schild; }));
+    /* Sachsen-Karte: auch die Seite des Schilds, die Figur steht dann darüber; die Wertung unten hält das Schild frei */
+    var seiten = [erste].concat(['rechts', 'links', 'unten', 'oben', 'unten-links'].filter(function (s) { return s !== erste && (s !== schild || !K.istBurg); }));
     /* Hindernisse: andere Marken, Ortsnamen der Karte (Punkt und Schrift), Schilder; die Figur verdeckt keines davon */
     var hindernisse = [];
     /* auch die gewählte Marke selbst: die Figur rückt fein zur Seite, darf sie aber nie verdecken */
-    K.pins.forEach(function (p) { if (!p.hidden) hindernisse.push(p === pin ? (p.querySelector('.sw-medaille') || p) : p); });
-    document.querySelectorAll('.k-stadt, .sw-schild').forEach(function (el) { hindernisse.push(el); });
+    K.pins.forEach(function (p) { if (!p.hidden && p !== pin) hindernisse.push(p); });
+    document.querySelectorAll('.k-stadt, .k-nachbar:not(.k-aus), .sw-schild').forEach(function (el) { hindernisse.push(el); });
     var rechtecke = hindernisse.map(function (el) { return el.getBoundingClientRect(); })
       .filter(function (r) { return r.width > 0 && r.height > 0; });
+    /* die gewählte Marke in voller Größe mit gelbem Ring (scale 1,14 und 7 Einheiten), auch wenn sie gerade erst wächst */
+    var eigen = pin.getBoundingClientRect(), ring = eigen.width * 0.2;
+    rechtecke.push({ left: eigen.left - ring, right: eigen.right + ring, top: eigen.top - ring, bottom: eigen.bottom + ring });
     function ueberlapp(a, b) {
       var w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       return w > 0 && h > 0 ? w * h : 0;
@@ -129,7 +183,8 @@
     wir.style.removeProperty('--wx'); wir.style.removeProperty('--wy');
     for (var i = 0; i < seiten.length; i++) {
       wir.setAttribute('data-seite', seiten[i]);
-      var g = wir.getBoundingClientRect();
+      var g = wir.getBoundingClientRect(), gs = wir.querySelector('.sw-wir-schild'), gu = gs ? Math.max(g.bottom, gs.getBoundingClientRect().bottom) : g.bottom;
+      g = { left: g.left, right: g.right, top: g.top, bottom: gu, width: g.width, height: gu - g.top };
       versatz.forEach(function (v) {
         var f = { left: g.left + v[0], right: g.right + v[0], top: g.top + v[1], bottom: g.bottom + v[1], width: g.width, height: g.height };
         var kosten = 10 * bewerten(f) + Math.hypot((f.left + f.right) / 2 - mx, (f.top + f.bottom) / 2 - my) + (v[0] || v[1] ? 4 : 0);
@@ -295,12 +350,17 @@
   document.querySelectorAll('[data-ansicht]').forEach(function (b) {
     b.addEventListener('click', function () { ansicht(b.getAttribute('data-ansicht')); });
   });
+  /* Zähler „4/5 Stationen“ ist ein Knopf: öffnet die Liste, noch einmal tippen führt zurück zur Karte (Familientest 21.12.2026) */
+  document.querySelectorAll('[data-liste-auf]').forEach(function (b) {
+    b.addEventListener('click', function () { ansicht(body.getAttribute('data-sicht') === 'liste' ? 'karte' : 'liste'); });
+  });
 
   /* ---------- Adresse ---------- */
   function adresse(art) {
     var p = new URLSearchParams(window.location.search);
     p.delete('spielstand');
     p.delete('nach');
+    p.delete('fund');
     p.set(K.istBurg ? 'station' : 'ort', gewaehlt);
     if (K.istBurg && geschoss !== 'ganz') p.set('stockwerk', geschoss); else p.delete('stockwerk');
     if (body.getAttribute('data-sicht') === 'liste') p.set('ansicht', 'liste'); else p.delete('ansicht');
@@ -308,18 +368,40 @@
     if (url === window.location.pathname + window.location.search) return;
     if (art === 'push') history.pushState(null, '', url); else history.replaceState(null, '', url);
   }
+  /* Sachsen-Karte: wer mit geschafftem Ort aus einer Station kommt, findet den nächsten offenen Ort gewählt, nicht wieder den
+     fertigen. Nur beim Betreten; Zurück-Taste und Neuladen behalten die eigene Wahl. data-ort-geschafft
+     schaltet Hasels Satz um (spielwelt/finale.js, Sätze BLASE_KARTE in _quelle/spielwelt/seiten.mjs). */
+  var eintritt = (window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [])[0];
+  var frisch = !eintritt || eintritt.type === 'navigate';
+  /** Derselbe Ort, den die Tafel als Nächstes nennt: er bringt noch Fundstücke fürs Bild (finale.js wege) */
+  function zielOrt() {
+    var weg = window.klasseSachsenFinale ? window.klasseSachsenFinale.wege()[0] : null;
+    return weg ? weg.id : null;
+  }
+  function naechsterOrt(id) {
+    var ids = K.pins.map(K.schluessel), ab = ids.indexOf(id);
+    if (ab < 0 || K.pins[ab].getAttribute('data-zustand') !== 'fertig') return null;
+    document.documentElement.setAttribute('data-ort-geschafft', id);
+    return zielOrt() || K.pins.slice(ab + 1).concat(K.pins.slice(0, ab)).filter(function (pin) { return pin.getAttribute('data-zustand') !== 'fertig'; }).map(K.schluessel)[0] || null;
+  }
   function ausAdresse() {
     var p = new URLSearchParams(window.location.search);
     var id = p.get(K.istBurg ? 'station' : 'ort');
     var g = p.get('stockwerk');
     if (K.istBurg) stockwerk(K.GESCHOSS_NAMEN[g] ? g : 'ganz', 'still');
     var erster = K.pins.filter(function (pin) { return !pin.hidden && pin.getAttribute('data-zustand') !== 'fertig'; })[0] || K.pins[0];
+    /* Karte ohne Ort in der Adresse: ist schon ein Ort geschafft, liegt der nächste nötige Ort vorn */
+    if (!K.istBurg && K.pins.some(function (pin) { return pin.getAttribute('data-zustand') === 'fertig'; })) {
+      erster = K.pins.filter(function (pin) { return K.schluessel(pin) === zielOrt(); })[0] || erster;
+    }
     var gueltig = K.pins.some(function (pin) { return K.schluessel(pin) === id && !pin.hidden; });
+    if (!K.istBurg && frisch) id = naechsterOrt(p.get('nach') || id) || id;
+    if (!K.istBurg) gueltig = K.pins.some(function (pin) { return K.schluessel(pin) === id; });
     /* Zurück aus einer fertig gespielten Station (?nach=<station>): die nächste
        offene Station in der Reihenfolge der Burg; sind alle gespielt, bleibt die Auswahl dort: „Noch mal spielen“ und daneben der Knopf
        zum Bildbeitrag */
     var nach = p.get('nach');
-    if (nach && !id) {
+    if (K.istBurg && nach && !id) {
       var reihe = K.pins.map(K.schluessel), ab = reihe.indexOf(nach);
       var offen = reihe.slice(ab + 1).concat(reihe.slice(0, ab + 1)).filter(function (sid) {
         var pin = K.pins.filter(function (x) { return K.schluessel(x) === sid; })[0];
@@ -335,7 +417,7 @@
     waehlen(gueltig ? id : K.schluessel(erster), 'still');
     ansicht(p.get('ansicht') === 'liste' ? 'liste' : 'karte', true);
   }
-  window.addEventListener('popstate', function () { ausAdresse(); K.zeigen(K.pins.filter(function (p) { return K.schluessel(p) === gewaehlt; })[0]); });
+  window.addEventListener('popstate', function () { frisch = false; ausAdresse(); K.zeigen(K.pins.filter(function (p) { return K.schluessel(p) === gewaehlt; })[0]); });
 
   /* ---------- Zeit und Code vom Schild ---------- */
   function zeitZeigen() {
@@ -368,15 +450,18 @@
     });
   }
   ersatzSetzen();
+  /* Burg über „Im Klassenzimmer“ oder „Von zuhause“ geöffnet (?von=): „Station spielen“ geht ohne Code vom Schild weiter */
+  var vonErsatz = K.istBurg ? (/^(klassenzimmer|zuhause)$/.exec(new URLSearchParams(window.location.search).get('von') || '') || [])[1] : '';
+  if (vonErsatz) document.querySelectorAll('[data-stationskarte] [data-vor-ort], [data-listen-station] [data-vor-ort]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href') + '?von=' + vonErsatz); });
   var ortVon = function (form) { return ortId || form.getAttribute('data-ort-id'); };
   /* „Wir sind da“: erst den Code oder QR-Code vom Schild am Eingang; heute schon bestätigt: direkt weiter */
-  document.querySelectorAll('.sw-karte-tafel .sw-knoepfe .haupt[data-vor-ort]').forEach(function (knopf) {
+  document.querySelectorAll('.sw-karte-tafel .sw-knoepfe [data-vor-ort]').forEach(function (knopf) {
     var tafel = knopf.closest('.sw-karte-tafel');
     var qr = tafel && tafel.querySelector('.sw-qr');
     if (!qr) return;
     knopf.addEventListener('click', function (e) {
       var form = qr.querySelector('[data-qr-form]');
-      if (stand && form && stand.ortBestaetigt(ortVon(form))) return;
+      if (vonErsatz || (stand && form && stand.ortBestaetigt(ortVon(form)))) return;
       e.preventDefault();
       qr.open = true;
       var meldung = qr.querySelector('.sw-code-meldung');
@@ -422,12 +507,37 @@
     });
   });
 
+  /* Roter Faden: mit einem Fundstück zurück auf Burg oder Karte sagt Hasel, wofür es im Bildbeitrag steht (Sätze: _quelle/spielwelt/
+     seiten.mjs fundBlase). Sachsen-Karte am Computer: in seiner vorhandenen Blase (finale.js); Burg am Computer und am Handy quer:
+     links unten auf dem Hang, die Burg bleibt frei; sonst als Zeile über der Tafel. Der Satz bleibt stehen, bis die Gruppe die Seite
+     verlässt, beim Antippen springt nichts. */
+  function fundZeigen() {
+    var fund = document.querySelector('[data-fund]');
+    var p = new URLSearchParams(window.location.search), id = p.get('fund') || (K.istBurg ? p.get('nach') : null);
+    if (!fund || !id) return;
+    var saetze = JSON.parse(fund.getAttribute('data-fund-saetze')), da = !!stand && Object.keys(stand.lesen().stationen).some(function (s) { return s.split('/')[1] === id; });
+    if (!saetze[id] || !da) return;
+    fund.querySelector('#blase-fund').textContent = saetze[id];
+    if (!K.istBurg) document.documentElement.setAttribute('data-fundsatz', saetze[id]);
+    var gross = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 1/1)' + (K.istBurg ? ', (orientation: landscape) and (max-height: 500px)' : ''));
+    var platz = document.createComment('fund'), spalte = document.querySelector('.sw-seite');
+    fund.parentNode.insertBefore(platz, fund);
+    var legen = function () { if (gross.matches) platz.parentNode.insertBefore(fund, platz); else spalte.insertBefore(fund, spalte.firstChild); };
+    legen();
+    gross.addEventListener('change', legen);
+    fund.hidden = false;
+  }
+
   /* ---------- Start ---------- */
+  /* Ortsbilder der verdeckten Karten nach dem Laden holen: beim Antippen eines Orts steht sein Bild sofort da */
+  window.addEventListener('load', function () { document.querySelectorAll('.sw-karte-tafel img[loading="lazy"]').forEach(function (b) { b.loading = 'eager'; }); });
+  fundZeigen();
   zustaendeZeigen();
   ausAdresse();
   zeitZeigen();
-  adresse('replace');
-  document.addEventListener('spielstand-geaendert', zustaendeZeigen);
+  /* erst nach allen Skripten der Seite: auftrag.js liest ?nach= und ?fund= noch und lässt „So geht’s“ dann zu */
+  if (document.readyState === 'complete') adresse('replace'); else document.addEventListener('DOMContentLoaded', function () { adresse('replace'); });
+  document.addEventListener('spielstand-geaendert', function () { zustaendeZeigen(); hauptSetzen(); });
   /* Zurück-Taste aus dem Zwischenspeicher des Browsers (bfcache) oder Spielstand aus einem anderen Tab: Zähler und Zustände neu lesen,
      sonst zeigt die Sachsen-Karte „4 von 5 gespielt“, während die Burg schon „5/5“ zählt */
   window.addEventListener('pageshow', function (e) { if (e.persisted) { zustaendeZeigen(); hauptSetzen(); } });

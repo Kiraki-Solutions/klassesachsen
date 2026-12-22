@@ -1,6 +1,6 @@
 /* klasseSachsen · Darstellung der Lese-Ampel (Pflegebereich). Misst mit klasseSachsenLesbarkeit (lesbarkeit.js) und liefert
-   das Markup unter einem Textfeld: Gesamtstufe, fünf Messwerte mit eigener Farbe, Text mit markierten langen Sätzen,
-   lange Wörter. Wird im Browser beim Tippen und beim Erzeugen der Seiten (Node, gleiche Datei) benutzt. */
+   das Markup unter einem Textfeld: eine Zeile mit Stufe und Ursache, aufgeklappt fünf Messwerte mit eigener Farbe, Text mit
+   markierten langen Sätzen, lange Wörter. Wird im Browser beim Tippen und beim Erzeugen der Seiten (Node, gleiche Datei) benutzt. */
 (function (wurzel) {
   'use strict';
   var STUFE = { gruen: 'Leicht lesbar', gelb: 'Prüfen', rot: 'Zu schwer', leer: 'Noch kein Text' };
@@ -23,9 +23,7 @@
 
   function html(text, ziel) {
     var L = wurzel.klasseSachsenLesbarkeit, m = L.messen(text || ''), u = L.urteil(m, ziel), z = L.ZIELE[ziel];
-    var kopf = '<p class="vw-ampel-kopf">' + zeichen(u.stufe) + '<b>' + STUFE[u.stufe] +
-      '</b><span class="vw-leise">' + ZIEL[ziel] + (u.kurz && !m.fehler ? ' · unter drei Sätzen zählt nur der längste Satz' : '') + '</span></p>';
-    if (m.fehler) return kopf;
+    if (m.fehler) return '<p class="vw-ampel-kopf">' + zeichen(u.stufe) + '<b>' + STUFE[u.stufe] + '</b></p>';
     var werte = WERTE.map(function (w) {
       var stufe = u.kurz && w[0] !== 'laengster_satz' ? 'hinweis' : u.ampel[w[0]];
       var wert = w[0] === 'laengster_satz' ? m[w[0]] + ' Wörter' : komma(m[w[0]]);
@@ -41,7 +39,13 @@
       m.lange_woerter.slice(0, 8).map(function (w) { return '<span class="vw-wort">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '';
     var saetze = lang ? '<p class="vw-ampel-text"><span class="vw-leise">' + lang + (lang === 1 ? ' Satz' : ' Sätze') + ' über ' + grenze +
       ' Wörtern markiert:</span> ' + markiert + '</p>' : '';
-    return kopf + '<ul class="vw-ampel-werte">' + werte + '</ul>' + saetze + woerter;
+    // Immer eine Zeile: Stufe und der Messwert, der sie auslöst (sonst der längste Satz); alles Weitere unter „Einzelheiten“
+    var ursache = WERTE.filter(function (w) { return w[0] === 'laengster_satz' ? true : !u.kurz; }).sort(function (a, b) { return (b[0] === 'laengster_satz') - (a[0] === 'laengster_satz'); })
+      .filter(function (w) { return u.ampel[w[0]] === u.stufe; })[0] || WERTE[1];
+    var grund = ursache[0] === 'laengster_satz' ? 'längster Satz ' + m.laengster_satz + ' Wörter' : ursache[1] + ' ' + komma(m[ursache[0]]);
+    return '<details class="vw-ampel-mehr"><summary class="vw-ampel-kopf">' + zeichen(u.stufe) + '<span><b>' + STUFE[u.stufe] + '</b><span class="vw-ampel-grund"> · ' + grund +
+      (u.stufe === 'gruen' ? '' : ', ' + ursache[2](z[ursache[0]]).replace(/ höchstens| Wörter/g, '')) + '</span></span> <span class="vw-ampel-auf"><span>Einzelheiten</span></span></summary>' + saetze + '<p class="vw-leise">' + ZIEL[ziel] +
+      (u.kurz ? ' · unter drei Sätzen zählt nur der längste Satz' : '') + '</p><ul class="vw-ampel-werte">' + werte + '</ul>' + woerter + '</details>';
   }
 
   function stufe(text, ziel) {

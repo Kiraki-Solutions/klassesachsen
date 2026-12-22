@@ -27,9 +27,9 @@
 
 /* Albrechtsburg: gezeichneter Überblick, je Stockwerk dieselbe Zeichnung mit aufgeschnittener Burg */
 .sw-flaeche--burg { background: var(--farbe-buehne); }
-.sw-flaeche--burg::before { content: ""; position: absolute; inset: calc(-60*var(--e,1px)); background: var(--bild-karte-ganz) 50% 50% / cover no-repeat;
+.sw-flaeche--burg::before { content: ""; position: absolute; inset: calc(-60*var(--e,1px)); background: var(--bild-karte-ganz) 50% 50% / cover no-repeat, var(--lqip-karte-ganz) 50% 50% / cover no-repeat;
   filter: blur(calc(28*var(--e,1px))) saturate(.85) brightness(.9); }
-.sw-burgbild { position: absolute; inset: 0; background: var(--bild-karte-ganz) 0 0 / 100% 100% no-repeat; transition: background-image 220ms ease-out; }
+.sw-burgbild { position: absolute; inset: 0; background: var(--bild-karte-ganz) 0 0 / 100% 100% no-repeat, var(--lqip-karte-ganz) 0 0 / 100% 100% no-repeat; /* winzige Fassung darunter */ transition: background-image 220ms ease-out; }
 .sw-burgbild[data-burgbild="3og"] { background-image: var(--bild-karte-3og); }
 .sw-burgbild[data-burgbild="2og"] { background-image: var(--bild-karte-2og); }
 .sw-burgbild[data-burgbild="1og"] { background-image: var(--bild-karte-1og); }
@@ -53,6 +53,7 @@
 .k-stadt circle { fill: #fff; stroke: var(--farbe-tinte); stroke-width: 3; }
 .k-stadt text { font: 700 max(22px, calc(15px / var(--s, 1))) var(--schrift-text); fill: var(--karte-text); paint-order: stroke; stroke: var(--karte-land); stroke-width: 6px; stroke-linejoin: round; }
 .k-nachbar { font: 700 max(22px, calc(13px / var(--s, 1))) var(--schrift-text); letter-spacing: .2em; fill: var(--karte-nachbar); }
+.k-nachbar--eng { letter-spacing: .1em; }
 
 /* ---------- Pins: Punkt = Spitze, Größe bleibt beim Zoomen gleich ---------- */
 /* Der Knopf ist die Medaille; ihre Spitze sitzt 16 px unter dem Kreis genau auf dem Punkt (left/top), um ihn wird skaliert */
@@ -74,15 +75,17 @@
 .sw-medaille--nr { background: var(--farbe-akzent); }
 .sw-medaille--nr::before { background: var(--farbe-akzent); }
 .sw-medaille--nr b { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(26*var(--e,1px)); line-height: 1; color: var(--haupt-text); }
-.sw-haken { position: absolute; right: calc(-8*var(--e,1px)); top: calc(-8*var(--e,1px)); display: none; place-items: center; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); border-radius: 50%;
-  background: var(--farbe-gruen); color: #fff; border: calc(2*var(--e,1px)) solid #fff; }
-.sw-haken svg.i { width: calc(16*var(--e,1px)); height: calc(16*var(--e,1px)); stroke-width: 3.4; }
 .sw-schild { position: absolute; left: calc(100% + calc(8*var(--e,1px))); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(999*var(--e,1px)); background: var(--hud-flaeche);
   color: var(--hud-text); border: calc(2*var(--e,1px)) solid #fff; font-size: calc(17*var(--e,1px)); font-size: max(calc(17*var(--e,1px)), calc(calc(16*var(--e,1px)) / var(--k, 1))); /* nach dem Verkleinern der Marke nie unter 16 px (Ortsnamen zu klein) */ font-weight: var(--schrift-text-gewicht-stark); line-height: 1.25;
   box-shadow: 0 calc(6*var(--e,1px)) calc(14*var(--e,1px)) rgba(0, 0, 0, .25); }
 .sw-ort[data-seite="links"] .sw-schild, .sw-pin[data-seite="links"] .sw-schild { left: auto; right: calc(100% + calc(8*var(--e,1px))); }
 .sw-ort[data-seite="unten"] .sw-schild, .sw-pin[data-seite="unten"] .sw-schild { left: 50%; right: auto; top: calc(100% + calc(22*var(--e,1px))); transform: translateX(-50%); }
-.sw-ort[data-seite="aus"] .sw-schild, .sw-pin[data-seite="aus"] .sw-schild { display: none; }
+.sw-pin[data-seite="aus"] .sw-schild { display: none; }
+/* Sachsen-Karte: Schild neben der Spitze oder neben der Oberkante der Marke (karte.js ortsSchilder, 36 Einheiten aus der Mitte) */
+.sw-ort[data-seite^="links-"] .sw-schild { left: auto; right: calc(100% + calc(8*var(--e,1px))); }
+.sw-ort .sw-schild { translate: var(--sx, 0px) 0; }
+.sw-ort[data-seite$="-tief"] .sw-schild { top: calc(50% + calc(36*var(--e,1px))); }
+.sw-ort[data-seite$="-hoch"] .sw-schild { top: calc(50% - calc(36*var(--e,1px))); }
 .sw-ort[data-seite="oben"] .sw-schild, .sw-pin[data-seite="oben"] .sw-schild { left: 50%; right: auto; top: auto; bottom: calc(100% + calc(6*var(--e,1px))); transform: translateX(-50%); }
 /* Handy: Schilder der Orte setzt karte.js (unter der Marke, sonst frei daneben, sonst aus); ohne Skript unter der Marke */
 @media (max-width: 767px) { body:not(.sw-js) .sw-ort .sw-schild { left: 50% !important; right: auto !important; top: calc(100% + calc(22*var(--e,1px))) !important; transform: translateX(-50%) !important; }
@@ -94,7 +97,8 @@
 .sw-ort:focus-visible .sw-medaille, .sw-pin:focus-visible .sw-medaille { outline: calc(3*var(--e,1px)) solid var(--fokus); outline-offset: calc(4*var(--e,1px)); }
 .sw-ort .sw-emblem { width: calc(44*var(--e,1px)); }
 .sw-ort[data-zustand="gespielt"] .sw-medaille { border-color: var(--farbe-akzent-tief); }
-.sw-ort[data-zustand="fertig"] .sw-haken { display: grid; }
+/* Fertiger Ort: grüner Rand statt Haken, die Karte bleibt ruhig; „fertig“ steht in Ortskarte, Liste und Vorlesetext */
+.sw-ort[data-zustand="fertig"] .sw-medaille, .sw-ort[data-zustand="fertig"] .sw-medaille::before { border-color: var(--farbe-gruen); }
 .sw-pin[hidden] { display: none; }
 /* Burg: die gewählte Station steht als gelbe Marke mit Namen. Die übrigen Stationen des gewählten Stockwerks stehen nur als kleiner, leiser
    Punkt ohne Namen, Haken
@@ -208,6 +212,13 @@
   .sw-karte--burg[data-sicht="liste"] .sw-seite { top: calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))); }
 }
 /* Tablet hoch: Tafel unten über die ganze Breite, die Karte darüber (Skript: freie Fläche über der Tafel) */
+/* ab 1440 px ebenso nie unter „Karte/Liste“: mit größeren Textabständen (WCAG 1.4.12) lief der Chip „Ausflug: noch …“ darunter;
+   jetzt bricht die Leiste um, der Stockwerk-Kasten rückt unter die zweite Zeile (21.12.2026, B-5) */
+@media (min-width: 1440px) {
+  .sw-karte .sw-hud { right: calc(250*var(--e,1px)); }
+  .sw-karte--burg .sw-geschosse { top: max(calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))), calc(var(--hud-u, 0px) + calc(12*var(--e,1px)))); }
+}
+
 @media (min-width: 768px) and (orientation: portrait) {
   .sw-seite { left: calc(var(--schiene-b) + calc(24*var(--e,1px))); right: calc(24*var(--e,1px)); width: auto; bottom: calc(40*var(--e,1px)); max-height: 40vh; }
   [data-sicht="liste"] .sw-seite { width: auto; max-height: none; }
@@ -218,7 +229,7 @@
   .sw-karte .sw-hud { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); right: calc(124*var(--e,1px)); flex-wrap: nowrap; }
   .sw-umschalter, .sw-karte--burg .sw-umschalter { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(4*var(--e,1px))); }
   .sw-geschosse { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
-  /* Plus und Minus auch am Handy: Zoomen ohne zwei Finger (WCAG 2.5.7 Alternative zu Gesten), 48 px */
+  /* Plus und Minus am kleinen Handy quer; hochkant entfallen sie (Regel unten bei den Fundstücken) */
   .sw-steuer { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(58*var(--e,1px))); }
   .sw-karte--burg .sw-steuer { top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(112*var(--e,1px))); }
   .sw-seite { bottom: calc(var(--leiste-h) + calc(26*var(--e,1px)) + env(safe-area-inset-bottom)); max-height: 54svh; }
@@ -253,6 +264,8 @@
   .sw-seite h2 { font-size: calc(22*var(--e,1px)); }
 }
 /* Sehr schmale Handys: Karte höher, damit Zähler und Zoom-Spalte keine Ortsmarke und keinen Ortsnamen verdecken */
+/* schmale Handys (360): Ortsschild „Stolpen“ und runde Knöpfe passen nebeneinander, Schrift der Ortsnamen bleibt gleich groß */
+@media (max-width: 379px) { .sw-ort .sw-schild { padding-inline: calc(4*var(--e,1px)); } .sw-steuer { right: calc(3*var(--e,1px)); gap: calc(6*var(--e,1px)); } .sw-steuer .rund { width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); } }
 @media (max-width: 359px) { .sw-karte { --karte-h: max(calc(50svh + calc(64*var(--e,1px))), calc(300*var(--e,1px))); } }
 @media (max-width: 359px) { .sw-seite .sw-knoepfe { flex-wrap: wrap; } .sw-seite { bottom: calc(var(--leiste-h) + calc(42*var(--e,1px))); } }
 @media (max-width: 400px) { .sw-zaehler-zusatz { display: none; } }
@@ -278,6 +291,7 @@
 /* ---------- Lizenz- und Quellenvermerk auf der Karte ---------- */
 .sw-karte .sw-vermerk { bottom: calc(var(--leiste-h) + calc(4*var(--e,1px)) + env(safe-area-inset-bottom)); left: calc(10*var(--e,1px)); }
 /* Burg am Handy hochkant: der Quellen-Knopf „i“ lag halb unter der Stationskarte; er steht jetzt in ihrer freien Ecke unten links */
+@media (max-width: 767px) { .sw-karte .sw-vermerk { right: auto; } .sw-vermerk-i[open] > p { max-width: calc(100vw - calc(48*var(--e,1px))); } } /* nur so breit wie der „i“-Knopf, sonst deckt die leere Zeile die Blätter-Pfeile der Tafel zu (Familientest 21.12.2026) */
 @media (max-width: 767px) { .sw-karte--burg .sw-vermerk { z-index: 16; left: calc(14*var(--e,1px)); bottom: calc(var(--leiste-h) + calc(32*var(--e,1px)) + env(safe-area-inset-bottom)); } }
 @media (min-width: 768px) { .sw-karte .sw-vermerk { left: auto; right: calc(24*var(--e,1px)); bottom: calc(8*var(--e,1px)); } }
 
@@ -313,7 +327,8 @@
 .sw-mehr { display: inline-flex; align-items: center; min-height: calc(44*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); margin: calc(-8*var(--e,1px)) calc(-6*var(--e,1px)) calc(-8*var(--e,1px)) auto; border-radius: calc(999*var(--e,1px)); cursor: pointer;
   border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche); color: var(--farbe-tinte); font: inherit; font-size: calc(15*var(--e,1px));
   font-weight: var(--schrift-text-gewicht-stark); }
-.sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta, .sw-qr:not([open]), .sw-knoepfe [data-ersatz]) { display: none; }
+.sw-karte-tafel:not([data-offen]) :is(.sw-satz-zeile, .sw-meta, .sw-qr:not([open])) { display: none; }
+[data-stationskarte]:not([data-offen]) .sw-knoepfe [data-ersatz] { display: none; }
 /* Kopf der Tafel bleibt eine Zeile, auch mit „Weniger“ und Bildlaufleiste: die Zeile über dem Titel bricht in sich um */
 .sw-karte-tafel .sw-tafel-kopf { flex-wrap: nowrap; }
 .sw-karte-tafel .sw-tafel-kopf .kicker { flex: 1 1 auto; min-width: 0; }
@@ -342,17 +357,28 @@
   [data-sicht="liste"] .sw-geschoss-wahl { visibility: hidden; }
 }
 @media (max-width: 359px) { .sw-karte--burg .sw-eicheln { display: none; } }
-body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg, .sw-burgbild, .sw-wir) { visibility: hidden; }
+body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg, .sw-wir) { visibility: hidden; }
+/* Bis das Burgbild ganz da ist: an seiner Stelle die winzige Fassung,
+   unscharf und deckungsgleich (nichts springt), dazu ein ruhiger Hinweis; Stationen und Figur erst mit dem fertigen Bild */
+body.sw-js.sw-karte--burg:not([data-bild-da]) .sw-burgbild { background-image: var(--lqip-karte-ganz); filter: blur(calc(6*var(--e,1px))); }
 /* Burgbild und Figur erst mit dem fertig geladenen Bild: vorher zeigte der Seitenwechsel Karte → Burg ein halb gezeichnetes Bild und die
    Figur über leerer Fläche (Seitenwechsel „lädt erst irgendeine andere Seite“) */
 .sw-flaeche--burg { background: linear-gradient(#CFE3EE, #E8EEDC 55%, #B9CF9E); }
-.sw-flaeche--burg::before { display: none; }
+.sw-flaeche--burg::before { opacity: 0; transition: opacity 200ms ease-out; }
+/* Solange die Burg lädt: die unscharfe Burg füllt die Fläche, dazu ein ruhiger Hinweis; ohne Skript steht die Burg gleich da */
+@media (scripting: enabled) {
+  body.sw-karte--burg:not([data-bild-da]) .sw-flaeche--burg::before { opacity: 1; }
+  body.sw-karte--burg:not([data-bild-da]) .sw-flaeche--burg::after { content: "Die Burg lädt"; position: absolute; left: 50%; top: 50%; z-index: 5; translate: -50% -50%;
+    padding: calc(12*var(--e,1px)) calc(22*var(--e,1px)); border-radius: 999px; background: var(--tafel-flaeche); border: var(--tafel-rand); box-shadow: var(--tafel-schatten);
+    color: var(--farbe-tinte); font-weight: 700; font-size: calc(18*var(--e,1px)); white-space: nowrap; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sw-flaeche--burg::before { transition: none; } }
 /* Gemalte Sachsen-Karte: Bild trägt Land, Elbe, Grenzen, Wälder und Berge;
    die Vektorfläche k-land bleibt unsichtbar als Maß für den Startausschnitt */
 .sw-karte--sachsen .sw-flaeche { background: #D3CBB5; }
 /* Ganz herausgezoomt: die gemalte Umgebung liegt unscharf hinter der Karte, damit am
    Handy hochkant über und unter dem Bild keine leere Fläche steht; Zoom und Verschieben sind an den Bildrand gebunden (karte.js grenzen) */
-.sw-karte--sachsen .sw-flaeche::before { content: ""; position: absolute; inset: calc(-40*var(--e,1px)); background: url("../bild/karte/sachsen-gemalt-2048.webp") 50% 50% / cover no-repeat;
+.sw-karte--sachsen .sw-flaeche::before { content: ""; position: absolute; inset: calc(-40*var(--e,1px)); background: url("../bild/karte/sachsen-gemalt-2048.webp") 50% 50% / cover no-repeat, var(--lqip-sachsen) 50% 50% / cover no-repeat;
   filter: blur(calc(14*var(--e,1px))) saturate(.9); opacity: .9; pointer-events: none; }
 @media (forced-colors: active) { .sw-karte--sachsen .sw-flaeche::before { display: none; } }
 .k-umland { fill: #D3CBB5; }
@@ -392,11 +418,23 @@ body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg, .sw-
 /* Handy: zweite Zeile links neben Plus und Minus (die erste Zeile ist mit Zähler und Karte/Liste voll), nur Symbol und Zahl */
 @media (max-width: 767px) { .sw-karte .sw-hud .sw-funde { position: absolute; top: calc(54*var(--e,1px)); right: calc(-58*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)) calc(4*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); }
   .sw-funde-wort { display: none; } }
+/* Sachsen-Karte: die Überschrift „Sachsen-Karte“ steht nur für Vorleseprogramme (welche Karte es ist, zeigen Bild und Leiste „Karte“). Am
+   Handy war sie schon so. */
+.sw-karte--sachsen .sw-hud .sw-titel { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Handy hochkant: keine Zoom-Spalte über der Karte (Zoomen mit zwei Fingern, Tastatur + und −;
+   alle Orte und Stationen auch in der Liste). Sachsen: die Fundstücke stehen in der Zeile des Zählers, „geschafft“ nur für
+   Vorleseprogramme. Burg: Zeile 1 Zurück, Stationen, Karte/Liste; Zeile 2 Stockwerk links, Fundstücke rechts bündig. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .sw-steuer { display: none; }
+  .sw-karte--sachsen .sw-hud .sw-funde { position: static; flex: none; }
+  .sw-karte--sachsen .sw-zaehler-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte--burg .sw-hud .sw-funde { right: calc(-114*var(--e,1px)); }
+}
 
 /* ---------- Figur der Gruppe auf der Karte: steht neben der Marke, Größe bleibt beim Zoomen gleich ---------- */
 /* Lage per left/top wie die Marken (karte-auswahl.js), Seite gegenüber dem Namensschild: links oder rechts neben der Marke
    (Füße auf Höhe des Punkts), am linken Rand mit Schild rechts unter dem Punkt */
-.sw-wir { --wb: calc(104*var(--e,1px)); position: absolute; z-index: 1; width: var(--wb); height: var(--wb); pointer-events: none;
+.sw-wir { --wb: calc(124*var(--e,1px)); position: absolute; z-index: 1; width: var(--wb); height: var(--wb); pointer-events: none;
   margin: calc(calc(4*var(--e,1px)) - var(--wb)) 0 0 calc(calc(-30*var(--e,1px)) - var(--wb)); transform-origin: calc(var(--wb) + calc(30*var(--e,1px))) calc(var(--wb) - calc(4*var(--e,1px)));
   transform: scale(calc(var(--k) / var(--s)));
   /* margin und transform-origin gleiten mit: sonst sprang die Figur beim Wechsel der Seite (links/rechts/unten) zuerst um bis zu
@@ -407,15 +445,16 @@ body.sw-js.sw-karte--burg:not([data-bild-da]) :is(.sw-pin, .sw-blase--burg, .sw-
 .sw-wir[data-seite="rechts"] { margin: calc(calc(4*var(--e,1px)) - var(--wb)) 0 0 calc(30*var(--e,1px)); transform-origin: calc(-30*var(--e,1px)) calc(var(--wb) - calc(4*var(--e,1px))); }
 .sw-wir[data-seite="unten"] { margin: calc(6*var(--e,1px)) 0 0 calc(var(--wb) / -2); transform-origin: calc(var(--wb) / 2) calc(-6*var(--e,1px)); }
 /* Über der Marke (karte-auswahl.js wählt die Seite, die keine Marke, keinen Ortsnamen und kein Schild verdeckt) */
-.sw-wir[data-seite="oben"] { margin: calc(calc(-88*var(--e,1px)) - var(--wb)) 0 0 calc(var(--wb) / -2); transform-origin: calc(var(--wb) / 2) calc(var(--wb) + calc(88*var(--e,1px))); }
+.sw-wir[data-seite="oben"] { margin: calc(calc(-96*var(--e,1px)) - var(--wb)) 0 0 calc(var(--wb) / -2); transform-origin: calc(var(--wb) / 2) calc(var(--wb) + calc(96*var(--e,1px))); }
 /* Links unter der Marke neben dem Namensschild, wenn auf engen Karten keine andere Seite frei ist */
 .sw-wir[data-seite="unten-links"] { margin: calc(8*var(--e,1px)) 0 0 calc(-1 * var(--wl, calc(60*var(--e,1px))) - var(--wb)); transform-origin: calc(var(--wb) + var(--wl, calc(60*var(--e,1px)))) calc(-8*var(--e,1px)); }
 .sw-wir[hidden] { display: none; }
-.sw-wir .fg-figur { height: 100%; filter: drop-shadow(0 calc(6*var(--e,1px)) calc(8*var(--e,1px)) rgba(20, 12, 4, .35)); }
+/* heller Rand wie bei einem Sticker: hebt das rote Fell von den roten Dächern ab (Familientest 21.12.2026: „kaum zu sehen“) */
+.sw-wir .fg-figur { height: 100%; filter: drop-shadow(calc(2*var(--e,1px)) 0 0 #fff) drop-shadow(calc(-2*var(--e,1px)) 0 0 #fff) drop-shadow(0 calc(2*var(--e,1px)) 0 #fff) drop-shadow(0 calc(-2*var(--e,1px)) 0 #fff) drop-shadow(0 calc(5*var(--e,1px)) calc(6*var(--e,1px)) rgba(20, 12, 4, .45)); }
 .sw-wir-schild { position: absolute; left: 50%; bottom: calc(-6*var(--e,1px)); transform: translateX(-50%); padding: calc(1*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(999*var(--e,1px));
   background: var(--farbe-akzent); color: var(--haupt-text); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(14*var(--e,1px)); font-weight: 800; line-height: 1.3; }
-.sw-karte--burg .sw-wir { --wb: calc(92*var(--e,1px)); }
-@media (max-width: 767px) { .sw-wir { --wb: calc(80*var(--e,1px)); } .sw-karte--burg .sw-wir { --wb: calc(72*var(--e,1px)); } }
+.sw-karte--burg .sw-wir { --wb: calc(124*var(--e,1px)); }
+@media (max-width: 767px) { .sw-wir { --wb: calc(96*var(--e,1px)); } .sw-karte--burg .sw-wir { --wb: calc(100*var(--e,1px)); } }
 /* Sehr schmale Handys: Karte eng, kleinere Figur, damit sie neben der Marke frei steht */
 @media (max-width: 359px) { .sw-wir, .sw-karte--burg .sw-wir { --wb: calc(60*var(--e,1px)); --wl: calc(88*var(--e,1px)); } .sw-wir-schild { font-size: calc(13*var(--e,1px)); padding: 0 calc(7*var(--e,1px)); } }
 [data-sicht="liste"] .sw-wir { visibility: hidden; }
@@ -426,7 +465,8 @@ html[data-einst-bewegung="ruhig"] .sw-wir { transition: none; }
 
 /* ---------- Bild in Orts- und Stationstafel ---------- */
 .sw-tafel-bild { display: block; width: calc(100% + calc(44*var(--e,1px))); max-width: none; height: calc(150*var(--e,1px)); margin: calc(-20*var(--e,1px)) calc(-22*var(--e,1px)) calc(12*var(--e,1px)); object-fit: cover;
-  border-radius: var(--tafel-radius) var(--tafel-radius) 0 0; border-bottom: calc(3*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche-2); }
+  border-radius: var(--tafel-radius) var(--tafel-radius) 0 0; border-bottom: calc(3*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche-2);
+  background-position: 50% 50%; background-size: cover; background-repeat: no-repeat; } /* winzige Fassung des Ortsbilds inline darunter */
 .sw-tafel-bild--fund { float: right; width: calc(112*var(--e,1px)); height: calc(112*var(--e,1px)); margin: 0 calc(-6*var(--e,1px)) 0 calc(10*var(--e,1px)); border: 0; border-radius: 0; background: none; object-fit: contain;
   filter: drop-shadow(0 calc(4*var(--e,1px)) calc(6*var(--e,1px)) rgba(20, 12, 4, .25)); }
 .sw-karte-tafel h2 { overflow-wrap: anywhere; }
@@ -455,14 +495,305 @@ html[data-einst-bewegung="ruhig"] .sw-wir { transition: none; }
    (Kopfleiste bzw. Menü). Am Computer rollt die Seite gar nicht; am Handy rollt sie nur bis zur Tafel unter der Karte. */
 body.sw-karte > .fuss, body.sw-station > .fuss { display: none; }
 @media (min-width: 768px) { html:has(> body.sw-karte), html:has(> body.sw-station), body.sw-karte, body.sw-station { overflow: hidden; } }
-/* Burg, alle Stationen geschafft: Bildbeitrag als eigener Knopf in der Tafel, zusätzlich zu „Noch mal spielen“ */
-.sw-finale-tafel { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(12*var(--e,1px)); margin-top: calc(10*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); }
-.sw-finale-tafel[hidden] { display: none; }
-.sw-finale-tafel p { flex: 1 1 calc(160*var(--e,1px)); margin: 0; font-size: calc(16*var(--e,1px)); line-height: 1.3; }
-.sw-seite .sw-finale-tafel .sw-finale-knopf { flex: 1 1 auto; min-height: calc(52*var(--e,1px)); border-color: var(--farbe-akzent); font-size: calc(18*var(--e,1px)); }
+/* Ortstafel: „Wir sind da“ und „Im Klassenzimmer“ stehen immer beide da (Probespiel 21.12.2026: eine Klasse im Klassenzimmer ist nicht
+   „da“); nebeneinander, wo es passt, sonst untereinander, kein Wort bricht um */
+[data-ortkarte] .sw-lang { display: none; }
+.sw-seite [data-ortkarte] .sw-knoepfe { flex-wrap: wrap; }
+.sw-seite [data-ortkarte] .sw-knoepfe .haupt { flex: 3 1 auto; white-space: nowrap; }
+.sw-seite [data-ortkarte] .sw-knoepfe .neben { flex: 1 1 auto; white-space: nowrap; }
 @media (max-width: 767px) {
-  .sw-finale-lang { display: none; }
-  .sw-finale-tafel { flex-wrap: nowrap; margin-top: calc(8*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(8*var(--e,1px)); }
-  .sw-finale-tafel p { flex: 0 1 calc(110*var(--e,1px)); font-size: calc(14*var(--e,1px)); }
-  .sw-seite .sw-finale-tafel .sw-finale-knopf { min-height: calc(48*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+  .sw-seite [data-ortkarte] .sw-knoepfe .haupt { padding: 0 calc(8*var(--e,1px)); font-size: calc(19*var(--e,1px)); }
+  .sw-seite [data-ortkarte] .sw-knoepfe .neben { padding: 0 calc(8*var(--e,1px)); }
+  .sw-seite [data-ortkarte] .sw-knoepfe [data-ersatz-symbol] { display: none; }
+}
+/* Computer: beide Wege nebeneinander und Band knapper, damit die Tafel nie über den Knopf „Ganz Sachsen zeigen“ wächst; mit „Mehr“ rollt sie in sich */
+@media (min-width: 768px) and (min-height: 501px) {
+  .sw-seite [data-ortkarte] .sw-knoepfe .haupt { padding: 0 calc(12*var(--e,1px)); font-size: calc(20*var(--e,1px)); }
+  .sw-seite [data-ortkarte] .sw-knoepfe .neben { min-height: calc(60*var(--e,1px)); padding: 0 calc(10*var(--e,1px)); font-size: calc(15*var(--e,1px)); }
+  .sw-seite [data-ortkarte] .sw-knoepfe [data-ersatz-symbol] { display: none; }
+  .sw-karte .sw-karte-tafel .sw-finale-tafel { margin-top: calc(8*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(5*var(--e,1px)); }
+  .sw-karte .sw-karte-tafel .sw-finale-tafel p { line-height: 1.28; }
+  .sw-karte .sw-karte-tafel .sw-finale-tafel .sw-finale-knopf { min-height: calc(44*var(--e,1px)); }
+}
+/* Tablet hoch: flacheres Ortsbild, damit „Bild bauen“ ohne Rollen zu sehen ist */
+@media (min-width: 768px) and (orientation: portrait) { [data-ortkarte] .sw-tafel-bild { height: calc(96*var(--e,1px)); } }
+@media (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  .sw-karte:not([data-sicht="liste"]) .sw-seite:has([data-ortkarte][data-offen]:not([hidden])) { max-height: calc(100% - calc(366*var(--e,1px))); scroll-padding-bottom: calc(84*var(--e,1px)); }
+  [data-ortkarte][data-offen] .sw-knoepfe { position: sticky; bottom: 0; z-index: 3; margin-inline: calc(-22*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(22*var(--e,1px)) calc(12*var(--e,1px)); background: var(--farbe-flaeche); }
+}
+/* Handy hoch, „Mehr“ offen: die beiden Wege zum Spielen bleiben unten in der Tafel stehen, die Angaben rollen darüber */
+@media (min-width: 360px) and (max-width: 767px) and (min-height: 700px) {
+  [data-ortkarte][data-offen] .sw-knoepfe { position: sticky; bottom: 0; z-index: 3; margin-inline: calc(-14*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(14*var(--e,1px)) calc(10*var(--e,1px)); background: var(--farbe-flaeche); }
+  .sw-seite:has([data-ortkarte][data-offen]:not([hidden])) { scroll-padding-bottom: calc(84*var(--e,1px)); }
+}
+/* Fertig-Band (Burg, Ortstafel, Listen): sagt, was das Bild ist und wozu, darunter der ruhige Knopf „Bild bauen“; der gelbe Hauptknopf
+   bleibt das Spielen */
+.sw-finale-tafel { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(12*var(--e,1px)); margin-top: calc(12*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); border-color: var(--farbe-akzent); }
+.sw-finale-tafel[hidden], .sw-lohn-satz[hidden] { display: none; }
+.sw-finale-tafel p { flex: 1 1 100%; margin: 0; font-size: calc(16*var(--e,1px)); line-height: 1.35; }
+.sw-seite .sw-finale-tafel .sw-finale-knopf { flex: 1 1 auto; min-height: calc(48*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
+@media (max-width: 767px) {
+  .sw-finale-tafel { margin-top: calc(10*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .sw-finale-tafel p { font-size: calc(15*var(--e,1px)); line-height: 1.3; }
+}
+/* Burg am Handy: Band ohne Rahmen und knapper, damit die gewählte Station über der Tafel sichtbar bleibt */
+@media (max-width: 767px) {
+  .sw-karte--burg .sw-karte-tafel .sw-finale-tafel { margin-top: calc(12*var(--e,1px)); padding: 0; border: 0; gap: calc(5*var(--e,1px)); }
+  .sw-karte--burg .sw-karte-tafel .sw-finale-tafel p { line-height: 1.25; }
+  .sw-karte--burg .sw-karte-tafel .sw-finale-tafel .sw-finale-knopf { min-height: calc(44*var(--e,1px)); }
+  .sw-karte--burg .sw-karte-tafel:has(.sw-finale-tafel:not([hidden])) .sw-blaettern { margin-top: calc(6*var(--e,1px)); }
+}
+/* Fundstücke eines Orts in der Ortstafel: Bilder in einer Reihe, gefundene mit grünem Haken; „Mehr“ zeigt Name und Station */
+.sw-fundreihe { list-style: none; margin: calc(8*var(--e,1px)) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(8*var(--e,1px)); }
+.sw-fundreihe li { display: flex; align-items: center; gap: calc(10*var(--e,1px)); min-width: 0; }
+.sw-fundreihe-bild { position: relative; flex: none; display: grid; place-items: center; width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); border-radius: calc(12*var(--e,1px)); border: calc(2*var(--e,1px)) dashed color-mix(in oklab, var(--farbe-tinte) 60%, transparent); }
+.sw-fundreihe-bild img { width: 84%; height: 84%; object-fit: contain; }
+.sw-fundreihe [data-gefunden="nein"] img { filter: grayscale(1); opacity: .55; }
+.sw-fundreihe [data-gefunden="ja"] .sw-fundreihe-bild { border: calc(2*var(--e,1px)) solid var(--farbe-gruen); background: var(--farbe-flaeche); }
+.sw-fundreihe [data-gefunden="ja"] .sw-fundreihe-bild::after { content: ""; position: absolute; right: calc(-6*var(--e,1px)); top: calc(-6*var(--e,1px)); width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); border-radius: 50%;
+  background: var(--farbe-gruen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 80% no-repeat; }
+.sw-fundreihe-wort { display: grid; font-size: calc(15*var(--e,1px)); line-height: 1.25; }
+.sw-karte-tafel:not([data-offen]) .sw-fundreihe-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sw-karte-tafel[data-offen] .sw-fundreihe { display: grid; grid-template-columns: 1fr 1fr; }
+.sw-karte-tafel:not([data-offen]) .sw-ausbau { display: none; }
+.sw-liste .sw-listen-fund { font-weight: var(--schrift-text-gewicht-stark); }
+@media (max-width: 359px) { .sw-karte-tafel[data-offen] .sw-fundreihe { grid-template-columns: 1fr; } }
+@media (orientation: landscape) and (max-height: 500px) { .sw-fundreihe-bild { width: 40px; height: 40px; } .sw-fundreihe { margin-top: 6px; } .sw-karte .sw-lohn-satz { margin: 6px 0 0; font-size: 15px; line-height: 1.3; } }
+@media (forced-colors: active) { .sw-fundreihe-bild { forced-color-adjust: none; } }
+
+/* Handy quer: Band ohne Rahmen, Satz über dem Knopf; ist der Ort fertig, stehen die Fundstücke hinter „Mehr“, damit „Bild bauen“ sichtbar ist */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sw-karte .sw-finale-tafel { flex-wrap: wrap; margin-top: 10px; padding: 0; border: 0; gap: 4px; }
+  .sw-karte .sw-finale-tafel p { flex: 1 1 100%; font-size: 14px; line-height: 1.25; }
+  .sw-karte .sw-seite .sw-finale-tafel .sw-finale-knopf { min-height: 44px; }
+  .sw-karte-tafel:not([data-offen]):has([data-bauen]:not([hidden])) .sw-fundreihe { display: none; }
+  .sw-seite [data-ortkarte] .sw-knoepfe { gap: 6px; margin-top: 8px; }
+  .sw-seite [data-ortkarte] .sw-knoepfe .haupt { min-height: 48px; padding: 0 6px; font-size: 17px; }
+  .sw-seite [data-ortkarte] .sw-knoepfe .neben { min-height: 48px; padding: 0 6px; font-size: 14px; }
+  .sw-seite [data-ortkarte] .sw-knoepfe [data-ersatz-symbol] { display: none; }
+}
+/* Menü der Station: welches Fundstück es hier gibt und wofür */
+.sw-menue-lohn { display: flex; align-items: center; gap: calc(10*var(--e,1px)); margin: calc(4*var(--e,1px)) 0 calc(10*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.35; }
+.sw-menue-lohn img { flex: none; width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); object-fit: contain; }
+
+/* ---------- Leben in der gemalten Welt: Wolkenschatten, Glitzern auf der Elbe, Vogelschwarm (Lagen: _quelle/spielwelt/bauteile.mjs) ----------
+   Ruhiger Grund statt Effekt: lange Wege, schwache Deckung, nur transform und opacity. Ohne Bewegung (Gerät oder Einstellung „Weniger
+   Bewegung“) und in der Liste fällt die Ebene ganz weg. Maße im Inhaltsmaß der Ebene, sie wachsen mit dem Bild. */
+.sw-leben { display: none; position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.sw-leben > * { position: absolute; }
+.sw-wolkenschatten { left: 0; top: 0; width: 460px; height: 230px; opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 230'%3E%3Cfilter id='w' x='-10%25' y='-15%25' width='120%25' height='130%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath filter='url(%23w)' fill='%231c2f33' d='M62 176q-38-2-38-30t36-32q4-38 48-40 22-40 72-34 46 4 58 40 22-14 50-4 24 10 24 32 46-8 88 10 34 18 24 38-10 20-48 20z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.sw-glitzer { width: 24px; height: 24px; margin: -12px 0 0 -12px; opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 1q1.4 9.600 11 11-9.600 1.400-11 11-1.400-9.600-11-11 9.600-1.400 11-11z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.sw-schwarm { left: 0; top: 0; width: 110px; height: 60px; opacity: 0; }
+.sw-schwarm i { position: absolute; width: 34px; height: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath fill='%232b1d14' d='M1 17Q13 1 26 13 39 1 51 17 39 9 28 19q-2 2-4 0Q13 9 1 17z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.sw-schwarm i:nth-child(1) { left: 56px; top: 14px; }
+.sw-schwarm i:nth-child(2) { left: 22px; top: 2px; scale: .82; }
+.sw-schwarm i:nth-child(3) { left: 8px; top: 32px; scale: .72; }
+/* Burg: das Bild ist viermal so groß gemalt */
+.sw-leben--burg .sw-wolkenschatten { width: 1750px; height: 880px; }
+.sw-leben--burg .sw-glitzer { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
+.sw-leben--burg .sw-schwarm { width: 370px; height: 210px; }
+.sw-leben--burg .sw-schwarm i { width: 124px; height: 62px; }
+.sw-leben--burg .sw-schwarm i:nth-child(1) { left: 196px; top: 50px; }
+.sw-leben--burg .sw-schwarm i:nth-child(2) { left: 78px; top: 6px; }
+.sw-leben--burg .sw-schwarm i:nth-child(3) { left: 26px; top: 112px; }
+/* Die Endlos-Bewegung (Wolkenschatten 64 s, Elbglitzern 5,5 s, Vogelschwarm 34 s) ist seit 20.12.2026 aus: Übergänge höchstens
+   300 ms, keine Endlos-Animation; die Ebene bleibt im Bauteil, steht aber nie sichtbar. */
+
+/* ---------- Hasels Satz zum neuen Fundstück (karte-auswahl.js fundZeigen): nur beim Zurückkommen aus einer Station ----------
+   Eine Form überall: Hasels Kopf, Satz, Vorlesen. Burg am Computer und am Handy quer links unten auf dem Hang, sonst über der Tafel */
+.sw-fund .sw-blase--fund { position: relative; display: flex; align-items: center; gap: calc(10*var(--e,1px)); padding: calc(7*var(--e,1px)) calc(9*var(--e,1px)); border-radius: calc(18*var(--e,1px)); }
+.sw-fund .sw-blase--fund::after { display: none; }
+.sw-fund-kopf { flex: none; width: calc(46*var(--e,1px)); height: calc(46*var(--e,1px)); border-radius: 50%; border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--bild-figur) 79% 18% / 260% auto no-repeat, var(--farbe-flaeche-2); }
+.sw-fund p { flex: 1 1 auto; margin: 0; padding: 0; font-size: calc(16*var(--e,1px)); line-height: 1.3; }
+.sw-fund .sw-vorlesen { position: static; }
+.sw-seite > .sw-fund { margin-bottom: calc(8*var(--e,1px)); }
+.sw-buehne > .sw-fund { position: absolute; z-index: 13; left: calc(var(--schiene-b) + calc(16*var(--e,1px))); bottom: calc(18*var(--e,1px)); width: calc(370*var(--e,1px)); }
+[data-sicht="liste"] .sw-fund { display: none; }
+/* derselbe Satz in der Belohnungstafel der Station */
+.sw-belohnung .sw-wozu { display: flex; align-items: center; justify-content: center; gap: calc(10*var(--e,1px)); text-align: left; }
+.sw-belohnung .sw-fund-kopf { border-color: var(--farbe-akzent-hell); }
+/* Handy quer: kleinere Schrift, die Knöpfe stehen immer unten in der Tafel, der Text rollt darüber */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sw-station .sw-belohnung { padding: 12px 14px 0; }
+  .sw-station .sw-belohnung h2 { font-size: 22px; margin-top: 2px; }
+  .sw-station .sw-belohnung p { font-size: 15px; line-height: 1.3; margin-top: 6px; }
+  .sw-station .sw-belohnung .sw-fund-kopf { width: 36px; height: 36px; }
+  .sw-station .sw-belohnung .sw-finale-rest { display: none; } /* steht schon auf der Burg („4/5 Stationen“) */
+  .sw-station .sw-belohnung .sw-knoepfe { position: sticky; bottom: 0; max-height: calc(100dvh - 40px); overflow: auto; margin: 8px -5px 0; padding: 6px 5px 10px; gap: 6px; background: var(--farbe-tinte); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .sw-buehne > .sw-fund { left: calc(var(--schiene-b) + 56px); right: calc(min(330px, 42vw) + 30px); bottom: 10px; width: auto; }
+  .sw-buehne > .sw-fund .sw-fund-kopf { display: none; }
+  .sw-buehne > .sw-fund .sw-blase--fund { padding: 4px 6px 4px 12px; }
+  .sw-fund p { font-size: 15px; line-height: 1.25; }
+  .sw-fund .sw-vorlesen { width: 44px; height: 44px; }
+}
+/* Sachsen-Karte am Computer: Hasel und ihre Blase stehen schon da und tragen den Satz selbst */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) { .sw-fund--karte { display: none; } }
+@media print { .sw-leben, .sw-fund { display: none !important; } }
+/* 320 px: der Zähler steht frei neben Karte/Liste */
+@media (max-width: 359px) { .sw-karte--sachsen .sw-zaehler { padding-inline: calc(8*var(--e,1px)); font-size: calc(14*var(--e,1px)); letter-spacing: -.01em; } }
+
+/* Automatische Prüfung 21.12.2026 (2.4.7): Burgbild und Pins liegen über dem Rand der Kartenfläche, der Fokusring steht darum als oberste Schicht darüber */
+.sw-flaeche:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; left: 0; top: 0; translate: none;
+  box-shadow: inset 0 0 0 calc(3*var(--e,1px)) var(--fokus), inset 0 0 0 calc(10*var(--e,1px)) var(--fokus-hof); background: none; }
+/* Größere Textabstände (WCAG 1.4.12, 21.12.2026): „Quest-Ort“ und Spielstand brechen in sich um, „Mehr“ bleibt ganz in der Tafel */
+.sw-karte-tafel .sw-tafel-kopf .kicker { overflow-wrap: anywhere; }
+.sw-karte-tafel .sw-tafel-kopf .sw-lohn { flex: 0 1 auto; min-width: 0; }
+/* Quellenzeile als „i“-Knopf, wenn die Ortstafel bei größeren Textabständen über sie wächst (kopfmass.js, WCAG 1.4.12) */
+.sw-karte .sw-vermerk.sw-vermerk--knopf { left: auto; }
+.sw-vermerk--knopf .sw-vermerk-text { display: none; }
+.sw-vermerk--knopf .sw-vermerk-i { display: block; position: relative; }
+.sw-vermerk--knopf .sw-vermerk-i > summary { list-style: none; position: relative; isolation: isolate; display: grid; place-items: center; width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); cursor: pointer; font-family: var(--schrift-anzeige); font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte); }
+.sw-vermerk--knopf .sw-vermerk-i > summary::-webkit-details-marker { display: none; }
+.sw-vermerk--knopf .sw-vermerk-i > summary::before { content: ""; position: absolute; z-index: -1; inset: calc(8*var(--e,1px)); border-radius: 50%; background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
+.sw-vermerk--knopf .sw-vermerk-i[open] > p { position: absolute; right: 0; bottom: calc(48*var(--e,1px)); width: max-content; max-width: min(calc(300*var(--e,1px)), 40vw); padding: calc(8*var(--e,1px)) calc(12*var(--e,1px));
+  border-radius: calc(10*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); }
+/* Größere Textabstände (WCAG 1.4.12): reicht die Zeile nicht, bricht „Mehr“ in die nächste Zeile; ohne Textabstände bleibt sie eine Zeile */
+.sw-karte-tafel .sw-tafel-kopf { flex-wrap: wrap; }
+
+/* ---------- Zähler als Knopf, Ziel über der Liste, Auftrag „So geht’s“ (Familientest 21.12.2026) ---------- */
+button.sw-zaehler { font: inherit; font-weight: var(--schrift-text-gewicht-stark); text-align: left; cursor: pointer; }
+.sw-ziel { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(12*var(--e,1px)); margin: calc(6*var(--e,1px)) 0 calc(4*var(--e,1px)); }
+.sw-ziel .sw-liste-satz { flex: 1 1 calc(200*var(--e,1px)); margin: 0; }
+.sw-auftrag { width: min(calc(560*var(--e,1px)), calc(100vw - calc(20*var(--e,1px)))); max-height: calc(100dvh - calc(20*var(--e,1px))); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: var(--tafel-rand); border-radius: var(--tafel-radius); background: var(--tafel-flaeche); color: var(--farbe-tinte); box-shadow: var(--tafel-schatten); }
+.sw-auftrag::backdrop { background: rgba(10, 8, 12, .62); }
+.sw-auftrag-innen { padding: calc(18*var(--e,1px)); }
+.sw-auftrag-kopf { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(12*var(--e,1px)); }
+.sw-auftrag-kopf .sw-fund-kopf { width: calc(72*var(--e,1px)); height: calc(72*var(--e,1px)); }
+.sw-auftrag h2 { hyphens: manual; text-wrap: balance; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(28*var(--e,1px)); line-height: 1.1; }
+@media (max-width: 379px) { .sw-auftrag h2 { font-size: calc(23*var(--e,1px)); } .sw-auftrag-kopf .sw-fund-kopf { width: calc(56*var(--e,1px)); height: calc(56*var(--e,1px)); } }
+.sw-auftrag h2:is(:focus, :focus-visible) { outline: none; box-shadow: none; } /* Startpunkt für Vorleseprogramme, kein Bedienelement */
+.sw-auftrag .sw-schritt-bild { grid-row: auto; }
+.sw-auftrag-satz { margin-top: calc(10*var(--e,1px)); font-size: calc(18*var(--e,1px)); line-height: 1.4; }
+.sw-auftrag-schritte { list-style: none; margin: calc(12*var(--e,1px)) 0 0; padding: 0; display: grid; gap: calc(12*var(--e,1px)); }
+.sw-auftrag-schritte li { display: grid; grid-template-columns: auto 1fr; gap: calc(12*var(--e,1px)); align-items: start; }
+.sw-auftrag-schritte h3 { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(19*var(--e,1px)); line-height: 1.2; }
+.sw-auftrag-schritte p { font-size: calc(17*var(--e,1px)); line-height: 1.4; }
+.sw-auftrag-beispiel { margin-top: calc(14*var(--e,1px)); padding: calc(12*var(--e,1px)); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte); border-radius: calc(12*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.4; }
+.sw-auftrag-beispiel .neben { margin-top: calc(10*var(--e,1px)); }
+.sw-auftrag-knoepfe { position: sticky; bottom: 0; max-height: 50dvh; margin: calc(8*var(--e,1px)) calc(-18*var(--e,1px)) calc(-18*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(18*var(--e,1px)) calc(16*var(--e,1px)); display: grid; background: var(--farbe-flaeche); }
+@media (min-width: 768px) { .sw-auftrag-innen { padding: calc(26*var(--e,1px)); } .sw-auftrag-knoepfe { margin: calc(8*var(--e,1px)) calc(-26*var(--e,1px)) calc(-26*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(26*var(--e,1px)) calc(22*var(--e,1px)); } }
+@media print { .sw-auftrag, .sw-ziel button { display: none !important; } }
+/* Handy: Kasten der Beispielklasse mit „Ganz neu anfangen“ ganz über dem festen Knopf */
+@media (max-width: 767px) { .sw-auftrag-innen { padding-top: calc(12*var(--e,1px)); } .sw-auftrag-satz { margin-top: calc(6*var(--e,1px)); } .sw-auftrag-schritte { margin-top: calc(8*var(--e,1px)); gap: calc(7*var(--e,1px)); } .sw-auftrag-schritte p { line-height: 1.32; } .sw-auftrag-beispiel { margin-top: calc(10*var(--e,1px)); padding: calc(9*var(--e,1px)) calc(12*var(--e,1px)); line-height: 1.32; } }
+/* Satz unter dem Stationsnamen */
+.sw-lohn-satz { margin: calc(4*var(--e,1px)) 0 0; font-size: calc(16*var(--e,1px)); line-height: 1.35; }
+@media (max-width: 767px) { .sw-lohn-satz { margin: calc(10*var(--e,1px)) 0 calc(8*var(--e,1px)); } }
+/* „Mehr/Weniger“ bleibt in der Kopfzeile: lange Fundstücknamen brechen im Schild um, statt den Knopf unter das Fundstück zu schieben */
+.sw-karte-tafel .sw-tafel-kopf .sw-lohn { flex: 1 1 calc(90*var(--e,1px)); max-width: max-content; }
+.sw-karte-tafel .sw-tafel-kopf .sw-mehr { position: relative; z-index: 2; }
+/* Handy: „i“ der Bildquelle nur neben der eingeklappten Tafel, sonst lag es über Knöpfen der Liste und der aufgeklappten Tafel */
+@media (max-width: 767px) { body.sw-karte[data-sicht="liste"] .sw-vermerk, body.sw-karte:has(.sw-karte-tafel:not([hidden]) .sw-mehr[aria-expanded="true"]) .sw-vermerk { display: none; } }
+
+/* ---------- Durchsicht 22.12.2026: Tafelkopf, „Mehr“, Liste, Rand, große Schrift ---------- */
+/* Computer und Tablet: Stationsnummer, Fundstück und „Mehr“ in einer Zeile; der Teil der Burg steht im Weg zum Ziel und bleibt
+   für Vorleseprogramme. Mit größeren Textabständen (WCAG 1.4.12) bricht die Zeile weiter um */
+@media (min-width: 768px) and (min-height: 501px) {
+  .sw-karte-tafel .sw-tafel-kopf { gap: calc(6*var(--e,1px)); }
+  .sw-karte-tafel .sw-tafel-kopf .sw-kicker-teil { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte-tafel .sw-tafel-kopf .kicker { flex: 0 1 auto; }
+  .sw-karte-tafel .sw-tafel-kopf .sw-lohn { flex: 0 0 auto; max-width: 100%; font-size: calc(14*var(--e,1px)); }
+  .sw-seite [data-stationskarte] .sw-knoepfe { flex-wrap: wrap; }
+  .sw-seite [data-stationskarte] .sw-knoepfe .haupt { flex: 2 1 auto; white-space: nowrap; }
+}
+/* 320 px: „Mehr“ bleibt in der Kopfzeile statt auf dem Ortsbild (große Schrift am Handy: unten); „Quest-Ort“ bleibt für Vorleseprogramme */
+@media (max-width: 359px) {
+  .sw-karte-tafel .sw-tafel-kopf { gap: calc(6*var(--e,1px)); }
+  [data-ortkarte] .sw-tafel-kopf .kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sw-karte--burg .sw-zaehler { padding-inline: calc(8*var(--e,1px)); font-size: calc(14*var(--e,1px)); letter-spacing: -.01em; }
+}
+/* „Mehr“ offen: keine Führungslinie quer über die Marken, am Handy keine halben Stadtnamen im schmalen Kartenrest */
+.sw-karte--sachsen:has(.sw-karte-tafel[data-offen]:not([hidden])) .sw-ort[data-ausweich]::after { display: none; }
+@media (max-width: 767px) { .sw-karte--sachsen:has(.sw-karte-tafel[data-offen]:not([hidden])) .k-stadt { visibility: hidden; } }
+/* „Mehr“ offen: Orts- und Stationstafel rollen in sich, die Wege zum Spielen bleiben unten stehen, der Text läuft weich darunter weg */
+@media (min-width: 768px) and (min-height: 501px) {
+  .sw-seite .sw-karte-tafel[data-offen] .sw-knoepfe { position: sticky; bottom: 0; z-index: 3; margin: calc(26*var(--e,1px)) calc(-22*var(--e,1px)) 0; padding: calc(4*var(--e,1px)) calc(22*var(--e,1px)) calc(14*var(--e,1px)); background: var(--farbe-flaeche); }
+  .sw-seite:has(.sw-karte-tafel[data-offen]:not([hidden])) { scroll-padding-bottom: calc(160*var(--e,1px)); }
+}
+@media (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  .sw-karte:not([data-sicht="liste"]) .sw-seite:has([data-stationskarte][data-offen]:not([hidden])) { max-height: calc(100% - calc(366*var(--e,1px))); }
+}
+@media (min-width: 360px) and (max-width: 767px) and (min-height: 700px) {
+  .sw-seite .sw-karte-tafel[data-offen] .sw-knoepfe { position: sticky; bottom: 0; z-index: 3; margin: calc(26*var(--e,1px)) calc(-14*var(--e,1px)) 0; padding: calc(4*var(--e,1px)) calc(14*var(--e,1px)) calc(12*var(--e,1px)); background: var(--farbe-flaeche); }
+}
+@media (min-width: 360px) and (min-height: 700px), (min-width: 768px) and (min-height: 501px) {
+  .sw-karte-tafel[data-offen] .sw-knoepfe::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(26*var(--e,1px)); pointer-events: none;
+    background: linear-gradient(to top, var(--farbe-flaeche), color-mix(in srgb, var(--farbe-flaeche) 0%, transparent)); }
+  /* Rollende Tafel und Liste behalten unten ihren Rand, auch wenn der eigene Rand weggerollt ist */
+  .sw-seite::after { content: ""; display: block; position: sticky; bottom: 0; z-index: 4; box-sizing: border-box; height: var(--tafel-radius); margin-top: calc(-1 * var(--tafel-radius)); pointer-events: none;
+    border: var(--tafel-rand); border-top: 0; border-radius: 0 0 var(--tafel-radius) var(--tafel-radius); }
+}
+@media print { .sw-seite::after, .sw-karte-tafel .sw-knoepfe::before { display: none; } }
+/* Liste: beide Wege gleich breit, nebeneinander nur, wo beide ganz hineinpassen; die Tafel steht immer unter der Anzeigeleiste */
+.sw-listen-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300*var(--e,1px))), 1fr)); gap: calc(14*var(--e,1px)) calc(12*var(--e,1px)); margin-top: calc(6*var(--e,1px)); }
+@media (min-width: 768px) and (min-height: 501px) { body.sw-karte[data-sicht="liste"] .sw-seite { top: max(calc(var(--kopf-u, calc(80*var(--e,1px))) + calc(80*var(--e,1px))), calc(var(--hud-u, 0px) + calc(12*var(--e,1px)))); } }
+/* Kleine Handys: „bottom“ der Sachsen-Tafel (dort fließt sie im Seitenlauf) schob die Liste 118 px hoch über Zähler und Umschalter, man
+   kam nicht zur Karte zurück; die Kopfleiste steht im Seitenlauf und zählt darum nicht noch einmal mit */
+@media (max-width: 359px), (max-width: 767px) and (max-height: 699px) {
+  body.sw-karte[data-sicht="liste"] .sw-seite { bottom: auto; margin-top: calc(58*var(--e,1px)); }
+}
+/* Fundstücke der zweiten Zeile lägen unter der Liste (Sammlung steht in der Leiste unten) */
+@media (max-width: 767px) { .sw-karte--burg[data-sicht="liste"] .sw-funde { visibility: hidden; } }
+@media (max-width: 359px) { .sw-karte[data-sicht="liste"] .sw-funde { visibility: hidden; } }
+/* Liste offen: keine halben Ländernamen neben der Tafel („N“ von POLEN) */
+[data-sicht="liste"] .k-nachbar { visibility: hidden; }
+/* „Im Klassenzimmer spielen“: ein Leerzeichen, nicht Leerzeichen und Knopfabstand */
+.neben > .sw-lang { margin-left: calc(-8*var(--e,1px)); }
+/* Verbindungszeichen dunkel auf dem hellen Himmel und der hellen Karte */
+.sw-karte .kopf .plakette:not([data-verbindung="aus"]) svg.i { color: var(--farbe-tinte); }
+/* Tablet hoch: „i“ der Bildquelle unter der Tafel statt halb hinter der Leiste (kopfmass.js setzt right) */
+@media (min-width: 768px) and (orientation: portrait) { .sw-karte .sw-vermerk.sw-vermerk--knopf { right: calc(24*var(--e,1px)) !important; bottom: calc(-2*var(--e,1px)); z-index: 15; } }
+
+/* Schriftgröße „Groß“ und „Sehr groß“ (einstellungen.css: main { zoom }): Tafeln, Zähler und Knöpfe wachsen, die Karte selbst nicht, sonst
+   liegen Marken und Zoomknöpfe unter der Tafel. Kopf, Leiste und Anzeigen sind in Bildschirm-px gemessen und werden zurückgerechnet */
+.sw-karte { --kopf-roh: var(--kopf-u); --hud-roh: var(--hud-u); --schiene-roh: var(--schiene-b); --leiste-roh: var(--leiste-h); }
+html[data-einst-schrift="gross"] .sw-karte main { --lupe: 1.125; }
+html[data-einst-schrift="sehr-gross"] .sw-karte main { --lupe: 1.25; }
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-karte main { --kopf-u: calc(var(--kopf-roh) / var(--lupe)); --hud-u: calc(var(--hud-roh) / var(--lupe)); --schiene-b: calc(var(--schiene-roh) / var(--lupe)); --leiste-h: calc(var(--leiste-roh) / var(--lupe)); }
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-karte .sw-flaeche { --kopf-u: var(--kopf-roh); --schiene-b: var(--schiene-roh); --leiste-h: var(--leiste-roh); }
+html[data-einst-schrift="gross"] .sw-karte .sw-flaeche { zoom: .88889; }
+html[data-einst-schrift="sehr-gross"] .sw-karte .sw-flaeche { zoom: .8; }
+@media (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  /* Zoomknöpfe links neben der größeren Tafel */
+  html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-karte .sw-steuer { right: calc(460*var(--e,1px)); }
+}
+@media (max-width: 767px) {
+  html[data-einst-schrift="sehr-gross"] .sw-karte-tafel .sw-tafel-kopf { gap: calc(6*var(--e,1px)); }
+  html[data-einst-schrift="sehr-gross"] [data-ortkarte] .sw-tafel-kopf .kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html[data-einst-schrift="sehr-gross"] .sw-karte-tafel:not([data-offen]) .sw-fundreihe,
+  html[data-einst-schrift="sehr-gross"] .sw-seite > .sw-fund:not([hidden]) ~ .sw-karte-tafel:not([data-offen]) .sw-lohn-satz { display: none; }
+  html[data-einst-schrift="sehr-gross"] .sw-karte-tafel[data-offen] .sw-fundreihe { grid-template-columns: 1fr; }
+  /* Zähler, Fundstücke, Umschalter und Stockwerk behalten ihr Maß, sonst brechen sie um und liegen auf den Ortsnamen */
+  html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-karte :is(.sw-hud, .sw-umschalter, .sw-geschosse, .sw-geschoss-wahl) { --kopf-u: var(--kopf-roh); }
+  html[data-einst-schrift="gross"] .sw-karte :is(.sw-hud, .sw-umschalter, .sw-geschosse, .sw-geschoss-wahl) { zoom: .88889; }
+  html[data-einst-schrift="sehr-gross"] .sw-karte :is(.sw-hud, .sw-umschalter, .sw-geschosse, .sw-geschoss-wahl) { zoom: .8; }
+  html[data-einst-schrift="sehr-gross"] .sw-seite [data-ortkarte] .sw-knoepfe { gap: calc(12*var(--e,1px)) calc(6*var(--e,1px)); }
+  html[data-einst-schrift="sehr-gross"] .sw-seite [data-ortkarte] .sw-knoepfe .haupt { padding: 0 calc(6*var(--e,1px)); font-size: calc(17*var(--e,1px)); }
+  html[data-einst-schrift="sehr-gross"] .sw-seite [data-ortkarte] .sw-knoepfe .neben { padding: 0 calc(5*var(--e,1px)); font-size: calc(14*var(--e,1px)); }
+}
+/* „Ihr“-Figur am Rand halten (karte.js figurHalten setzt --wr in Bildschirm-px) */
+.sw-wir { translate: calc((var(--wx, 0px) + var(--wr, 0px)) / var(--s, 1)) calc(var(--wy, 0px) / var(--s, 1)); }
+/* „Wo seid ihr gerade?“ als eigene Zeile über den beiden Wegen, „Wir sind da“ und „Im Klassenzimmer“ stehen darunter nebeneinander */
+.sw-seite .sw-knoepfe .sw-wo { flex: 1 1 100%; margin: 0; font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.2; }
+/* Handy, Station mit „Mehr“: beide Wege nebeneinander in einer Zeile, kein Umbruch im Knopf */
+@media (max-width: 767px) {
+  .sw-seite [data-stationskarte] .sw-knoepfe { flex-wrap: wrap; }
+  .sw-seite [data-stationskarte] .sw-knoepfe :is(.haupt, .neben) { white-space: nowrap; padding: 0 calc(8*var(--e,1px)); }
+  .sw-seite [data-stationskarte] .sw-knoepfe .neben { flex: 1 1 auto; }
+  .sw-seite [data-stationskarte][data-offen] .sw-knoepfe .haupt { font-size: calc(18*var(--e,1px)); }
+  .sw-seite [data-stationskarte] .sw-knoepfe [data-ersatz-symbol] { display: none; }
+}
+/* Handy, „Sehr groß“ (svh wächst mit der Lupe): die Tafel endet unter Zähler, Fundstücken und Umschalter und rollt in sich */
+@media (min-width: 360px) and (max-width: 767px) and (min-height: 700px) { html[data-einst-schrift="sehr-gross"] .sw-karte:not([data-sicht="liste"]) .sw-seite { max-height: 47svh; } }
+@media (max-width: 767px) {
+  /* „Sehr groß“: ohne Haken passen beide Wege nebeneinander, die Karte darüber bleibt frei */
+  html[data-einst-schrift="sehr-gross"] .sw-seite [data-ortkarte] .sw-knoepfe .haupt svg.i { display: none; }
+}
+/* „Mehr“ offen am Handy: im schmalen Kartenrest keine halbe Figur und kein halbes Namensschild hinter der Tafel */
+@media (min-width: 360px) and (max-width: 767px) and (min-height: 700px) {
+  body.sw-karte:has(.sw-karte-tafel[data-offen]:not([hidden])) :is(.sw-wir, .sw-pin .sw-schild) { visibility: hidden; }
 }

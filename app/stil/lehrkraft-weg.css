@@ -1,61 +1,133 @@
-/* klasseSachsen · Für Lehrkräfte: roter Faden oben auf jeder Lehrkraft-Seite.
-   Vier nummerierte Schritte, der Schritt dieser Seite hervorgehoben (aria-current="step"); die Schritt-Links sind Nebenaktionen,
-   die Hauptaktion bleibt im Seitenkopf. Nur Werte aus erscheinungsbild.css und verwaltung.css. */
-.lk-weg { margin: 24px 0 32px; padding: 20px; border-radius: var(--vw-radius); background: var(--arbeit-flaeche);
-  border: 1px solid var(--arbeit-linie); box-shadow: var(--vw-schatten); }
-.lk-weg-kopf { display: grid; gap: 6px; margin-bottom: 16px; }
-.lk-weg-kopf .vw-h2 { margin: 0; font-size: 22px; }
-.lk-weg-kopf .vw-leise { max-width: 62em; }
-.lk-weg-schritte { display: grid; gap: 8px; counter-reset: none; }
-.lk-schritt { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px;
-  border-radius: 14px; border: 2px solid transparent; align-content: start; }
-.lk-schritt[aria-current="step"] { border-color: var(--farbe-tinte); background: color-mix(in srgb, var(--farbe-akzent) 22%, #fff); }
-.lk-nr { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--farbe-tinte);
-  font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: 18px; background: #fff; }
+/* klasseSachsen · Für Lehrkräfte: vier Schritte als eine Zeile, Zeitwahl darunter, Lernziele.
+   Alle Maße über --e (rahmen.css), damit die Teile am großen Bildschirm mitwachsen. Nur Werte aus erscheinungsbild.css und verwaltung.css. */
+
+/* Roter Faden: gleiche Form wie die Freigabeschritte der Redaktion (verwaltung-pruefung.css) */
+.vw .lk-weg { margin: calc(20*var(--e,1px)) 0 calc(28*var(--e,1px)); }
+.lk-weg ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8*var(--e,1px)); }
+.lk-schritt { display: flex; align-items: center; gap: calc(10*var(--e,1px)); height: 100%; min-height: calc(52*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(12*var(--e,1px));
+  border: calc(1.5*var(--e,1px)) solid var(--arbeit-linie); background: var(--arbeit-flaeche); font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.2; }
+.vw a.lk-schritt { text-decoration: none; transition: border-color var(--dauer); }
+.vw a.lk-schritt:hover { border-color: var(--vw-linie-stark); text-decoration: underline; }
+.lk-nr { display: grid; place-items: center; flex: none; width: calc(28*var(--e,1px)); height: calc(28*var(--e,1px)); border-radius: 50%; border: calc(1.5*var(--e,1px)) solid var(--farbe-tinte); background: #fff; font-size: calc(15*var(--e,1px)); }
+.lk-schritt[aria-current="step"] { border-color: var(--farbe-tinte); background: color-mix(in srgb, var(--farbe-akzent) 28%, #fff); }
 .lk-schritt[aria-current="step"] .lk-nr { background: var(--farbe-akzent); }
-.lk-titel { font-weight: 700; font-size: 17px; line-height: 1.3; }
-.lk-satz { font-size: 15px; line-height: 1.45; color: var(--farbe-tinte-leise); margin-top: 2px !important; }
-.lk-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; }
-.lk-hier { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--farbe-tinte); color: #fff;
-  font-size: 13px; font-weight: 700; }
 @media (max-width: 719px) {
-  .lk-weg { padding: 16px; margin: 20px 0 24px; }
-  /* Handy: nur der Schritt dieser Seite mit Satz, die übrigen als kurze Zeile, damit Inhalt im ersten Bildschirm bleibt */
-  .lk-schritt:not([aria-current="step"]) .lk-satz { display: none; }
-  .lk-schritt:not([aria-current="step"]) { padding: 6px 12px; align-items: center; }
-  .lk-schritt:not([aria-current="step"]) > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-  .lk-schritt:not([aria-current="step"]) .lk-link { min-height: 44px; }
+  .vw .lk-weg { margin: calc(16*var(--e,1px)) 0 calc(20*var(--e,1px)); }
+  .lk-weg ol { gap: calc(6*var(--e,1px)); }
+  .lk-schritt { flex-direction: column; justify-content: flex-start; gap: calc(5*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(4*var(--e,1px)); font-size: calc(13*var(--e,1px)); text-align: center; }
 }
-@media (min-width: 720px) {
-  .lk-weg-schritte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1280px) {
-  .lk-weg-schritte { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .lk-schritt { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; gap: 8px; align-content: stretch; }
-}
-/* Link und „Sie sind hier“ je Reihe auf einer Höhe, auch wenn ein Satz länger ist */
-@media (min-width: 720px) and (max-width: 1279px) { .lk-schritt { grid-template-rows: auto 1fr; } }
-@media (min-width: 720px) {
-  .lk-schritt { align-items: stretch; }
-  .lk-schritt > div { display: flex; flex-direction: column; align-items: flex-start; }
-  .lk-link, .lk-hier { margin-top: auto; }
-  .lk-hier { margin-bottom: 10px; }
-}
-@media (forced-colors: active) {
-  .lk-schritt[aria-current="step"], .lk-nr { border-color: CanvasText; }
-  .lk-hier { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-}
-@media print { .lk-weg { box-shadow: none; break-inside: avoid; } }
-/* Bild je Schritt: was die Lehrkraft oder die Klasse in diesem Schritt sieht (Druckstreifen mit QR-Code, Ort, fertiges Bild) */
-.lk-bild { grid-column: 2; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px;
-  background: #fff; border: 1px solid var(--arbeit-linie); }
-.lk-schritt > div { grid-column: 2; }
-.lk-bild { position: relative; }
-.lk-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lk-bild--ganz img { object-fit: contain; }
-.lk-bild--ganz svg { width: 96px; height: 96px; }
+/* Steht ein Hauptknopf im Seitenkopf, braucht sein Schatten Luft */
+.vw .vw-kopf:has(> .vw-aktionen) ~ .lk-weg { margin-top: calc(30*var(--e,1px)); }
+@media (forced-colors: active) { .lk-schritt[aria-current="step"] { outline: calc(3*var(--e,1px)) solid Highlight; } }
+
+/* Zeitwahl: die Arbeit der Übersicht, der Weiterknopf steht direkt darunter. Die Minuten stehen groß, denn danach wird gewählt; das
+   Bild ist flach, damit der Zeitbalken des Ablaufs noch im ersten Bildschirm liegt und die Wahl sofort sichtbar wirkt. Am Handy Bild links, Text rechts */
+.lk-zeit .vw-wahlkarte--bild img { aspect-ratio: 2 / 1; }
+.lk-zeit .vw-wahlkarte-text { box-sizing: border-box; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: calc(2*var(--e,1px)) calc(10*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(16*var(--e,1px)) calc(14*var(--e,1px)); }
+.lk-zeit .vw-wahlkarte-text > .vw-leise { grid-column: 1 / -1; }
+/* Textabstände (WCAG 1.4.12): „Unterrichtsstunde“ lief bei 320 px unter „45 Min.“ (B-5) */
+.lk-zeit .vw-wahlkarte-name { min-width: 0; overflow-wrap: break-word; }
+.lk-dauer { font-size: calc(15*var(--e,1px)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lk-dauer b { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(24*var(--e,1px)); line-height: 1; }
+/* Karten unter etwa 290 px Breite: Minuten in eigener Zeile, sonst stoßen sie an „Unterrichtsstunde“ */
+@media (min-width: 600px) and (max-width: 1399px) { .lk-zeit .vw-wahlkarte-text { grid-template-columns: minmax(0, 1fr); } }
+.vw .lk-zeit + .vw-abschnitt { margin-top: calc(32*var(--e,1px)); }
+.lk-zeit .vw-h2 { margin-bottom: calc(14*var(--e,1px)); }
+.vw .lk-weiter { margin-top: calc(20*var(--e,1px)); }
 @media (max-width: 719px) {
-  .lk-schritt:not([aria-current="step"]) .lk-bild { display: none; }
-  .lk-schritt[aria-current="step"] .lk-bild { aspect-ratio: 16 / 7; }
+  .lk-zeit .vw-raster { gap: calc(10*var(--e,1px)); }
+  .lk-zeit .vw-wahlkarte--bild { flex-direction: row; align-items: center; }
+  .lk-zeit .vw-wahlkarte--bild img { width: calc(100*var(--e,1px)); height: calc(84*var(--e,1px)); aspect-ratio: auto; flex: none; }
+  .lk-zeit .vw-wahlkarte-text { flex: 1 1 auto; min-width: 0; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); }
+  .lk-zeit .vw-wahlkarte-name { font-size: calc(17*var(--e,1px)); }
+  .lk-zeit .vw-wahlkarte-haken { top: calc(8*var(--e,1px)); right: auto; left: calc(8*var(--e,1px)); width: calc(30*var(--e,1px)); height: calc(30*var(--e,1px)); }
+  .vw .lk-weiter { margin-top: calc(14*var(--e,1px)); gap: calc(10*var(--e,1px)); }
+  .vw .lk-weiter > * { flex: 1 1 auto; }
 }
-@media (min-width: 1280px) { .lk-bild, .lk-schritt > div { grid-column: 1; } }
+
+.vw .lk-orte { margin-top: calc(30*var(--e,1px)); }
+@media (max-width: 359px) { .lk-zeit .vw-wahlkarte--bild img { width: calc(72*var(--e,1px)); } .lk-zeit .vw-wahlkarte-name { font-size: calc(15*var(--e,1px)); } }
+
+/* Lernziele: je Ort eine aufklappbare Karte, je Minispiel Spielbild mit Link, Ziel und Marken für Fach und Klasse */
+.vw .lk-ortliste { display: grid; gap: calc(18*var(--e,1px)); }
+.vw .lk-orte .vw-filter { margin-bottom: calc(18*var(--e,1px)); }
+.lk-ort > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto calc(28*var(--e,1px)); align-items: center; gap: calc(4*var(--e,1px)) calc(16*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(20*var(--e,1px)) calc(12*var(--e,1px)) calc(12*var(--e,1px)); cursor: pointer; list-style: none; }
+.lk-ort > summary::-webkit-details-marker { display: none; }
+.lk-ort > summary:hover h2 { text-decoration: underline; }
+.lk-ort > summary img { width: calc(88*var(--e,1px)); height: calc(56*var(--e,1px)); object-fit: cover; border-radius: calc(10*var(--e,1px)); }
+.arbeit-inhalt .lk-ort > summary h2 { margin: 0; font-size: calc(24*var(--e,1px)); }
+.lk-ort[open] > summary .vw-spiel-pfeil { transform: rotate(90deg); }
+.lk-ort[open] > summary { border-bottom: calc(1*var(--e,1px)) solid var(--arbeit-linie); }
+.vw .lk-ort .lk-ziele { display: grid; padding: 0 calc(20*var(--e,1px)); }
+.lk-ziel { display: grid; grid-template-columns: calc(200*var(--e,1px)) minmax(0, 1fr); gap: calc(22*var(--e,1px)); align-items: start; padding: calc(20*var(--e,1px)) 0; break-inside: avoid; }
+/* ohne Strich über dem ersten sichtbaren Spiel, auch wenn der Fachfilter davor liegende ausblendet */
+.lk-ziel:not([hidden]) ~ .lk-ziel { border-top: calc(1*var(--e,1px)) solid var(--arbeit-linie); }
+.lk-spielbild { position: relative; display: block; overflow: hidden; border-radius: calc(12*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); text-decoration: none; }
+.lk-spielbild img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.lk-spielen { display: flex; align-items: center; justify-content: center; gap: calc(8*var(--e,1px)); min-height: calc(44*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(10*var(--e,1px)); border-top: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--arbeit-flaeche);
+  font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); transition: background-color var(--dauer); }
+.lk-spielen svg.i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
+.lk-spielbild:hover .lk-spielen { background: var(--farbe-akzent); }
+.lk-ziel-text { display: grid; gap: calc(6*var(--e,1px)); min-width: 0; }
+.lk-satz { font-size: calc(18*var(--e,1px)); max-width: 42em; }
+/* je Fach eine Zeile: Fachmarke einmal links, rechts darunter je Klasse Marke und Lernbereich; Fachspalte über alle Zeilen gleich breit */
+.vw .lk-bezug { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: calc(8*var(--e,1px)) calc(10*var(--e,1px)); margin: calc(6*var(--e,1px)) 0 calc(2*var(--e,1px)); }
+.lk-bezug li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
+.lk-klassen { display: grid; gap: calc(6*var(--e,1px)); min-width: 0; }
+.lk-klasse { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4*var(--e,1px)) calc(8*var(--e,1px)); min-height: calc(30*var(--e,1px)); }
+.lk-marke { display: inline-flex; align-items: center; min-height: calc(30*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(12*var(--e,1px)); border-radius: 999px; border: calc(1.5*var(--e,1px)) solid var(--vw-linie-stark); background: var(--arbeit-flaeche); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); white-space: nowrap; }
+.lk-marke--fach { border-color: transparent; background: var(--farbe-flaeche-2); }
+@media (max-width: 719px) {
+  .lk-ort > summary { grid-template-columns: auto minmax(0, 1fr) calc(24*var(--e,1px)); gap: 0 calc(12*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)) calc(10*var(--e,1px)) calc(10*var(--e,1px)); }
+  .lk-ort > summary img { grid-row: 1 / span 2; width: calc(72*var(--e,1px)); height: calc(54*var(--e,1px)); }
+  .arbeit-inhalt .lk-ort > summary h2 { grid-column: 2; font-size: calc(20*var(--e,1px)); }
+  .lk-ort > summary .vw-leise { grid-column: 2; }
+  .lk-ort > summary .vw-spiel-pfeil { grid-column: 3; grid-row: 1 / span 2; }
+  .vw .lk-ort .lk-ziele { padding: 0 calc(14*var(--e,1px)); }
+  .lk-ziel { grid-template-columns: minmax(0, 1fr); gap: calc(14*var(--e,1px)); padding: calc(16*var(--e,1px)) 0; }
+  .lk-satz { font-size: calc(17*var(--e,1px)); }
+  /* Fachfilter als eine wischbare Zeile statt drei (J2 20.12.2026); der Verlauf rechts zeigt, dass mehr folgt, der Innenrand rechts
+     lässt den letzten Filter ganz aus dem Verlauf rollen */
+  .lk-orte .vw-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: calc(-4*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(36*var(--e,1px)) calc(4*var(--e,1px)) calc(4*var(--e,1px));
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - calc(40*var(--e,1px))), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - calc(40*var(--e,1px))), transparent); }
+  .lk-orte .vw-chips::-webkit-scrollbar { display: none; }
+  .lk-orte .vw-chip { flex: none; }
+  /* schmal: Fachmarke über ihren Klassen, damit der Lernbereich nicht in einer engen Spalte umbricht */
+  .vw .lk-bezug { grid-template-columns: minmax(0, 1fr); row-gap: calc(10*var(--e,1px)); }
+  .lk-bezug li { grid-template-columns: minmax(0, 1fr); row-gap: calc(6*var(--e,1px)); justify-items: start; }
+}
+
+/* Material: eine Zeile je Sache, Knopf rechts in einer Flucht; am Handy Knopf unter dem Text */
+.lk-zeile { display: grid; grid-template-columns: calc(48*var(--e,1px)) minmax(0, 1fr) calc(280*var(--e,1px)); align-items: center; gap: calc(6*var(--e,1px)) calc(20*var(--e,1px)); padding: calc(18*var(--e,1px)) calc(22*var(--e,1px)); }
+.lk-zeile + .lk-zeile { border-top: calc(1*var(--e,1px)) solid var(--arbeit-linie); }
+.lk-zeile h3 { font-size: calc(19*var(--e,1px)); margin-bottom: calc(2*var(--e,1px)); }
+.lk-zeile > .vw-knopf { justify-content: flex-start; }
+.vw .lk-zeile .vw-speicher { margin: calc(10*var(--e,1px)) 0 0; width: fit-content; }
+.vw .lk-zeile .vw-speicher-home { margin: calc(8*var(--e,1px)) 0 0; }
+.vw .lk-zeile .vw-fortschritt { margin: calc(10*var(--e,1px)) 0 0; }
+@media (max-width: 899px) { .lk-zeile { grid-template-columns: calc(48*var(--e,1px)) minmax(0, 1fr); align-items: start; row-gap: calc(12*var(--e,1px)); } .lk-zeile > .vw-knopf { grid-column: 2; justify-self: start; } }
+@media (max-width: 599px) { .lk-zeile { column-gap: calc(14*var(--e,1px)); padding: calc(16*var(--e,1px)) calc(18*var(--e,1px)); } }
+
+.vw .lk-zeile .lk-bezug { margin: calc(10*var(--e,1px)) 0 calc(6*var(--e,1px)); }
+
+/* Gruppen: letzter Schritt vor dem Druck steht unter den Codes, dort schließt auch die Spalte neben den Einstellungen */
+.lk-bestaetigen { display: grid; gap: calc(14*var(--e,1px)); margin-top: calc(20*var(--e,1px)); }
+.arbeit-inhalt .lk-bestaetigen h2 { margin: 0; font-size: calc(21*var(--e,1px)); }
+.vw .lk-bestaetigen .vw-feld { margin: 0; }
+.lk-bestaetigen > .vw-knopf { justify-self: start; }
+
+/* Zugang und Vorbehalt: ruhige Zeile am Ende der Seite */
+.vw .lk-zugang { display: flex; align-items: flex-start; gap: calc(10*var(--e,1px)); max-width: 62em; margin-top: calc(32*var(--e,1px)); }
+.vw .lk-zugang + .lk-zugang { margin-top: calc(12*var(--e,1px)); }
+.lk-zugang svg.i { flex: none; width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); margin-top: calc(2*var(--e,1px)); }
+/* Druck: Karten dürfen umbrechen, je Minispiel oder Zeile nicht; Wege, Knöpfe, Material und Anmeldung braucht das Papier nicht */
+@media print {
+  .lk-weg, .lk-weiter, .lk-bestaetigen, .lk-dazu .vw-knopf, .lk-spielen, .lk-ort > summary .vw-spiel-pfeil, .vw .lk-zugang:not(.lk-vorbehalt), [aria-labelledby="material-titel"] { display: none !important; }
+  body:has(.lk-orte) footer { display: none; } /* sonst ein Blatt nur für den Fuß */
+  .vw .lk-orte, .vw .lk-ortliste { display: block; margin-top: 16px; }
+  .vw .lk-ort { box-shadow: none; overflow: visible; break-inside: auto; margin-bottom: 18px; }
+  .lk-ort > summary { break-after: avoid; }
+  .vw .lk-ort .lk-ziele { display: block; }
+  .lk-ziel { grid-template-columns: 34mm minmax(0, 1fr); }
+  .vw .vw-plaene { break-inside: auto; }
+}

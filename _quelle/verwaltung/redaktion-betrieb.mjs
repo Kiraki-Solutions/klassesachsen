@@ -55,12 +55,14 @@ ${dialog('sperren-dialog', 'Bild aus der Galerie nehmen?', '<p data-sperren-satz
 function verfuegbarkeit() {
   const tage = Array.from({ length: 16 }, (_, i) => (i === 8 ? 97.9 : 100));
   const mittel = tage.reduce((a, b) => a + b, 0) / tage.length;
-  const b = 30, h = 120, min = 95;
-  const y = (w) => h - ((w - min) / (100 - min)) * h;
-  const saeulen = tage.map((w, i) => `<rect class="${w < 99 ? 'tief' : 'voll'}" x="${i * b + 4}" y="${y(w).toFixed(1)}" width="${b - 8}" height="${(h - y(w)).toFixed(1)}" rx="4"><title>${i + 1}. Tag: ${String(w).replace('.', ',')} %</title></rect>`).join('');
-  const ziel = y(99).toFixed(1);
-  return { mittel: mittel.toFixed(2).replace('.', ','), svg: `<div class="vw-saeulen-bild"><svg class="vw-saeulen" viewBox="0 0 ${16 * b} ${h}" preserveAspectRatio="none" role="img" aria-label="Verfügbarkeit je Tag in diesem Monat: 15 Tage 100 %, 1 Tag 97,9 %; Zusage 99,0 % je Monat">
-${saeulen}<line class="ziel" x1="0" x2="${16 * b}" y1="${ziel}" y2="${ziel}"/></svg>
+  // Maße in Prozent der Fläche statt viewBox: die Grafik füllt jede Breite, Rundungen und Striche bleiben unverzerrt
+  const b = 100 / tage.length, luecke = b * 0.13, min = 95;
+  const y = (w) => 100 - ((w - min) / (100 - min)) * 100;
+  const proz = (z) => `${z.toFixed(2)}%`;
+  const saeulen = tage.map((w, i) => `<rect class="${w < 99 ? 'tief' : 'voll'}" x="${proz(i * b + luecke)}" y="${proz(y(w))}" width="${proz(b - 2 * luecke)}" height="${proz(100 - y(w))}" rx="4"><title>${i + 1}. Tag: ${String(w).replace('.', ',')} %</title></rect>`).join('');
+  const ziel = proz(y(99));
+  return { mittel: mittel.toFixed(2).replace('.', ','), svg: `<div class="vw-saeulen-bild"><svg class="vw-saeulen" width="480" height="150" role="img" aria-label="Verfügbarkeit je Tag in diesem Monat: 15 Tage 100 %, 1 Tag 97,9 %; Zusage 99,0 % je Monat">
+${saeulen}<line class="ziel" x1="0" x2="100%" y1="${ziel}" y2="${ziel}"/></svg>
 <b class="vw-saeulen-ziel" aria-hidden="true">99,0 %</b><p class="vw-saeulen-achse" aria-hidden="true"><span>1. Tag</span><span>16. Tag</span></p></div>` };
 }
 
@@ -94,14 +96,14 @@ ${feld({ id: 'w-grund', label: 'Was passiert', hinweis: 'Steht im Betriebsberich
 <p>Geplante Wartungen mit Unterbrechung nur Montag bis Freitag zwischen 17 und 6 Uhr, mindestens 5 Werktage vorher angekündigt.</p><ul class="vw-angekuendigt" data-wartungen><li class="vw-leise">Keine Wartung angekündigt.</li></ul></li>
 <li class="vw-karte vw-ki"><div class="vw-karte-kopf"><span class="vw-symbol vw-symbol--warn">${icon('warnung')}</span><h3>KI-Dienst · Zusatzmodul</h3></div>
 <p>Verbrauch bisher: ${ki} % des Höchstbetrags. Ab 80 % geht ein Hinweis an die SBG.</p>
-<svg class="vw-pegel" viewBox="0 0 400 34" preserveAspectRatio="none" role="img" aria-label="${ki} Prozent des Höchstbetrags verbraucht, Hinweisgrenze 80 Prozent"><rect class="spur" x="0" y="8" width="400" height="18" rx="9"/><rect class="wert" x="0" y="8" width="${ki * 4}" height="18" rx="9"/><line class="marke" x1="320" x2="320" y1="0" y2="34"/></svg>
+<svg class="vw-pegel" width="400" height="34" role="img" aria-label="${ki} Prozent des Höchstbetrags verbraucht, Hinweisgrenze 80 Prozent"><rect class="spur" x="0" y="24%" width="100%" height="52%" rx="9"/><rect class="wert" x="0" y="24%" width="${ki}%" height="52%" rx="9"/><line class="marke" x1="80%" x2="80%" y1="0" y2="100%"/></svg>
 <p class="vw-stand vw-stand--warn">${icon('info')}Hinweis an die SBG gesendet. Der Dienst läuft weiter.</p></li></ul>
 </section>
 ${abschnitt('stoer-titel', 'Störungen der letzten 30 Tage', '', `<div class="vw-karte vw-karte--liste"><ol class="vw-verlauf">
 <li><span class="vw-zeit">vor 7 Tagen</span><span><b>Anmeldung mit Code verzögert</b>, 30 Minuten. Ursache behoben, Bericht im Betriebsbericht.</span><span class="vw-zustand" data-zustand="live">Behoben</span></li></ol></div>`)}
 ${abschnitt('support-titel', 'Hilfe bei Störungen', 'So erreichen Lehrkräfte und Redaktion den Betrieb.', `<ul class="vw-raster vw-raster--3 vw-bausteine" data-frei="eigenes Dreier-Raster der Kontaktwege, anderes Raster als der Abschnitt darüber">
 <li class="vw-karte"><span class="vw-symbol">${icon('post')}</span><h3>Ticket</h3><p>Per Webformular oder an support@<wbr>kirakisolutions.com. Servicezeit Montag bis Sonntag, 7 bis 18 Uhr.</p></li>
-<li class="vw-karte"><span class="vw-symbol">${icon('telefon')}</span><h3>Kritische Störung</h3><p>Zusätzlich telefonisch, täglich 10 bis 17 Uhr. Rückruf binnen 60 Minuten.</p></li>
+<li class="vw-karte"><span class="vw-symbol">${icon('telefon')}</span><h3>Kritische Störung</h3><p>Zusätzlich telefonisch, täglich 10 bis 17 Uhr. Rückmeldung spätestens nach 4 Stunden.</p></li>
 <li class="vw-karte"><span class="vw-symbol">${icon('balken')}</span><h3>Betriebsbericht</h3><p>Jeden Monat: Verfügbarkeit, Störungen, Sicherung und Rückspieltest.</p></li></ul>`)}
 ${wartung}`;
   return seite({ datei: 'redaktion-betrieb.html', bereich: 'redaktion', aktiv: 'betrieb', titel: 'Betrieb', inhalt });
@@ -110,11 +112,12 @@ ${wartung}`;
 /* ---------- R09 Rollen und Daten ---------- */
 
 function fristSvg() {
-  // Zeitstrahl aus HTML statt Grafik: Schrift bleibt auf jedem Gerät lesbar (am Handy 14 px)
+  // Zeitstrahl: Strahl als Grafik in Prozent der Breite (70 % = 12 Wochen, 90 % = Ende des Schuljahrs), Schrift als HTML, damit sie
+  // auf jedem Gerät lesbar bleibt (am Handy 14 px)
   return `<div class="vw-frist" role="img" aria-label="Gruppendaten: gelöscht 12 Wochen nach der letzten Quest, spätestens zum Ende des Schuljahrs, auf Wunsch sofort">
 <b class="vw-frist-start">Letzte Quest</b><b class="vw-frist-ende" data-frist-wochen>12 Wochen</b>
-<span class="vw-frist-strahl"><span class="vw-frist-balken"></span><span class="vw-frist-schuljahr"></span></span>
-<span class="vw-frist-was">Gruppendaten und Sicherungen</span><b class="vw-frist-jahr">Schuljahresende</b></div>`;
+<svg class="vw-frist-strahl" width="640" height="28" aria-hidden="true" focusable="false"><line class="linie" x1="0" x2="100%" y1="50%" y2="50%"/><rect class="balken" x="0" y="0" width="70%" height="100%" rx="8"/><circle class="anfang" cx="14" cy="50%" r="9"/><circle class="ende" cx="70%" cy="50%" r="9"/><line class="schuljahr" x1="90%" x2="90%" y1="-10" y2="38"/></svg>
+<span class="vw-frist-was">Gruppendaten</span><b class="vw-frist-jahr">Schuljahresende</b></div>`;
 }
 
 /** Beispieldaten der sechs Exporte, als JSON in der Seite; verwaltung-aktionen.js schreibt daraus JSON oder CSV.
@@ -123,7 +126,7 @@ function exportDaten() {
   const d = {
     Quests: ORTE.map((o) => ({ id: o.id, name: o.name, satz: o.satz, dauer_min: o.dauer,
       minispiele: MINISPIELE.filter((m) => m.ort === o.id).map((m) => ({ id: m.id, station: m.station, format: m.format, titel: m.titel, aufgabe: m.aufgabe, einfach: m.einfach || null, item: m.item })) })),
-    Konfiguration: { thema: 'start', figur: 'Ruprecht', wortlisten: WORTLISTEN, felder: FELDER.map((f) => ({ id: f.id, name: f.name })) },
+    Konfiguration: { thema: 'start', figur: 'Hasel', wortlisten: WORTLISTEN, felder: FELDER.map((f) => ({ id: f.id, name: f.name })) },
     'Bildbeiträge': ARCHIV.map((b) => ({ kennung: b.id, ort: b.ort, art: b.art, galerie: b.galerie, items: b.items, mitte: b.mitte, bild: b.bild })),
     Gruppen: CODES.slice(0, GRUPPEN_ZAHL).map((c, i) => ({ klassencode: 'Klasse 7b', gruppencode: c, teamname: WORTLISTEN.motive[i], spielstand: `${[3, 2, 4, 1, 3, 2][i]} von ${MINISPIELE.filter((m) => m.ort === 'albrechtsburg' && m.zustand === 'live').length} Stationen` })),
     Nutzungsstatistik: AUSWERTUNG.map((a) => ({ minispiel: a.id, gestartet: a.gestartet, beendet: a.beendet, dauer_min: a.dauer })),
@@ -163,12 +166,12 @@ ${fristSvg()}
 <div class="vw-fristzeilen">
 <div class="vw-fristzeile"><div><h3>Gruppendaten</h3><p class="vw-leise">Klassencode, Teamname, Spielstand. Spätestens zum Ende des Schuljahrs, auf Wunsch der Lehrkraft sofort.</p></div>
 ${feld({ id: 'frist-gruppen', label: 'Löschen nach der letzten Quest', optionen: [{ wert: '12', text: '12 Wochen' }, { wert: '8', text: '8 Wochen' }, { wert: '4', text: '4 Wochen' }], wert: '12', breite: 'mittel' })}</div>
-<div class="vw-fristzeile"><div><h3>Sicherungen</h3><p class="vw-leise">Laufen innerhalb der Löschfrist ab.</p></div><p class="vw-fristwert">folgt den Gruppendaten</p></div>
+<div class="vw-fristzeile"><div><h3>Sicherungen</h3><p class="vw-leise">Laufen spätestens 5 Wochen nach der Löschung ab.</p></div><p class="vw-fristwert">+ 5 Wochen</p></div>
 <div class="vw-fristzeile"><div><h3>Freigegebene Bildbeiträge</h3><p class="vw-leise">Ohne Namen im Archiv der SBG. Löschen einzeln durch Lehrkraft oder Redaktion.</p></div><p class="vw-fristwert">Archiv</p></div>
 <div class="vw-fristzeile"><div><h3>Nutzungsstatistik und Protokolle</h3><p class="vw-leise">Anonym, ohne personenbezogene Daten.</p></div><p class="vw-fristwert">kein Personenbezug</p></div></div>
 <button type="submit" class="vw-knopf vw-knopf--stark">${icon('haken')}<span>Fristen speichern</span></button>
 <h3 class="vw-h4">Löschprotokoll</h3><ol class="vw-verlauf" data-protokoll>
-<li><span class="vw-zeit">heute, 03:10</span><span>2 Klassen gelöscht, Frist erreicht. Sicherungen mit diesen Daten laufen mit der Löschfrist ab.</span></li>
+<li><span class="vw-zeit">heute, 03:10</span><span>2 Klassen gelöscht, Frist erreicht. Sicherungen mit diesen Daten laufen spätestens in 5 Wochen ab.</span></li>
 <li><span class="vw-zeit">gestern, 14:05</span><span>1 Klasse auf Wunsch der Lehrkraft sofort gelöscht.</span></li></ol>
 </form>
 </section>
@@ -189,30 +192,51 @@ ${zugang}`;
 
 /* ---------- R10 Auswertung ---------- */
 
+// Geplant sind 5 bis 10 Minuten je Minispiel; was im Schnitt außerhalb liegt, ist auffällig
+const PLAN_MIN = 5, PLAN_MAX = 10;
+const abweichung = (d) => (d > PLAN_MAX ? 'länger als geplant' : d < PLAN_MIN ? 'kürzer als geplant' : '');
+const minuten = (d) => String(d).replace('.', ',');
+
 function dauerSvg(d) {
   const x = (m) => 8 + (m / 15) * 224;
-  const lang = d > 10;
+  const lang = !!abweichung(d);
   return `<svg class="vw-dauer-skala" viewBox="0 0 240 32" role="img" aria-label="Durchschnitt ${String(d).replace('.', ',')} Minuten, geplant 5 bis 10 Minuten">
 <rect class="band" x="${x(5)}" y="6" width="${x(10) - x(5)}" height="20" rx="4"/><line class="achse" x1="8" x2="232" y1="16" y2="16"/>
 <circle class="${lang ? 'punkt punkt--lang' : 'punkt'}" cx="${x(d).toFixed(1)}" cy="16" r="7"/></svg>`;
 }
 
+/** Satz über der Tabelle: was an den Dauern auffällt, gerechnet aus AUSWERTUNG */
+function auffaelligSatz() {
+  const gruppe = (art) => AUSWERTUNG.filter((a) => abweichung(a.dauer) === art).sort((a, b) => a.dauer - b.dauer)
+    .map((a) => `„${esc(MINISPIELE.find((m) => m.id === a.id).titel)}“ mit ${minuten(a.dauer)}`);
+  const teil = (art, grenze) => { const l = gruppe(art); return l.length ? `${l.length === 1 ? 'Ein Minispiel dauert' : `${l.length} Minispiele dauern`} im Schnitt ${grenze} Minuten: ${l.join(' und ')} Minuten.` : ''; };
+  return [teil('kürzer als geplant', `weniger als ${PLAN_MIN}`), teil('länger als geplant', `mehr als ${PLAN_MAX}`)].filter(Boolean).join(' ');
+}
+
 function auswertungSeite() {
   const zeilen = AUSWERTUNG.map((a) => {
     const m = MINISPIELE.find((x) => x.id === a.id), o = ortVon(m.ort), q = Math.round((a.beendet / a.gestartet) * 100);
-    return `<tr role="row" data-filter-ort="${m.ort}"><th scope="row" role="rowheader"><span class="vw-zelle-spiel">${sticker(m.item, 48, '')}<span><b>${esc(m.titel)}</b><span class="vw-leise">${esc(m.format)} · ${esc(o.kurz)}</span></span></span></th>
+    return `<tr role="row" data-filter-ort="${m.ort}"${abweichung(a.dauer) ? ' data-auffaellig' : ''}><th scope="row" role="rowheader"><span class="vw-zelle-spiel">${sticker(m.item, 48, '')}<span><b>${esc(m.titel)}</b><span class="vw-leise">${esc(m.format)} · ${esc(o.kurz)}</span></span></span></th>
 <td role="cell" class="vw-zahl-zelle"><b>${a.gestartet.toLocaleString('de-DE')}</b><span class="vw-einheit"> Gruppen</span></td><td role="cell" class="vw-zahl-zelle"><b>${a.beendet.toLocaleString('de-DE')}</b><span class="vw-einheit"> Gruppen</span></td>
 <td role="cell"><span class="vw-quote"><span class="vw-balken" aria-hidden="true"><span style="width:${q}%"></span></span><b>${q} %</b></span></td>
-<td role="cell"><span class="vw-dauer-zelle">${dauerSvg(a.dauer)}<b>${String(a.dauer).replace('.', ',')} Min.</b>${a.dauer > 10 ? '<span class="vw-marke vw-marke--warn">länger als geplant</span>' : ''}</span></td></tr>`;
+<td role="cell"><span class="vw-dauer-zelle">${dauerSvg(a.dauer)}<b>${minuten(a.dauer)} Min.</b>${abweichung(a.dauer) ? `<span class="vw-marke vw-marke--warn">${abweichung(a.dauer)}</span>` : ''}</span></td></tr>`;
   }).join('\n');
   const g = AUSWERTUNG.reduce((s, a) => s + a.gestartet, 0), b = AUSWERTUNG.reduce((s, a) => s + a.beendet, 0);
   const d = AUSWERTUNG.reduce((s, a) => s + a.dauer * a.beendet, 0) / b;
+  const auffaellig = auffaelligSatz();
 
   const inhalt = `${kopfzeile({
     kicker: 'Redaktion', titel: 'Auswertung',
     satz: 'Anonym je Ort und Minispiel: wie oft gestartet, wie oft beendet, wie lange. Keine Daten zu Gruppen, Klassen oder Kindern.',
     aktionen: haupt('Bericht herunterladen', 'herunter', 'data-export="auswertung"'),
   })}
+<section class="vw-summen" aria-labelledby="summe-titel"><h2 id="summe-titel" class="sr">Auf einen Blick</h2>
+<ul class="vw-raster vw-raster--3 vw-kennzahlen">
+<li class="vw-karte vw-kennzahl"><p class="vw-leise">Gestartet</p><p class="vw-gross">${g.toLocaleString('de-DE')}</p><p class="vw-leise">Gruppen in 30 Tagen, alle Minispiele</p></li>
+<li class="vw-karte vw-kennzahl"><p class="vw-leise">Beendet</p><p class="vw-gross">${Math.round((b / g) * 100)} %</p><span class="vw-kennzahl-bild vw-balken" aria-hidden="true"><span style="width:${Math.round((b / g) * 100)}%"></span></span><p class="vw-leise">${b.toLocaleString('de-DE')} Gruppen bis zum Fundstück</p></li>
+<li class="vw-karte vw-kennzahl"><p class="vw-leise">Dauer im Schnitt</p><p class="vw-gross">${d.toFixed(1).replace('.', ',')} Min.</p><span class="vw-kennzahl-bild">${dauerSvg(Number(d.toFixed(1)))}</span><p class="vw-leise">Geplant 5 bis 10 Minuten</p></li></ul>
+${auffaellig ? `<p class="vw-auffaellig">${icon('warnung')}<span><b>Auffällig:</b> ${auffaellig}</span></p>` : ''}
+</section>
 <section class="vw-abschnitt" aria-labelledby="spiele-titel">
 <div class="vw-abschnitt-kopf"><div><h2 id="spiele-titel">Minispiele, letzte 30 Tage</h2><p class="vw-leise">Grünes Band: geplante Dauer von 5 bis 10 Minuten.</p></div></div>
 <div class="vw-filter" data-filter role="group" aria-label="Auswertung filtern"><div class="vw-feld vw-feld--inline"><label for="filter-ort-aw">Ort</label><select id="filter-ort-aw" data-filter-auswahl="ort"><option value="alle">Alle Orte</option>${ORTE.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
@@ -221,12 +245,6 @@ function auswertungSeite() {
 <caption class="sr">Minispiele der letzten 30 Tage: gestartet, beendet, Abschluss und Dauer</caption>
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Minispiel</th><th scope="col" role="columnheader">Gestartet</th><th scope="col" role="columnheader">Beendet</th><th scope="col" role="columnheader">Abschluss</th><th scope="col" role="columnheader">Dauer im Schnitt</th></tr></thead>
 <tbody role="rowgroup" data-filter-ziel>${zeilen}</tbody></table></div>
-</section>
-<section class="vw-abschnitt" aria-labelledby="summe-titel"><h2 id="summe-titel" class="sr">Summen</h2>
-<ul class="vw-raster vw-raster--3 vw-kennzahlen">
-<li class="vw-karte vw-kennzahl"><p class="vw-leise">Gestartet</p><p class="vw-gross">${g.toLocaleString('de-DE')}</p><p class="vw-leise">Gruppen in 30 Tagen, alle Minispiele</p></li>
-<li class="vw-karte vw-kennzahl"><p class="vw-leise">Beendet</p><p class="vw-gross">${Math.round((b / g) * 100)} %</p><p class="vw-leise">${b.toLocaleString('de-DE')} Gruppen bis zum Fundstück</p></li>
-<li class="vw-karte vw-kennzahl"><p class="vw-leise">Dauer im Schnitt</p><p class="vw-gross">${d.toFixed(1).replace('.', ',')} Min.</p><p class="vw-leise">Geplant 5 bis 10 Minuten</p></li></ul>
 </section>
 ${abschnitt('nicht-titel', 'Was nicht erfasst wird', '', `<div class="vw-karte vw-datenliste"><ul class="vw-punkte">
 <li>${icon('sperre')}<span>Keine Namen, keine Teamnamen, keine Klassen</span></li><li>${icon('sperre')}<span>Keine Ergebnisse einzelner Gruppen</span></li>

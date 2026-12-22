@@ -19,7 +19,7 @@ const NUR = args.includes('--nur') ? args[args.indexOf('--nur') + 1] : null;
 const NUR_BILDER = args.includes('--nur-bilder') ? args[args.indexOf('--nur-bilder') + 1].split(',') : null; // nur Aufnahmen dieser Seiten // nur die Proben dieser Seite, ohne Messung und Bilder
 mkdirSync(ZIEL, { recursive: true });
 
-const SEITEN = ['lehrkraft', 'lehrkraft-gruppen', 'lehrkraft-freigabe', 'redaktion', 'redaktion-orte', 'redaktion-ort-albrechtsburg',
+const SEITEN = ['lehrkraft', 'lehrkraft-lernziele', 'lehrkraft-gruppen', 'lehrkraft-freigabe', 'redaktion', 'redaktion-orte', 'redaktion-ort-albrechtsburg',
   'redaktion-ort-stolpen', 'redaktion-ort-pillnitz', 'redaktion-import', 'redaktion-items', 'redaktion-gestaltung',
   'redaktion-bildbeitraege', 'redaktion-betrieb', 'redaktion-rollen', 'redaktion-auswertung'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml',
@@ -124,6 +124,7 @@ async function probe(name, seite, g, fn, zusatz = '') {
 }
 const sicher = (b, t) => { if (!b) throw new Error(t); };
 const absenden = (p, id) => p.locator(`#${id} [type=submit], [type=submit][form="${id}"]`).first().click();
+const freigeben = async (p) => { await absenden(p, 'ort-editor'); await p.waitForTimeout(600); await absenden(p, 'ort-editor'); }; // erst Prüfung, dann Freigabe
 const meldung = (p) => p.locator('[data-meldung]').first().innerText();
 const fehlerZahl = (p) => p.locator('.vw-fehlerliste:visible li').count();
 
@@ -227,6 +228,7 @@ async function proben_laufen() {
     return 'Vorschau und Ampel live';
   });
   await probe('Editor: Veröffentlichen gesperrt durch leere und zu lange Antwort', 'redaktion-ort-pillnitz', C, async (p) => {
+    await p.locator('#teil-antwort > summary').click();
     await p.locator('#ort-warum').fill(''); await p.locator('#ort-antwort').fill('Eins zwei drei vier fünf sechs');
     await absenden(p, 'ort-editor');
     sicher(await fehlerZahl(p) === 2, 'Fehlerliste nennt nicht beide Felder');
@@ -234,25 +236,56 @@ async function proben_laufen() {
     return 'zwei Fehler gelistet, nichts veröffentlicht';
   });
   await probe('Editor: unfertiger Entwurf hält den Ort nicht auf', 'redaktion-ort-pillnitz', C, async (p) => {
-    await absenden(p, 'ort-editor');
+    await freigeben(p);
     const m = await meldung(p);
     sicher(/Feuer im Winter“ bleibt Entwurf/.test(m), 'Meldung nennt den offenen Entwurf nicht: ' + m);
     return m;
   });
   await probe('Editor: Entwurf speichern, neu laden, Gruppen sehen ihn nicht', 'redaktion-ort-stolpen', C, async (p) => {
+    await p.locator('#teil-antwort > summary').click();
     await p.locator('#ort-antwort').fill('Nur ein Entwurf');
     await p.locator('[data-entwurf-speichern]').click();
     await p.reload({ waitUntil: 'networkidle' });
     sicher(await p.locator('#ort-antwort').inputValue() === 'Nur ein Entwurf', 'Entwurf nach Neuladen weg');
-    sicher(await p.locator('[data-editor-stand]:visible').count() === 1, 'Entwurf nicht markiert');
+    sicher(await p.locator('[data-schritt="entwurf"][aria-current="step"]').count() === 1, 'Schritt Entwurf nicht aktuell');
+    sicher(/heute/.test(await p.locator('[data-schritt="entwurf"]').innerText()), 'Schritt ohne Uhrzeit');
     sicher(await p.evaluate(() => localStorage.getItem('klassesachsen-redaktion')) === null, 'Entwurf ist für Gruppen sichtbar');
-    return await p.locator('[data-editor-stand-text]').innerText();
+    return await p.locator('[data-geaendert-titel]').innerText();
   });
+  await probe('Editor: Geändert zeigt vorher und nachher aus dem Entwurf, der Stand steht einmal', 'redaktion-ort-albrechtsburg', C, async (p) => {
+    sicher(!(await p.locator('[data-geaendert]').isVisible()), 'Liste ohne Entwurf sichtbar');
+    const alt = await p.locator('#ort-satz').inputValue(), neu = alt.replace('engen', 'steilen');
+    sicher(alt !== neu, 'Beispielsatz geändert, Probe anpassen');
+    await p.locator('#ort-satz').fill(neu);
+    await p.locator('#spiel-teilung > summary, details[data-spiel] > summary').first().click();
+    const titel = p.locator('details[data-spiel][open] [data-v="titel"]').first(); await titel.fill('Neuer Titel');
+    await absenden(p, 'ort-editor');
+    sicher(await p.locator('[data-geaendert][open] li').count() === 2, 'nicht genau zwei Angaben: ' + await p.locator('[data-geaendert]').innerText());
+    sicher(await p.locator('.vw-vorher-wert mark').first().innerText() === 'engen' && await p.locator('.vw-nachher-wert mark').first().innerText() === 'steilen', 'geändertes Wort nicht markiert');
+    sicher(await p.locator('[data-schritt][aria-current="step"]').count() === 1 && /In Prüfung/.test(await p.locator('[aria-current="step"]').innerText()), 'Schritt In Prüfung fehlt');
+    sicher((await p.locator('main').innerText()).split('In Prüfung').length === 2, '„In Prüfung“ steht mehrfach da');
+    await p.locator('[data-zurueck-entwurf]').click();
+    sicher(await p.locator('#ort-satz').isEnabled(), 'Felder nach „Zurück zum Entwurf“ gesperrt');
+    await p.locator('[data-geaendert] > summary').click(); await p.locator('[data-editor-zuruecksetzen]').click();
+    sicher(await p.locator('#ort-satz').inputValue() === alt && !(await p.locator('[data-geaendert]').isVisible()), 'Ausgangsfassung nicht zurück');
+    return 'zwei Angaben, Wort markiert, zurück, Ausgangsfassung';
+  });
+  await probe('Editor: Sprungziel und Fehler öffnen den Teil, Ampel ist eine Zeile', 'redaktion-ort-stolpen', H, async (p) => {
+    sicher(await p.locator('#teil-antwort').getAttribute('open') !== null && await p.locator('#ort-antwort').isVisible(), 'Teil „Antwort“ bleibt zu');
+    const hoehe = await p.locator('#ort-satz-ampel').evaluate((e) => e.getBoundingClientRect().height);
+    sicher(hoehe <= 64, 'Ampel höher als eine Zeile: ' + hoehe);
+    await p.locator('#ort-satz-ampel summary').click();
+    sicher(await p.locator('#ort-satz-ampel .vw-ampel-werte').isVisible(), 'Einzelheiten öffnen nicht');
+    return 'Ampel ' + Math.round(hoehe) + ' px: ' + (await p.locator('#ort-satz-ampel summary').innerText()).replace(/\s+/g, ' ');
+  }, '#ort-antwort');
   await probe('Editor: Veröffentlichen gelingt, Stand für die Spielansicht', 'redaktion-ort-albrechtsburg', H, async (p) => {
     await p.locator('[data-editor-ansicht="vorschau"]').click();
     sicher(await p.locator('[data-vorschau-panel="ort"]:visible').count() === 1, 'Umschalter zeigt Vorschau nicht');
     await p.locator('[data-editor-ansicht="felder"]').click();
     await absenden(p, 'ort-editor');
+    sicher(await p.evaluate(() => localStorage.getItem('klassesachsen-redaktion')) === null, 'in Prüfung schon veröffentlicht');
+    sicher(await p.locator('#ort-name').isDisabled(), 'Felder in der Prüfung offen');
+    await p.waitForTimeout(600); await absenden(p, 'ort-editor');
     const st = await p.evaluate(() => localStorage.getItem('klassesachsen-redaktion'));
     sicher(st && JSON.parse(st).ort === 'albrechtsburg', 'kein Speicherstand');
     return await meldung(p);
@@ -336,6 +369,39 @@ async function proben_laufen() {
     const pfad = await dl.path(), csv = readFileSync(pfad, 'utf8');
     sicher(/^minispiel;/.test(csv) && csv.trim().split('\n').length === n + 1, 'CSV unerwartet: ' + csv.slice(0, 80));
     return csv.trim().split('\n')[1];
+  });
+  await probe('Auswertung: Auffälliges steht im Satz und in der Zeile', 'redaktion-auswertung', H, async (p) => {
+    const zeilen = await p.locator('tr[data-auffaellig]').evaluateAll((l) => l.map((z) => z.querySelector('th b').textContent));
+    const satz = await p.locator('.vw-auffaellig').innerText();
+    sicher(zeilen.length > 0 && zeilen.every((t) => satz.includes(t)), 'Satz und Zeilen passen nicht: ' + zeilen.join(', '));
+    const oben = (s) => p.locator(s).first().evaluate((e) => e.getBoundingClientRect().top);
+    sicher(await oben('.vw-summen') < await oben('.vw-auswertung'), 'Kennzahlen stehen unter der Tabelle');
+    return satz.replace(/\s+/g, ' ');
+  });
+  for (const s of ['lehrkraft-gruppen', 'redaktion-auswertung']) for (const g of [H, BREITEN[1], BREITEN[3]]) await probe('Menü: Enter öffnet, aktiver Punkt, Escape schließt, Fokus zurück', s, g, async (p) => {
+    const k = p.locator('[data-menue-knopf]'), leiste = p.locator('#vw-menue');
+    sicher(!(await leiste.isVisible()) && await k.getAttribute('aria-expanded') === 'false', 'Menü anfangs offen');
+    await k.focus(); await p.keyboard.press('Enter');
+    sicher(await leiste.isVisible() && await k.getAttribute('aria-expanded') === 'true', 'Enter öffnet nicht');
+    sicher(await leiste.locator('[aria-current="page"]:visible').count() === 1, 'kein aktiver Punkt');
+    await p.keyboard.press('Tab');
+    sicher(await p.evaluate(() => !!document.activeElement.closest('#vw-menue')), 'Tab führt nicht ins Menü');
+    const klein = await leiste.locator('a:visible').evaluateAll((l) => l.filter((a) => a.getBoundingClientRect().height < 44).length);
+    sicher(!klein, klein + ' Ziele unter 44 px');
+    await p.keyboard.press('Escape');
+    sicher(!(await leiste.isVisible()) && await p.evaluate(() => document.activeElement.hasAttribute('data-menue-knopf')), 'Escape schließt nicht oder Fokus verloren');
+    const kopf = await p.locator('.arbeit-kopf').evaluate((e) => e.getBoundingClientRect().height);
+    sicher(kopf <= 80, 'Kopf zweizeilig: ' + kopf);
+    return 'Kopf ' + Math.round(kopf) + ' px';
+  });
+  await probe('Lernziele: Fach, Klasse, Spielbild mit Ziel; am Handy nur der erste Ort offen; Druck öffnet alle', 'lehrkraft-lernziele', H, async (p) => {
+    const l = await p.locator('.lk-ziel').evaluateAll((li) => li.map((z) => ({ href: z.querySelector('.lk-spielbild').getAttribute('href'), fach: !!z.querySelector('.lk-marke--fach'), klasse: /Klasse \d/.test(z.textContent) })));
+    sicher(l.length === 11 && l.every((z) => z.fach && z.klasse && existsSync(join(APP, z.href))), 'Angaben fehlen: ' + JSON.stringify(l.filter((z) => !z.fach || !z.klasse)));
+    const offen = () => p.locator('.lk-ort[open]').count();
+    sicher(await offen() === 1, 'nicht genau ein Ort offen');
+    await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); sicher(await offen() === 3, 'Druck öffnet nicht alle');
+    await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); sicher(await offen() === 1, 'nach dem Druck nicht zurück');
+    return '11 Minispiele';
   });
   await probe('Tastatur: Filterchips mit Pfeiltasten', 'redaktion-bildbeitraege', C, async (p) => {
     await p.locator('[role=radiogroup] [role=radio][aria-checked="true"]').first().focus();

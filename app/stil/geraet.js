@@ -16,8 +16,12 @@
     var android = /Android (\d+)/.exec(ua);
     return !!(android && Number(android[1]) < 10);
   }
+  // Gesperrter Speicher wirft schon beim Zugriff (SecurityError); das Gerät ist dann nicht zu alt, den Hinweis dazu gibt spielwelt/spielstand.js
+  function speicherDa() {
+    try { return 'localStorage' in window && window.localStorage !== undefined; } catch (f) { return true; }
+  }
   function fehlt() {
-    return systemZuAlt() || !window.Promise || !window.fetch || !window.localStorage || !css('display', 'grid')
+    return systemZuAlt() || !window.Promise || !window.fetch || !speicherDa() || !css('display', 'grid')
       || !css('color', 'color-mix(in srgb, red 50%, blue)') || !css('inset', '0');
   }
 

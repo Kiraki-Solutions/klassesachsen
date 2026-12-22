@@ -11,11 +11,13 @@
   var $ = VW.$, $$ = VW.$$, esc = VW.esc;
   var form = $('#ort-editor'), ORT = form.getAttribute('data-ort');
   var LIVE = 'klassesachsen-redaktion', ENTWURF = 'klassesachsen-redaktion-entwurf';
+  /* Den Stand der Fassung (Schritt mit Uhrzeit, Liste „Geändert“) zeigt allein verwaltung-pruefung.js */
   var pill = function (z, text) { return '<span class="vw-zustand" data-zustand="' + z + '">' + esc(text) + '</span>'; };
 
   /* ---------- Gerätevorschau ---------- */
   if (matchMedia('(max-width: 1099px)').matches) editor.setAttribute('data-ansicht', 'felder');
   var pOrt = $('[data-vorschau-panel="ort"]'), pSpiel = $('[data-vorschau-panel="spiel"]'), fassung = 'standard', spiel = null;
+  var zweite = false; // Vorschau zeigt die zweite Frage, solange eines ihrer Felder (data-v „zweite…“) zuletzt angetippt war
   var wert = function (d, k) { var el = $('[data-v="' + k + '"]', d); return el ? el.value : ''; };
   var ortFuellen = function () {
     $$('[data-vorschau-text]', pOrt).forEach(function (el) {
@@ -34,8 +36,11 @@
     var setz = function (k, t) { $('[data-vorschau-spiel="' + k + '"]', pSpiel).textContent = t; };
     // Die Gruppe sieht den Namen im Spiel („Dilemma“ heißt dort „Gemeinsam entscheiden“), er steht im Satz über der Auswahl
     var f = $('[data-v="format"]', spiel), imSpiel = /„(.+?)“/.exec(JSON.parse(f.getAttribute('data-hinweise'))[f.value] || '');
-    setz('format', imSpiel ? imSpiel[1] : f.value); setz('titel', wert(spiel, 'titel'));
-    setz('aufgabe', wert(spiel, fassung === 'einfach' ? 'einfach' : 'aufgabe')); setz('aufloesung', wert(spiel, 'aufloesung'));
+    var z = zweite && $('[data-v="zweite"]', spiel); // die zweite Frage hat keine eigene Fassung in einfacher Sprache
+    setz('format', z ? 'Zweite Frage' : imSpiel ? imSpiel[1] : f.value); setz('titel', wert(spiel, 'titel'));
+    setz('aufgabe', z ? wert(spiel, 'zweite') : wert(spiel, fassung === 'einfach' ? 'einfach' : 'aufgabe'));
+    setz('aufloesung', wert(spiel, z ? 'zweite-aufloesung' : 'aufloesung'));
+    var loesung = $('[data-vorschau-spiel="loesung"]', pSpiel); loesung.textContent = wert(spiel, z ? 'zweite-loesung' : 'loesung'); loesung.hidden = !loesung.textContent;
     kopfFuellen(spiel);
     var s = $('[data-v="item"]', spiel), img = $('[data-vorschau-spiel="item-bild"]', pSpiel);
     if (s && s.value) { img.src = 'bildbeitrag/items/' + s.value + '.webp'; img.hidden = false; setz('item', 'Fundstück: ' + s.options[s.selectedIndex].text.replace(/\s*\(.*\)$/, '')); }
@@ -44,12 +49,13 @@
   var ortZeigen = function () { spiel = null; pOrt.hidden = false; pSpiel.hidden = true; ortFuellen(); };
   var spielZeigen = function (d) { spiel = d; pOrt.hidden = true; pSpiel.hidden = false; spielFuellen(); };
   var mit = function (e) {
-    var d = e.target.closest('[data-spiel]');
+    var d = e.target.closest('[data-spiel]'), v = e.target.getAttribute && e.target.getAttribute('data-v');
+    if (v) zweite = v.indexOf('zweite') === 0;
     if (d) { if (spiel !== d) spielZeigen(d); else spielFuellen(); }
     else if (e.target.closest('[data-vorschau-gruppe="ort"]')) { if (spiel) ortZeigen(); else ortFuellen(); }
   };
   editor.addEventListener('input', mit); editor.addEventListener('change', mit); editor.addEventListener('focusin', mit);
-  $$('details[data-spiel]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) spielZeigen(d); }); });
+  $$('details[data-spiel]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) { zweite = false; spielZeigen(d); } }); });
   $$('[data-fassung]').forEach(function (k) { k.addEventListener('vw-wahl', function () { fassung = k.getAttribute('data-fassung'); if (spiel) spielFuellen(); else ortFuellen(); }); });
   $$('[data-editor-ansicht]').forEach(function (k) { k.addEventListener('vw-wahl', function () { editor.setAttribute('data-ansicht', k.getAttribute('data-editor-ansicht')); }); });
   $$('[data-vorlesen]').forEach(function (k) {
@@ -84,10 +90,6 @@
     $$('details[data-spiel]').forEach(kopfFuellen);
     if (spiel) spielFuellen(); else ortFuellen();
   };
-  var zeitText = function (iso) {
-    var d = new Date(iso), z = function (n) { return String(n).padStart(2, '0'); };
-    return (d.toDateString() === new Date().toDateString() ? 'heute' : d.getDate() + '.' + (d.getMonth() + 1) + '.') + ', ' + z(d.getHours()) + ':' + z(d.getMinutes());
-  };
   var ENTWURF_SPIELE = $$('details[data-entwurf]').map(function (d) { return d.getAttribute('data-spiel'); });
   var spielZustand = function (id, istLive) {
     var d = $('details[data-spiel="' + id + '"]');
@@ -95,18 +97,22 @@
     $('summary .vw-zustand', d).outerHTML = istLive ? pill('live', 'Live') : pill('entwurf', 'Entwurf');
   };
   var standZeigen = function () {
-    var l = liveOrte()[ORT], e = lesen(ENTWURF)[ORT], zeile = $('[data-editor-stand]');
-    $('[data-titel-zustand]').innerHTML = pill('live', 'Live') + (e ? ' ' + pill('entwurf', 'Entwurf offen') : '');
+    var l = liveOrte()[ORT];
     ENTWURF_SPIELE.forEach(function (id) { spielZustand(id, !!(l && Array.isArray(l.live) && l.live.indexOf(id) >= 0)); });
-    zeile.hidden = !l && !e;
-    $('[data-editor-stand-text]').textContent = e ? 'Entwurf von ' + zeitText(e.stand) + ', noch nicht veröffentlicht.' : l ? 'Veröffentlicht ' + zeitText(l.stand) + ', in diesem Browser.' : '';
   };
   var ohneSpeicher = 'Dieser Browser speichert nichts, darum bleibt die vorige Fassung stehen.';
 
-  $('[data-entwurf-speichern]').addEventListener('click', function () {
+  /** Schreibt alle Felder als Entwurf in den Browser; false, wenn er nichts speichert. Sichtbar wird es im Schritt „Entwurf“. */
+  VW.entwurfSpeichern = function () {
     var e = lesen(ENTWURF); e[ORT] = { felder: alleWerte(), stand: new Date().toISOString() };
-    if (!schreiben(ENTWURF, e)) { VW.meldung(ohneSpeicher, 'fehler'); return; }
-    standZeigen(); VW.meldung('Entwurf gespeichert, heute ' + VW.jetzt() + ', in diesem Browser. Gruppen spielen weiter die live-Fassung.');
+    if (!schreiben(ENTWURF, e)) { VW.meldung(ohneSpeicher, 'fehler'); return false; }
+    VW.meldungWeg(); standZeigen();
+    return true;
+  };
+  $('[data-entwurf-speichern]').addEventListener('click', function () {
+    // kein Entwurf, der gleich der Live-Fassung ist (VW.nichtsGeaendert aus verwaltung-pruefung.js)
+    if (VW.nichtsGeaendert && VW.nichtsGeaendert()) { VW.nichtsGeaendertMelden(); return; }
+    if (VW.entwurfSpeichern()) VW.ansagen('Entwurf gespeichert, heute ' + VW.jetzt() + '. Gruppen spielen weiter die Live-Fassung.');
   });
 
   VW.aktionen.veroeffentlichen = function () {
@@ -138,6 +144,6 @@
 
   // Sprungziel aus der Adresse (#spiel-…, Feld): erst nach dem Einsetzen der Werte, damit die Vorschau stimmt
   var ziel = location.hash && document.getElementById(location.hash.slice(1));
-  if (ziel && ziel.tagName === 'DETAILS') { ziel.open = true; spielZeigen(ziel); setTimeout(function () { ziel.scrollIntoView({ block: 'start' }); }, 0); }
-  else if (ziel) setTimeout(function () { ziel.scrollIntoView({ block: 'center' }); ziel.focus(); }, 0);
+  if (ziel && ziel.tagName === 'DETAILS') { ziel.open = true; if (ziel.hasAttribute('data-spiel')) spielZeigen(ziel); setTimeout(function () { ziel.scrollIntoView({ block: 'start' }); }, 0); }
+  else if (ziel) { var zu = ziel.closest('details'); if (zu) zu.open = true; setTimeout(function () { ziel.scrollIntoView({ block: 'center' }); ziel.focus(); }, 0); }
 })();

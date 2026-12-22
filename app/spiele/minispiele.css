@@ -27,7 +27,7 @@
 }
 .ms *, .ms *::before, .ms *::after { box-sizing: border-box; }
 .ms [hidden] { display: none !important; }
-.ms button { font: inherit; color: inherit; }
+:where(.ms) button { font: inherit; color: inherit; } /* :where, damit .ms-haupt, .ms-neben usw. ihre eigene Schrift behalten (20.12.2026) */
 
 /* ---------- Gerüst ---------- */
 .ms-feld { position: absolute; inset: 0; z-index: 0; }
@@ -52,7 +52,7 @@
   width: clamp(calc(320*var(--e,1px)), 28cqw, calc(400*var(--e,1px))); padding: calc(22*var(--e,1px)) calc(22*var(--e,1px)) calc(18*var(--e,1px));
 }
 
-/* Tafel mit Ruprecht */
+/* Tafel mit Hasel */
 .ms-tafel { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(14*var(--e,1px)); }
 .ms-leiste { display: flex; flex-direction: column; gap: calc(10*var(--e,1px)); }
 
@@ -69,7 +69,7 @@
 }
 .ms-frage {
   margin: 0 calc(52*var(--e,1px)) calc(6*var(--e,1px)) 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
-  letter-spacing: var(--schrift-anzeige-abstand); font-size: clamp(calc(24*var(--e,1px)), 3.4cqw, calc(38*var(--e,1px))); line-height: 1.08; text-wrap: balance;
+  letter-spacing: var(--schrift-anzeige-abstand); font-size: clamp(calc(24*var(--e,1px)), 3.4cqw, calc(27*var(--e,1px))); line-height: 1.08; text-wrap: balance;
 }
 .ms-satz { margin: calc(6*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.42; max-width: 38ch; }
 .ms-rueck { display: inline-flex; align-items: center; gap: calc(10*var(--e,1px)); }
@@ -79,6 +79,7 @@
   background: color-mix(in oklab, var(--farbe-akzent-hell) 42%, var(--farbe-flaeche)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte);
   font-size: calc(17*var(--e,1px)); line-height: 1.4;
 }
+.ms--schaetzfrage[data-lage="quer"] .ms-sprech-inhalt > .ms-tipp { margin-right: calc(12*var(--e,1px)); } /* Abstand zum Vorlesen-Knopf */
 .ms-tipp .ms-sym { flex: none; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
 .ms-wort--an { background: var(--farbe-akzent-hell); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-akzent-hell); border-radius: calc(4*var(--e,1px)); }
 
@@ -96,6 +97,9 @@
   font-size: calc(22*var(--e,1px)); letter-spacing: var(--schrift-anzeige-abstand);
 }
 .ms-haupt .ms-sym { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); stroke-width: 2.8; }
+.ms-haupt .ms-knopf-text { text-wrap: balance; }
+/* Quer steht der Knopf in einer schmalen Spalte: weniger Rand, Schrift nach Breite, damit auch „Beide Geschichten ansehen“ in einer Zeile bleibt */
+.ms[data-lage="quer"] .ms-haupt { padding-inline: calc(14*var(--e,1px)); font-size: clamp(calc(18*var(--e,1px)), 1.55cqw, calc(22*var(--e,1px))); text-wrap: balance; }
 .ms-haupt:active:not([aria-disabled="true"]) { transform: translateY(calc(5*var(--e,1px))); box-shadow: var(--haupt-schatten-gedrueckt); }
 .ms-haupt[aria-disabled="true"] { filter: saturate(.25); opacity: .62; cursor: not-allowed; }
 .ms-neben {
@@ -145,16 +149,30 @@
 .ms-aufkleber { width: calc(112*var(--e,1px)); height: calc(112*var(--e,1px)); filter: drop-shadow(0 calc(4*var(--e,1px)) 0 var(--farbe-tinte)); }
 .ms-aufkleber svg, .ms-flug svg { width: 100%; height: 100%; display: block; }
 .ms-item-text { position: relative; min-width: 0; }
-.ms-item-text > .ms-vorlesen { position: absolute; right: calc(-4*var(--e,1px)); top: calc(-4*var(--e,1px)); }
+.ms-item-text > .ms-vorlesen { position: static; float: right; margin: calc(-4*var(--e,1px)) calc(-4*var(--e,1px)) calc(6*var(--e,1px)) calc(8*var(--e,1px)); } /* Text fließt um den Knopf, nie darunter */
+.ms-item-tag { clear: right; }
 .ms-item-name {
   margin: 0 calc(52*var(--e,1px)) calc(6*var(--e,1px)) 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht);
   font-size: clamp(calc(24*var(--e,1px)), 3cqw, calc(32*var(--e,1px))); line-height: 1.08;
 }
 .ms-item-tag {
-  display: inline-block; margin: 0 0 calc(6*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(999*var(--e,1px)); font-size: calc(15*var(--e,1px));
+  display: inline-block; margin: calc(8*var(--e,1px)) 0 0; padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(12*var(--e,1px)); font-size: calc(15*var(--e,1px)); line-height: 1.3; text-wrap: balance;
   background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark);
 }
 .ms-item-saetze p { margin: calc(6*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.42; }
+/* Fundstück springt groß ins Bild (gemeinsam.js fundFlug): dahinter ein Strahlenkranz, nichts davon fängt Tipps ab */
+.ms-fund .ms-aufkleber { width: 100%; height: 100%; }
+.ms-fund-licht { position: absolute; inset: -42%; opacity: 0; background: repeating-conic-gradient(var(--farbe-akzent-hell) 0 11deg, transparent 11deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 42%, transparent); mask: radial-gradient(closest-side, #000 42%, transparent); }
+/* Aufprall im Spielbild (gemeinsam.js aufprall): Ring und elf Teile im Fächer nach oben */
+.ms-aufprall { position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.ms-aufprall b { position: absolute; left: calc(-34*var(--e,1px)); top: calc(-9*var(--e,1px)); width: calc(68*var(--e,1px)); height: calc(22*var(--e,1px)); border-radius: 50%; border: calc(3*var(--e,1px)) solid var(--teil); animation: ms-aufprall-ring calc(var(--ms-dauer)*2) ease-out both; }
+.ms-aufprall i { position: absolute; left: 0; top: 0; width: var(--g); height: var(--g); margin: calc(var(--g)/-2); border-radius: 50%; background: var(--teil); box-shadow: 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte); animation: ms-aufprall-teil calc(var(--ms-dauer)*2.4) cubic-bezier(.15,.7,.5,1) both; }
+.ms-aufprall[data-art="staub"] { --teil: #E9CFA0; } .ms-aufprall[data-art="wasser"] { --teil: #9FE0FF; } .ms-aufprall[data-art="bluete"] { --teil: #FF7FA8; }
+.ms-aufprall[data-art="wasser"] i { border-radius: 50% 50% 50% 50% / 68% 68% 40% 40%; }
+.ms-aufprall[data-art="bluete"] i { border-radius: 80% 10% 80% 10%; }
+@keyframes ms-aufprall-ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes ms-aufprall-teil { 0% { transform: scale(.4); opacity: 1; } 55% { transform: translate(var(--x), var(--y)); opacity: 1; } 100% { transform: translate(calc(var(--x)*1.25), calc(var(--y)*.2)) scale(.5); opacity: 0; } }
+@media (forced-colors: active) { .ms-fund-licht, .ms-aufprall { display: none; } }
 .ms-flug { position: fixed; z-index: 1000; pointer-events: none; transform-origin: 50% 50%; }
 .ms[data-zustand="geschafft"] .ms-frage:empty { display: none; }
 /* Nach dem Spiel braucht es weder Tipp noch „Wer ist dran?“; das Fundstück ist das Bild */
@@ -265,6 +283,14 @@
 }
 .ms-marke--links { translate: calc(-100% - calc(8*var(--e,1px))) -50%; }
 .ms-marke--mitte { translate: -50% -50%; }
+/* E14 Brunnenrand am Handy */
+/* Burgbrunnen am Handy: das Spiel setzt das Schild über die Figur. Hier rückt es auf den gemalten Rand (1,69 m über dem Fuß der Figur),
+   die Figur steht rechts neben der Tiefenzahl auf der Wiese. */
+@media (max-width: 600px) {
+  [data-station="burgbrunnen"] .ms[data-lage="hoch"] .ms-marke--links[data-wann="immer"]:first-of-type { translate: calc(-100% - 8px) calc(-50% + 82px - 1.69*var(--ms-m, 17px)); }
+  [data-station="burgbrunnen"] .ms[data-lage="hoch"] [data-szenenfigur] { translate: 210px -11px; }
+}
+/* Ende E14 Brunnenrand am Handy */
 .ms-marke--geschoss { padding: calc(4*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); }
 .ms-marke--hinweis { padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
 .ms-marke--ort { color: var(--farbe-tinte); font-style: normal; text-shadow: 0 calc(1*var(--e,1px)) 0 var(--farbe-flaeche), 0 0 calc(6*var(--e,1px)) var(--farbe-flaeche); }
@@ -284,7 +310,7 @@
 /* Gemalte Szenen: gespiegelte Fortsetzung am Rand leicht unscharf, beschlagenes Glas am Kamelienhaus */
 /* Längen in CSS-Filtern auf SVG-Elementen zählen in Einheiten der Szene (Meter), nicht in Bildpunkten */
 .sz-glas-bild { filter: blur(calc(.4*var(--e,1px))); }
-.sz-glas-schleier { fill: #eef3f1; fill-opacity: .62; }
+.sz-glas-schleier { fill: #eef3f1; fill-opacity: .1; }
 
 .ms-skala {
   pointer-events: auto; cursor: pointer; touch-action: none;
@@ -336,8 +362,8 @@
   background: repeating-linear-gradient(45deg, var(--farbe-akzent) 0 calc(6*var(--e,1px)), var(--farbe-flaeche) calc(6*var(--e,1px)) calc(12*var(--e,1px)));
 }
 .ms-abstand-zahl {
-  position: absolute; right: calc(100% + calc(6*var(--e,1px))); top: 50%; translate: 0 -50%; white-space: nowrap; padding: calc(2*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(8*var(--e,1px));
-  background: var(--farbe-akzent); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark);
+  position: absolute; right: calc(100% + calc(6*var(--e,1px))); top: 50%; translate: 0 -50%; width: min-content; text-align: center; padding: calc(2*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(8*var(--e,1px)); /* „1 Meter“, darunter „daneben“ */
+  background: var(--farbe-akzent); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.15;
 }
 .ms-regler { display: grid; grid-template-columns: calc(64*var(--e,1px)) minmax(0, 1fr) calc(64*var(--e,1px)); align-items: center; gap: calc(8*var(--e,1px)); }
 .ms-wert {
@@ -359,29 +385,32 @@
 .sf-titel > * { grid-area: 1 / 1; }
 /* Zahlen der Gruppe (20.12.2026): Knopf neben dem Regler, in der Auflösung nebeneinander, ohne Namen */
 .ms-regler > .sf-merken[hidden] { display: none; }
-.ms-regler > .sf-merken { grid-column: 1 / -1; min-height: calc(48*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.1; white-space: nowrap; }
+.ms-regler > .sf-merken { grid-column: 1 / -1; min-height: calc(48*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(12*var(--e,1px)); gap: .28em; font-size: calc(16*var(--e,1px)); line-height: 1.1; white-space: nowrap; }
 .sf-merken[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
-.sf-punkte { display: inline-flex; gap: calc(4*var(--e,1px)); }
-.sf-punkte i { width: calc(10*var(--e,1px)); height: calc(10*var(--e,1px)); border-radius: 50%; border: calc(2*var(--e,1px)) solid currentColor; }
-.sf-punkte i[data-an] { background: var(--farbe-akzent); }
-.sf-merken .sf-kurz { display: none; }
+/* nur für „Vorlesen“: aufgenommener Satz an der Stelle eines Satzes ohne Aufnahme */
+.ms-nur-ton { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ms[data-lage="hoch"] .ms-regler:has(> .sf-merken:not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-.ms[data-lage="hoch"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: calc(4*var(--e,1px)); }
-@media (max-width: 379px) { .sf-merken .sf-lang { display: none; } .sf-merken .sf-kurz { display: inline; } }
+.ms[data-lage="hoch"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: 0; }
+@media (max-width: 379px) { .ms[data-lage="hoch"] .ms-regler > .sf-merken { padding-inline: calc(7*var(--e,1px)); font-size: calc(14*var(--e,1px)); } }
+/* 320 px: zweistellige Zahl samt „m“ passt zwischen Minus und Plus (20.12.2026) */
+@media (max-width: 340px) { .ms--schaetzfrage[data-lage="hoch"] .ms-wert { font-size: calc(30*var(--e,1px)); } .ms--schaetzfrage[data-lage="hoch"] .ms-wert span { font-size: calc(17*var(--e,1px)); } .ms--schaetzfrage[data-lage="hoch"] .ms-regler { gap: calc(4*var(--e,1px)); } }
 /* Schätzfrage bei 844 × 390 (Spalte rechts, stil/quer.css): Spalte über die ganze Höhe, die Szene steht links davon; Regler und „Merken“
    in einer Zeile, die Lösung am Eimer wie am Handy hoch (20.12.2026) */
 .sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-seite { min-height: calc(100% - 20px); }
 .sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-regler:has(> .sf-merken:not([hidden])) { grid-template-columns: 48px minmax(0, 1fr) 48px auto; }
-.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: 4px; padding: 4px 8px; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-regler > .sf-merken { grid-column: auto; flex-direction: column; gap: 0; padding: 4px 7px; font-size: 14px; }
 .sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-wert[data-dreistellig] { font-size: 32px; }
-.ms--schaetzfrage[data-spalte] .sf-merken .sf-lang { display: none; }
-.ms--schaetzfrage[data-spalte] .sf-merken .sf-kurz { display: inline; }
 .ms--schaetzfrage[data-spalte][data-zustand="frage"] .ms-regler { display: none; }
 .ms--schaetzfrage[data-spalte][data-zustand="geschafft"] .ms-quelle { display: none; } /* Fundstück-Karte und Knöpfe ohne Rollen */
+/* mit gemerkten Zahlen ebenso ohne Rollen: in der Auflösung ohne Quellenzeile (sie steht auf den Bildern davor), beim Merken enger */
+.ms--schaetzfrage[data-spalte][data-zustand="aufloesung"]:has(.sf-zahlen) .ms-quelle { display: none; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-satz { margin-top: 1px; line-height: 1.3; }
+.sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-leiste { gap: 5px; }
 /* Sätze über die ganze Breite der Spalte, nur Zeile und Frage weichen dem Vorlesen-Knopf; mit Zahlen der Gruppe ohne Porträt */
 .sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] .ms-sprech { padding-right: 0; }
 .sw-station .ms--schaetzfrage[data-spalte][data-lage="quer"] :is(.ms-kicker, .ms-frage) { margin-right: 52px; }
 .ms--schaetzfrage[data-spalte]:has(.sf-zahlen) .ms-figur { display: none; }
+.ms--schaetzfrage[data-spalte] .sf-zahlen li.sf-naechste { flex-basis: auto; } /* neben den Schildern, wenn dort Platz ist */
 .ms--schaetzfrage[data-spalte]:has(.sf-zahlen) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
 /* Computer: mit Zahlen der Gruppe ein Satz weniger, die Tafel bleibt so hoch wie ohne (vorgelesen wird alles) */
 .ms--schaetzfrage[data-lage="quer"]:has(.sf-zahlen) .ms-satz--neben { display: none; }
@@ -397,34 +426,75 @@
   background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); line-height: 1.3; }
 .sf-zahlen li.sf-wir { border-style: dashed; }
 .sf-zahlen li .ms-sym { display: none; width: calc(16*var(--e,1px)); height: calc(16*var(--e,1px)); stroke-width: 3.4; }
+/* „Am nächsten: 15 m“ in eigener Zeile, hält schon während des Falls ihren Platz; ein Haken nur bei einem Treffer */
+.sf-zahlen li.sf-naechste { flex-basis: 100%; padding: 0; background: none; border: 0; }
+.ms--schaetzfrage[data-zustand="faellt"] .sf-naechste { visibility: hidden; }
+/* Beim stillen Denken keine Zahl am Eimer */
+.ms--schaetzfrage[data-denken] .ms-wertpille { display: none; }
+.ms--schaetzfrage[data-denken] .ms-skala { pointer-events: none; }
 .ms--schaetzfrage[data-zustand="aufloesung"] .sf-zahlen li[data-nah] { background: var(--farbe-akzent); }
 .ms--schaetzfrage[data-zustand="aufloesung"] .sf-zahlen li[data-nah] .ms-sym { display: block; }
-.sf-punkt { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); translate: -50% -50%; border-radius: 50%; background: var(--farbe-flaeche); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); }
+/* Strich statt Kreis: zwei Kreise übereinander lasen sich wie die Ziffer 8 oder 9 (Durchsicht 21.12.2026 Nr. 5) */
+.sf-punkt { width: calc(20*var(--e,1px)); height: calc(6*var(--e,1px)); translate: -50% -50%; border-radius: calc(2*var(--e,1px)); background: var(--farbe-flaeche); border: calc(1.5*var(--e,1px)) solid var(--farbe-tinte); }
 .ms--schaetzfrage:not([data-zustand="frage"]):not([data-zustand="faellt"]) .sf-punkt, .sf-punkt[hidden] { display: none; }
+/* Vergleichshilfe Klasse 4–6: Maß vom Anfang der Skala bis zu einer belegten Höhe, Schild mit Bild am Ende; weg, sobald aufgelöst wird */
+.sf-mass { width: calc(18*var(--e,1px)); translate: -50% 0; border: solid var(--farbe-tinte); border-width: calc(3*var(--e,1px)) 0; }
+.sf-mass::before { content: ""; position: absolute; inset: 0 calc(4*var(--e,1px)); background: var(--farbe-akzent); border-inline: calc(1.5*var(--e,1px)) solid var(--farbe-tinte); }
+.sf-mass-schild {
+  translate: -100% -50%; margin: 0; display: flex; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)) calc(3*var(--e,1px)) calc(4*var(--e,1px));
+  border: calc(2*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(12*var(--e,1px)); background: var(--farbe-flaeche); color: var(--farbe-tinte);
+  font-size: calc(14*var(--e,1px)); line-height: 1.2; white-space: nowrap;
+}
+.sf-mass-schild img { width: calc(58*var(--e,1px)); height: calc(58*var(--e,1px)); margin: calc(-9*var(--e,1px)); } /* Aufkleber mit leerem Rand */
+.sf-mass-schild b, .sf-mass-schild span > span { display: block; }
+.ms--schaetzfrage:is([data-zustand="faellt"], [data-zustand="aufloesung"], [data-zustand="geschafft"]) :is(.sf-mass, .sf-mass-schild) { display: none; }
+.sf-mass-schild--hoch { flex-direction: column; gap: 0; padding: calc(2*var(--e,1px)) calc(6*var(--e,1px)) calc(3*var(--e,1px)); font-size: calc(13*var(--e,1px)); text-align: center; }
+.sf-mass-schild--hoch img { width: calc(50*var(--e,1px)); height: calc(50*var(--e,1px)); margin: calc(-7*var(--e,1px)) 0 calc(2*var(--e,1px)); } /* Fuß des Bildes über der Schrift, nicht auf ihr */
+.sf-mass-schild .sf-mass-hoch { display: inline; }
+.sf-mass-schild--klein { padding: calc(1*var(--e,1px)) calc(5*var(--e,1px)) calc(2*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
+.sf-mass-schild--klein img { width: calc(40*var(--e,1px)); height: calc(40*var(--e,1px)); margin: calc(-5*var(--e,1px)) 0 0; }
+.sf-mass-schild--klein :is(b, span > span:first-child:not(.sf-mass-hoch)), .sf-mass-schild--klein .sf-mass-hoch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Klasse 7–8: „Wie kommt ihr auf …?“ vor der Auflösung, drei Wege in einer Zeile */
+.sf-wege { display: flex; gap: calc(8*var(--e,1px)); margin-top: calc(8*var(--e,1px)); }
+.ms--schaetzfrage[data-grund] .sf-aendern { display: none; }
+/* hoch: ohne Bild des Eichhörnchens passen die drei Wege in eine Zeile (390 px) */
+.ms--schaetzfrage[data-grund]:is([data-lage="hoch"], [data-spalte]) .ms-figur { display: none; }
+.ms--schaetzfrage[data-grund]:is([data-lage="hoch"], [data-spalte]) .ms-tafel { grid-template-columns: minmax(0, 1fr); }
+.ms--schaetzfrage[data-grund][data-spalte] .sf-wege { gap: calc(6*var(--e,1px)); }
+.ms--schaetzfrage[data-grund][data-spalte] .sf-weg { padding-inline: calc(9*var(--e,1px)); }
+.ms--schaetzfrage[data-grund][data-lage="hoch"] .ms-sprech-inhalt > .sf-wege { margin-right: 0; }
+.sf-weg {
+  min-height: calc(48*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(13*var(--e,1px)); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(999*var(--e,1px));
+  background: var(--farbe-flaeche); color: var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px));
+}
+.sf-weg[aria-pressed="true"] { background: var(--farbe-akzent); }
+@media (forced-colors: active) { .sf-weg[aria-pressed="true"] { border-color: Highlight; outline: calc(4*var(--e,1px)) solid Highlight; } }
+/* zweite Frage: Glas an der Kamelie klar, Schacht am Burgbrunnen bleibt dunkel (Wasser läge auf der kurzen Skala falsch) */
+.ms--schaetzfrage[data-sicht="offen"] .sz-dunkelfeld { opacity: 0; }
+.ms--schaetzfrage[data-sicht="verdeckt"] .sz-dunkelfeld { opacity: 1 !important; }
+.ms--schaetzfrage[data-sicht="verdeckt"][data-lage] .ms-wertpille.ms-wertpille--loesung.ms-wertpille--links { translate: calc(-100% - calc(26*var(--e,1px))) -50%; }
 
 /* ==========================================================================================================
    Puzzle „Drei Herren auf einem Felsen“
    ========================================================================================================== */
-/* Karten liegen auf dem Tisch: Holz mit leiser Maserung, Rand etwas dunkler (Spitze: Art of Fauna legt das Puzzle auf Papier,
-   LEGO Party stellt das Spielfeld in einen Raum; Blau nur dort, wo Wasser ist, wie bei Lost in Play) */
-.ms--puzzle, .ms--dilemma { background: var(--spiel-tisch); }
-/* Tisch und Vorhang je Thema (Ersatz für das Hellblau vom 16.12., Wasser nur in Flüssen) */
-.ms { --spiel-tisch: #C99B63; --spiel-tisch-maser: rgba(92, 52, 18, .10); --spiel-vorhang: #8E3319; }
-[data-thema="thema2"] .ms { --spiel-tisch: #BBA587; --spiel-tisch-maser: rgba(60, 46, 30, .10); --spiel-vorhang: #33497F; }
-.ms--puzzle .ms-feld, .ms--dilemma .ms-feld {
-  background:
-    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(60, 30, 8, .22) 100%),
-    repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 calc(2*var(--e,1px)), transparent calc(2*var(--e,1px)) calc(19*var(--e,1px)), var(--spiel-tisch-maser) calc(19*var(--e,1px)) calc(20*var(--e,1px)), transparent calc(20*var(--e,1px)) calc(47*var(--e,1px))),
-    linear-gradient(90deg, transparent 0 24.8%, rgba(60, 30, 8, .16) 24.8% 25%, transparent 25% 49.8%, rgba(60, 30, 8, .16) 49.8% 50%, transparent 50% 74.8%, rgba(60, 30, 8, .16) 74.8% 75%, transparent 75%),
-    var(--spiel-tisch);
-}
+/* Jede Station hat ihren eigenen Bildschirm: kein gemeinsamer Holztisch mehr. Beim Puzzle füllt der Plan mit dem
+   echten Gelände rundherum den ganzen Schirm, beim Entscheiden das gemalte Grundbild der Station (.dl-grund). */
+.ms--puzzle, .ms--puzzle .ms-feld { background: color-mix(in oklab, var(--karte-berg) 26%, var(--karte-land)); }
+.ms--dilemma { background: color-mix(in oklab, var(--farbe-tinte) 55%, var(--karte-berg)); }
+.ms--puzzle .ms-feld { overflow: hidden; }
+.dl-grund { position: absolute; inset: 0; overflow: hidden; }
+.dl-grund img { width: 100%; height: var(--dl-grund-h, 100%); object-fit: cover; display: block; }
+/* Tablet hoch: Feder, Siegel und Kerze rücken im Bild tiefer, damit sie unter der Landkarte liegen statt von ihr verdeckt zu werden */
+@media (orientation: portrait) and (min-width: 700px) { .dl-grund--tisch img { height: 120%; } }
+/* Die Seile der Schilder laufen hinter dem Stationsschild durch: dort deckend, sonst scheinen sie durch den Namen */
+.sw-station:has(.ms--grund) .sw-aufgabe-kopf { background: var(--tafel-flaeche); }
 .pz-plan { position: absolute; }
 .pz-svg {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible;
-  filter: drop-shadow(0 calc(6*var(--e,1px)) 0 var(--karte-land-schatten));
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; /* das Gelände läuft über den Plan hinaus bis an den Schirmrand */
 }
 .pz-ebene { position: absolute; inset: 0; pointer-events: none; }
-.pz-papier { fill: var(--karte-land); stroke: var(--farbe-tinte); stroke-width: calc(3*var(--e,1px)); vector-effect: non-scaling-stroke; }
+.pz-umland { pointer-events: none; }
+.pz-haeuser { fill: color-mix(in oklab, var(--emblem-dunkel) 24%, var(--karte-land)); stroke: color-mix(in oklab, var(--farbe-tinte) 35%, transparent); stroke-width: .5; }
 .pz-hoehe { stroke: color-mix(in oklab, var(--farbe-tinte) 22%, transparent); stroke-width: .6; }
 .pz-h0 { fill: color-mix(in oklab, var(--karte-berg) 8%, var(--karte-land)); }
 .pz-h1 { fill: color-mix(in oklab, var(--karte-berg) 14%, var(--karte-land)); }
@@ -437,6 +507,12 @@
 .pz-h8 { fill: color-mix(in oklab, var(--karte-berg) 56%, var(--karte-land)); }
 .pz-h9 { fill: color-mix(in oklab, var(--karte-berg) 62%, var(--karte-land)); }
 .pz-elbe { fill: var(--karte-fluss); stroke: color-mix(in oklab, var(--farbe-tinte) 40%, var(--karte-fluss)); stroke-width: 1; }
+/* Gemaltes Gelände unter dem Plan (20.12.2026), gemalt nach Höhenmodell, Elbe und Felskante von GeoSN: 1130 × 830 m, links oben bei
+   x -281,5 und y -166,5 des Plans. Höhenlinien und Elbe stecken im Bild, Häuser außerhalb der Burg nur noch als Hauch. */
+.pz-plan::before { content: ""; position: absolute; pointer-events: none; background: url("../bild/szene/burgberg-gelaende.webp") 0 0 / 100% 100% no-repeat; left: -72.18%; top: -61.67%; width: 289.74%; height: 307.41%; }
+[data-ausschnitt="nah"] .pz-plan::before { left: -104.82%; top: -76.43%; width: 403.57%; height: 340.16%; }
+.pz-hoehe, .pz-elbe { fill: none; stroke: none; }
+.pz-haeuser { fill: color-mix(in oklab, var(--farbe-tinte) 9%, transparent); stroke: none; }
 .pz-fels { fill: color-mix(in oklab, var(--karte-kueste) 70%, var(--karte-land)); stroke: var(--farbe-tinte); stroke-width: calc(2.5*var(--e,1px)); vector-effect: non-scaling-stroke; }
 .pz-zone {
   fill: color-mix(in oklab, var(--farbe-flaeche) 45%, transparent); stroke: var(--farbe-tinte); stroke-width: calc(2.5*var(--e,1px)); stroke-dasharray: 8 6; vector-effect: non-scaling-stroke;
@@ -448,6 +524,7 @@
 .pz-zone--burggraf.pz-zone--gelegt { fill: color-mix(in oklab, var(--farbe-gruen) 42%, transparent); stroke-dasharray: none; }
 .pz-haus { fill: color-mix(in oklab, var(--emblem-dunkel) 32%, var(--karte-land)); stroke: color-mix(in oklab, var(--farbe-tinte) 45%, transparent); stroke-width: .5; }
 .pz-haus--wichtig { fill: var(--emblem-dach); stroke-width: .8; }
+.pz-haus:not(.pz-haus--wichtig) { fill: color-mix(in oklab, var(--farbe-tinte) 14%, transparent); stroke: color-mix(in oklab, var(--farbe-tinte) 20%, transparent); }
 .pz-leine { stroke: var(--farbe-tinte); stroke-width: calc(1.5*var(--e,1px)); stroke-dasharray: 2 4; stroke-linecap: round; }
 .pz-punkt { fill: var(--farbe-tinte); stroke: var(--karte-land); stroke-width: 1.2; }
 
@@ -489,6 +566,7 @@
 .pz-marke[data-art="ja"] { display: inline-flex; background: var(--farbe-akzent); }
 .pz-ziel--nein .pz-marke[data-art="nein"] { display: inline-flex; background: var(--farbe-flaeche); }
 .ms--puzzle[data-zustand="aufloesung"] .pz-marke, .ms--puzzle[data-zustand="geschafft"] .pz-marke { display: none; }
+.ms--puzzle:is(.pz--feier, [data-zustand="aufloesung"], [data-zustand="geschafft"]) .pz-beispiel { display: none; }
 
 .pz-ablage { display: flex; justify-content: space-around; gap: calc(8*var(--e,1px)); }
 .pz-stein {
@@ -512,6 +590,17 @@
 .pz-zone--ueber:not(.pz-zone--gelegt) { fill: color-mix(in oklab, var(--farbe-akzent) 60%, transparent); stroke-dasharray: none; }
 @media (hover: hover) { .ms--puzzle.pz--gewaehlt .pz-zone:not(.pz-zone--gelegt):hover { fill: color-mix(in oklab, var(--farbe-akzent) 45%, transparent); } }
 .pz-siegel--gelegt { animation: pz-setzen 220ms ease-out; }
+/* Welle, wenn ein Siegel einrastet (puzzle.js einrasten) */
+.pz-welle { grid-area: 1 / 1; width: 100%; height: 100%; border-radius: 50%; border: calc(6*var(--e,1px)) solid var(--farbe-akzent); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-tinte); opacity: 0; pointer-events: none; }
+/* Stufe „aus dem Kopf“: gesetzt, aber noch nicht geprüft; der gestrichelte Rand bleibt, bis die Gruppe prüft */
+.pz-ziel--gesetzt { background: var(--farbe-flaeche); }
+.pz-ziel--gesetzt .pz-ziel-loch { display: none; }
+/* jeder Herr behält seine Farbe, auch wenn er auf dem Teil eines anderen steht */
+.pz-ziel--gesetzt [data-teil="markgraf"] .sg-wachs { fill: var(--farbe-akzent); }
+.pz-ziel--gesetzt [data-teil="markgraf"] .sg-zeichen { stroke: var(--farbe-tinte); }
+.pz-ziel--gesetzt [data-teil="bischof"] .sg-wachs { fill: var(--farbe-kicker); }
+.pz-ziel--gesetzt [data-teil="burggraf"] .sg-wachs { fill: var(--farbe-gruen); }
+.pz-ziel--gesetzt :is([data-teil="bischof"], [data-teil="burggraf"]) .sg-zeichen { stroke: var(--farbe-flaeche); }
 @keyframes pz-setzen { from { scale: 1.3; } to { scale: 1; } }
 /* Stufe 7–8: Plan ohne Gebäudenamen, nur Elbe und Nordpfeil; der Name eines Teils erscheint, sobald sein Herr zu Hause ist */
 .ms[data-ohne-namen="ja"] .pz-name:not(.pz-name--wasser):not(.pz-offen), .ms[data-ohne-namen="ja"] .pz-leine:not(.pz-offen), .ms[data-ohne-namen="ja"] .pz-punkt:not(.pz-offen) { display: none; }
@@ -533,6 +622,8 @@
 /* Knapp: der Text fließt um den Vorlesen-Knopf, gleich ob die Dachzeile ausgeblendet ist */
 .ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech-inhalt::before { content: ""; float: right; width: calc(56*var(--e,1px)); height: calc(50*var(--e,1px)); }
 .ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech > .ms-sprech-inhalt, .ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-sprech > .ms-sprech-inhalt > * { margin-right: 0; }
+.ms--dilemma[data-lage="hoch"][data-knapp="ja"]:not([data-zustand="geschafft"]) .ms-sprech-inhalt::before { content: ""; float: right; width: calc(68*var(--e,1px)); height: calc(62*var(--e,1px)); }
+.ms--dilemma[data-lage="hoch"][data-knapp="ja"]:not([data-zustand="geschafft"]) .ms-sprech > .ms-sprech-inhalt > * { margin-right: 0; }
 .pz-spur-klein, .ms[data-plan-klein] .pz-spur-lang { display: none; }
 .ms[data-plan-klein] .pz-spur-klein { display: inline; }
 .ms[data-plan-klein] .pz-marke[data-art="ja"] { display: none; }
@@ -582,6 +673,25 @@
 .dl-karte { width: var(--dl-karte-b, 100%); aspect-ratio: 4 / 3; flex: none; margin: 0; }
 .dl-karte-bild { width: 100%; height: 100%; }
 .dl-karte svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* Gemaltes Gelände auf dem Pergament (20.12.2026): zwei Blätter entlang der Grenzen von 1485 hinter Umriss, Flüssen und Orten. Sie
+   wandern mit den Teilen der Zeichnung (gleiche Verschiebung in Anteilen von 376 × 282, gleicher Drehpunkt). */
+.dl-karte:not(.dl-karte--ort) .dl-karte-bild { position: relative; isolation: isolate; }
+.dl-karte:not(.dl-karte--ort) .dl-karte-bild::before, .dl-karte:not(.dl-karte--ort) .dl-karte-bild::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("../bild/szene/landkarte-1485-west.webp") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(calc(3*var(--e,1px)) calc(5*var(--e,1px)) 0 rgb(40 26 14 / .38)); transition: transform var(--ms-dauer) cubic-bezier(.3, .7, .2, 1);
+}
+.dl-karte:not(.dl-karte--ort) .dl-karte-bild::after { background-image: url("../bild/szene/landkarte-1485-ost.webp"); }
+.dl-karte:is([data-form="geteilt"], [data-form="geschichte"]) .dl-karte-bild::before { transform: translate(-3.723%, -1.773%) rotate(-2deg); }
+.dl-karte:is([data-form="geteilt"], [data-form="geschichte"]) .dl-karte-bild::after { transform: translate(3.723%, 1.773%) rotate(2deg); }
+/* Geteilt liegt das östliche Blatt auf dem Wittenberger Blatt: dessen Umriss und Elbe enden an der Papierkante (Weg aus den Grenzen in bilder.js berechnet) */
+.dl-karte:is([data-form="geteilt"], [data-form="geschichte"]) .lk-teil--west[clip-path] { clip-path: path("M0.0 145.2 -0.8 146.0 -0.5 300.6 200.0 300.8 200.6 300.5 196.8 271.8 184.7 231.6 166.6 213.4 150.5 201.4 132.5 183.4 118.4 175.3 104.4 165.3 92.2 159.2 70.3 155.2 60.4 150.3 45.4 147.3 34.0 149.2ZM149.9 -0.8 149.2 0.2 153.8 23.3 190.7 25.6 191.7 26.3 193.3 38.1 195.3 66.3 198.8 96.3 207.8 88.6 208.8 88.3 218.7 99.2 223.9 98.8 248.1 104.8 272.7 80.4 284.8 0.1 284.4 -0.7Z") view-box; }
+.dl-karte:not(.dl-karte--ort) .lk-papier { fill: none; }
+.dl-karte:not(.dl-karte--ort) :is(.lk-schatten, .lk-huegel, .lk-rahmen) { display: none; }
+.dl-karte:not(.dl-karte--ort) .lk .lk-land { fill: transparent; }
+.dl-karte:not(.dl-karte--ort):is([data-form="geteilt"], [data-form="geschichte"]) .lk .lk-land--ernst { fill: color-mix(in oklab, var(--farbe-kicker) 30%, transparent); }
+.dl-karte:not(.dl-karte--ort):is([data-form="geteilt"], [data-form="geschichte"]) .lk .lk-land--albrecht { fill: color-mix(in oklab, var(--farbe-akzent) 40%, transparent); }
+/* Die Zeichnung wächst als Ganzes mit der Karte: ihre Maße rechnen nicht noch einmal mit der Maßeinheit großer Schirme */
+.dl-karte .lk { --e: 1px; }
 .lk-papier { fill: var(--karte-land); stroke: var(--farbe-tinte); stroke-width: 3; stroke-linejoin: round; }
 .lk-schatten { fill: var(--karte-land-schatten); transform: translate(calc(6*var(--e,1px)), calc(9*var(--e,1px))); }
 .lk-schatten .lk-papier { fill: var(--karte-land-schatten); stroke: none; }
@@ -632,7 +742,8 @@
 
 /* Hände je Antwort als zwei Säulen: unter dem Bild, auf flacher Bühne daneben (dilemma.js ordnen) */
 .dl-buehne[data-neben] { flex-direction: row; }
-.dl-buehne[data-neben] .dl-karte { width: var(--dl-karte-n); }
+.dl-buehne[data-neben] .dl-karte:not(.dl-karte--ort) { width: var(--dl-karte-n); }
+.dl-buehne[data-neben] .dl-karte--ort { align-self: stretch; }
 .dl-stand {
   display: flex; align-items: flex-end; justify-content: center; gap: calc(18*var(--e,1px)); flex: none; padding: calc(8*var(--e,1px)) calc(18*var(--e,1px)); border-radius: calc(16*var(--e,1px));
   background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(4*var(--e,1px)) 0 var(--farbe-tinte);
@@ -646,6 +757,11 @@
 .dl-saeule--mehr .dl-saeule-balken { background: var(--farbe-akzent); }
 .dl-saeule-name { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); line-height: 1.2; }
 
+.dl-buehne[data-eng] .dl-stand { padding-block: calc(4*var(--e,1px)); }
+.dl-buehne[data-eng] .dl-saeule { gap: calc(1*var(--e,1px)); }
+.dl-buehne[data-eng] .dl-saeule-zahl { font-size: calc(20*var(--e,1px)); }
+.dl-buehne[data-eng] .dl-saeule-balken { height: calc((6 + 18*var(--anteil, 1))*var(--e,1px)); }
+
 /* Satz für die Unterlegenen und offene Frage am Schluss: abgesetzt, damit die Gruppe ihn bespricht */
 .dl-wort {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(10*var(--e,1px)); align-items: center; margin: calc(10*var(--e,1px)) 0 0; padding: calc(10*var(--e,1px)) calc(12*var(--e,1px));
@@ -654,8 +770,13 @@
 }
 .dl-wort .ms-sym { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
 
+/* Anreiz zur zweiten Runde auf der Fundstück-Karte (20.12.2026), der Knopf „Noch mal spielen“ steht gleich darunter */
+.ms-item > .dl-anders { grid-column: 1 / -1; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; } /* Satz, kein Kasten: sonst sähe er aus wie ein Knopf */
+.ms-item > .dl-anders .ms-sym { display: none; }
+
 /* Folge im Ortsbild. Stolpen: das gewählte Schild hängt, das andere liegt; Pillnitz: die Schaukel steht oder liegt quer */
-.dl-karte--bild .dl-karte-bild { position: relative; container-type: inline-size; }
+.dl-karte--ort { width: 100%; aspect-ratio: auto; flex: 1 1 0; min-height: 0; }
+.dl-karte--ort .dl-karte-bild { position: relative; container-type: inline-size; }
 .dl-ortsfolge { position: absolute; inset: 0; }
 .dl-schild {
   position: absolute; left: 50%; top: 12%; translate: -50% 0; display: none; width: max-content; max-width: 66%; padding: .35em .7em; text-align: center;
@@ -671,13 +792,108 @@
 .dl-schild[data-platz] { display: block; }
 .dl-schild[data-platz="liegt"] { top: auto; bottom: 5%; left: 34%; rotate: -9deg; background: color-mix(in oklab, var(--farbe-tinte) 16%, var(--karte-land)); box-shadow: none; }
 .dl-schild[data-platz="liegt"]::before, .dl-schild[data-platz="liegt"]::after { display: none; }
+.ms[data-lage="hoch"] .dl-schild[data-platz="haengt"] { top: 0; }
+.ms[data-lage="hoch"] .dl-schild[data-platz="liegt"] { bottom: 0; left: 50%; rotate: -5deg; }
 .dl-schild[data-platz="beide"] { z-index: 1; }
 .dl-schild[data-platz="beide"] ~ .dl-schild[data-platz="beide"] { z-index: 0; top: 46%; }
-.dl-schaukel { display: none; position: absolute; width: 44%; left: 6%; bottom: 3%; filter: drop-shadow(0 calc(4*var(--e,1px)) 0 color-mix(in oklab, var(--farbe-tinte) 55%, transparent)); }
-.dl-schaukel .dl-foto { width: 100%; height: auto; }
+/* E14 Holztafel Bischofsburg */
+/* Bischofsburg: gemalte Holztafel auf zwei Pfosten im Vordergrund. Die Pfosten laufen unten aus dem Bild (hochkant hinter die Aufgabenkarte oder
+   die Säulen), Turm und Giebel bleiben frei. --boden: wo die Pfosten enden, unter der Unterkante der Bühne; --pfahl: sichtbare Pfostenlänge. */
+[data-station="bischofsburg"] .dl-grund { background: #4e5f3d; }
+[data-station="bischofsburg"] .ms[data-lage="hoch"] .dl-grund img { height: max(83cqh, 76cqw); object-position: 46% 0; }
+[data-station="bischofsburg"] .dl-stand { position: relative; z-index: 1; }
+[data-station="bischofsburg"] .dl-ortsfolge { --boden: calc(-14*var(--e,1px)); --pfahl: 17cqh; --ort: 27%; }
+[data-station="bischofsburg"] .dl-buehne:not([data-neben]):has(.dl-stand) .dl-ortsfolge { --boden: calc(-180*var(--e,1px)); }
+[data-station="bischofsburg"] .ms[data-lage="quer"] .dl-buehne:not([data-neben]):has(.dl-stand) .dl-ortsfolge { --ort: 18%; --versatz: 0em; }
+[data-station="bischofsburg"] .ms[data-lage="quer"] .dl-buehne:not([data-neben]):has(.dl-stand) .dl-schild { font-size: calc(28*var(--e,1px)); }
+[data-station="bischofsburg"] .ms[data-lage="hoch"] .dl-ortsfolge { --pfahl: 2.1em; --ort: 50%; }
+[data-station="bischofsburg"] .ms[data-lage="hoch"] .dl-buehne:has(.dl-stand) .dl-ortsfolge { --boden: calc(-24*var(--e,1px)); --pfahl: 4.2em; }
+[data-station="bischofsburg"] .dl-buehne[data-neben] .dl-ortsfolge { --ort: 50%; }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild {
+  top: auto; bottom: calc(var(--boden) + var(--pfahl)); left: var(--ort); max-width: none; padding: .46em 1.2em .62em; white-space: nowrap;
+  background: none; border: 0 solid transparent; border-radius: 0; box-shadow: none; border-image: url("../bild/szene/holztafel-1.webp") 0 62 fill / 0 .95em / 0 stretch;
+}
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild::before, [data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild::after {
+  top: calc(100% - 2px); bottom: auto; left: calc(50% - 3.3em); right: auto; width: .6em; height: calc(var(--pfahl) + 4px); background: url("../bild/szene/holzpfosten.webp") 0 0 / 100% 100% no-repeat;
+}
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild::after { left: calc(50% + 2.7em); }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild--frage { min-width: 3.6em; padding-inline: .9em; }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild--frage::before { left: 20%; width: .42em; }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild--frage::after { left: auto; right: 20%; width: .42em; }
+/* zwei Zeilen Schrift auf zwei Brettern */
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding="cosel"] {
+  width: 9.4em; padding: .28em .9em .42em; white-space: normal; line-height: 1.5; border-image: url("../bild/szene/holztafel-2.webp") 0 62 fill / 0 .84em / 0 stretch;
+}
+/* das andere Schild lehnt unten schief an den Pfosten */
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding][data-platz="liegt"] { bottom: calc(var(--boden) + .5em); left: calc(var(--ort) + var(--versatz, 1.2em)); rotate: -6deg; z-index: 1; filter: saturate(.6) brightness(.93); }
+/* am Schluss beide an denselben Pfosten */
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding="cosel"][data-platz="beide"] { z-index: 1; }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding="bischoefe"][data-platz="beide"] { z-index: 0; bottom: calc(var(--boden) + var(--pfahl) + 4em); }
+[data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding="bischoefe"][data-platz="beide"]::before, [data-station="bischofsburg"] .ms .dl-ortsfolge .dl-schild[data-ding="bischoefe"][data-platz="beide"]::after { height: 1.2em; }
+/* Ende E14 Holztafel Bischofsburg */
+/* Größe und Fußpunkt auf dem Weg rechnet dilemma.js aus dem gezeigten Ausschnitt des Parkbilds (--dl-s-x, --dl-s-y, --dl-s-h) */
+.dl-schaukel { display: none; position: absolute; left: var(--dl-s-x, 25%); top: var(--dl-s-y, 100%); height: var(--dl-s-h, 60%); aspect-ratio: 576 / 863; translate: -50% -100%; }
+.dl-schaukel-bild, .dl-schaukel-schatten { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dl-schaukel-schatten { overflow: visible; fill: color-mix(in oklab, var(--farbe-tinte) 38%, transparent); }
 .dl-schaukel[data-platz] { display: block; }
-.dl-schaukel[data-platz="liegt"] { rotate: 78deg; bottom: -4%; }
-.dl-karte[data-form="folge"] .dl-schaukel[data-platz="liegt"] ~ .dl-schild--frage, .dl-karte[data-form="folge"] .dl-schild--frage:has(~ .dl-schaukel[data-platz="liegt"]) { display: block; }
+/* vor der Entscheidung ist der Platz leer: nur der Umriss der Schaukel */
+.dl-schaukel-umriss { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dl-schaukel[data-platz="leer"] .dl-schaukel-umriss { display: block; }
+.dl-schaukel:not([data-platz="leer"]) .dl-schaukel-umriss { display: none; }
+.dl-schaukel[data-platz="leer"] .dl-schaukel-bild, .dl-schaukel[data-platz="leer"] .dl-schaukel-schatten { display: none; }
+.dl-schaukel-umriss path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dl-umriss-grund path { fill: color-mix(in oklab, var(--karte-land) 58%, transparent); stroke: var(--karte-land); stroke-width: calc(7*var(--e,1px)); }
+.dl-umriss-strich path { stroke: var(--farbe-tinte); stroke-width: calc(3*var(--e,1px)); stroke-dasharray: calc(9*var(--e,1px)) calc(8*var(--e,1px)); }
+/* umgekippt: um die Mitte gedreht, die lange Seite liegt auf dem Weg */
+.dl-schaukel[data-platz="liegt"] { rotate: 84deg; translate: -50% -84%; }
+.dl-schaukel[data-platz="liegt"] .dl-schaukel-schatten { display: none; }
+.dl-schaukel[data-platz="liegt"]::before { content: ""; position: absolute; right: -3%; top: 6%; width: 10%; height: 92%; border-radius: 50%; background: color-mix(in oklab, var(--farbe-tinte) 38%, transparent); }
+/* Die Schaukel braucht den Boden: die Säulen stehen unten rechts daneben statt darunter; hochkant ist neben ihnen nur für eine kleinere Platz */
+.dl-buehne:has(.dl-schaukel) .dl-stand { position: absolute; right: 0; bottom: 0; }
+.ms[data-lage="hoch"] .dl-buehne:has(.dl-schaukel) .dl-stand { gap: calc(8*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(8*var(--e,1px)); }
+.ms[data-lage="hoch"] .dl-buehne:has(.dl-schaukel) .dl-saeule { width: calc(88*var(--e,1px)); }
+/* H3 Personen (20.12.2026): je Meinung eine Figur. Platz und Größe im Spielfeld rechnet dilemma.js personenStellen (--x Körpermitte, --u Fußpunkt, --h Höhe) */
+.dl-leute { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.dl-person { position: absolute; display: block; aspect-ratio: 2 / 3; transform-origin: 50% 100%; }
+.dl-person[data-person="ernst"] { aspect-ratio: 585 / 900; }
+.dl-person[data-person="albrecht"] { aspect-ratio: 444 / 900; }
+.dl-person[data-person="bischof"] { aspect-ratio: 705 / 900; }
+.dl-person[data-person="graefin"] { aspect-ratio: 907 / 900; }
+.dl-person[data-person="fuerstin"] { aspect-ratio: 700 / 900; }
+.dl-person[data-person="kind"] { aspect-ratio: 517 / 900; }
+.dl-person[data-person="bote"] { aspect-ratio: 480 / 900; }
+.dl-person[hidden] { display: none; }
+.dl-person img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dl-person-b, .dl-person:is([data-haltung="b"], [data-dran]) .dl-person-a { opacity: 0; }
+.dl-person:is([data-haltung="b"], [data-dran]) .dl-person-b { opacity: 1; }
+.dl-leute .dl-person { left: var(--x, -100%); top: var(--u, 0); height: var(--h, 0); translate: -50% -100%; }
+/* im Park stehen sie auf dem Weg: flacher Schatten wie unter der Schaukel */
+.dl-leute:has([data-person="kind"]) .dl-person::before { content: ""; position: absolute; left: 22%; right: 10%; bottom: -2%; height: 7%; border-radius: 50%; background: color-mix(in oklab, var(--farbe-tinte) 38%, transparent); }
+/* wer dran ist, tritt vor; nach der Wahl winken beide, die gewählte Seite steht vorn */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-einst-bewegung="ruhig"]) .dl-person { transition: transform 260ms ease-out; }
+  html:not([data-einst-bewegung="ruhig"]) .dl-person:is([data-dran], [data-vorn]) { transform: translateY(-2%) scale(1.07); }
+}
+/* Platz für die zwei: schmale Säulen am Handy im Wappensaal, das Schild der Burg etwas weiter rechts */
+@container (max-width: 520px) {
+  .ms[data-lage="hoch"] .dl-karte:not(.dl-karte--ort) ~ .dl-stand { gap: calc(6*var(--e,1px)); padding-inline: calc(8*var(--e,1px)); }
+  .ms[data-lage="hoch"] .dl-karte:not(.dl-karte--ort) ~ .dl-stand .dl-saeule { width: calc(78*var(--e,1px)); }
+}
+[data-station="bischofsburg"] .ms[data-lage="quer"] .dl-buehne:not(:has(.dl-stand)) .dl-ortsfolge { --ort: 32%; }
+/* Person und Bild ihrer Meinung in einem Rahmen: auf den Karten der zwei Seiten und beim Zählen */
+.dl-paar { position: relative; display: block; width: 100%; height: 100%; overflow: clip; border-radius: inherit; }
+.dl-paar .dl-person { left: 25%; top: 7%; height: 168%; translate: -50% 0; transform-origin: 50% 45%; }
+.dl-paar--allein .dl-person { left: 50%; }
+.dl-paar .dl-paar-bild { position: absolute; right: 4%; top: 8%; bottom: 8%; width: 50%; }
+.dl-seite-bild:has(.dl-paar) { padding: 0; }
+.dl-wahl-bild:has(.dl-paar) { border-radius: calc(14*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 40%, var(--farbe-flaeche)); border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); }
+/* der Bote steht hinter seinem Brief */
+.dl-post { display: grid; justify-items: center; width: 100%; }
+.dl-bote { position: relative; width: min(100%, calc(480*var(--e,1px))); height: calc(124*var(--e,1px)); }
+.dl-bote .dl-person { left: 50%; top: 0; height: calc(236*var(--e,1px)); translate: -50% 0; }
+.dl-post > .dl-brief { position: relative; z-index: 1; }
+@container (max-height: 430px) { .dl-bote { display: none; } }
+/* Ende H3 Personen */
 /* Hinweis aus Wörtern (Quellenrätsel): ein Zettel statt eines Bilds */
 .dl-zettel {
   width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; gap: calc(6*var(--e,1px)); rotate: -2deg; background: var(--karte-land); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte-leise); border-radius: calc(6*var(--e,1px));
@@ -687,13 +903,23 @@
 .dl-vorhang {
   position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: calc(16*var(--e,1px)); overflow: auto;
   /* Tafel über dem Spiel: nichts wird verdeckt, alle sehen dasselbe (keine Rollen je Kind) */
-  background: color-mix(in oklab, var(--spiel-vorhang) 82%, transparent);
+  /* abgedunkeltes Grundbild statt Farbfläche: die Station bleibt hinter der Tafel zu erkennen */
+  background: color-mix(in oklab, var(--farbe-tinte) 62%, transparent);
 }
 .dl-vorhang-inhalt {
   position: relative; width: min(100%, calc(680*var(--e,1px))); display: grid; justify-items: center; gap: calc(12*var(--e,1px)); text-align: center; padding: calc(22*var(--e,1px)) calc(20*var(--e,1px)) calc(20*var(--e,1px));
   background: var(--ms-karte); background-image: var(--tafel-muster); background-size: calc(7*var(--e,1px)) calc(7*var(--e,1px));
   border: var(--tafel-rand); border-radius: var(--tafel-radius); box-shadow: var(--tafel-schatten);
 }
+/* Tafel offen: die Einstiegstafel mit ihrem alten Hauptknopf verschwindet ganz, es bleibt ein gelber Knopf.
+   visibility statt display: die Spielfläche wird weiter an ihr gemessen, nichts springt beim Öffnen und Schließen */
+.ms.dl--tafel > .ms-seite { visibility: hidden; }
+/* Handy hoch: das Stationsschild ist oft zweizeilig; Bild, Plan und Zwischenkarten beginnen darunter */
+@media (orientation: portrait) and (max-width: 480px) { .sw-station .ms--dilemma { --ms-kopf-top: 76px; } }
+@media (orientation: portrait) and (max-width: 380px) { .sw-station .ms--puzzle { --ms-kopf-top: 76px; } }
+.sw-station .ms[data-lage="hoch"] .dl-vorhang { place-items: safe center; padding-top: calc(var(--ms-kopf-top) + calc(10*var(--e,1px))); }
+/* Computer und Tablet quer: die Tafel beginnt unter dem Stationsschild (1366 × 768: Schild ragte 10 px in die Karte); flaches Handy: quer.css */
+@media (min-height: 501px) { .sw-station .ms[data-lage="quer"] .dl-vorhang { place-items: safe center; padding-top: calc(var(--ms-kopf-top, 0px) + calc(4*var(--e,1px))); } }
 .dl-vorhang-inhalt > .ms-vorlesen { position: absolute; right: calc(12*var(--e,1px)); top: calc(12*var(--e,1px)); }
 .dl-vorhang-inhalt .ms-frage { margin: 0 calc(52*var(--e,1px)); }
 .dl-vorhang-inhalt .ms-satz { margin: 0 auto; }
@@ -720,6 +946,22 @@
 .dl-wahl-haken .ms-sym { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); stroke-width: 3; }
 .dl-wahl[aria-checked="true"] { translate: 0 calc(-4*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
 .dl-wahl[aria-checked="true"] .dl-wahl-haken { visibility: visible; }
+/* Hände zählen: die Seite mit mehr Händen hebt sich wie eine gewählte Karte */
+.dl-wahl[data-fuehrt] { translate: 0 calc(-4*var(--e,1px)); background: color-mix(in oklab, var(--farbe-akzent-hell) 45%, var(--farbe-flaeche)); box-shadow: 0 calc(8*var(--e,1px)) 0 var(--farbe-tinte); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-einst-bewegung="ruhig"]) .dl-wahl { transition: translate 220ms cubic-bezier(.3,1.6,.5,1), scale 220ms ease-out, box-shadow 220ms ease-out, background-color 160ms ease-out; }
+  /* gewählt: die Karte springt vor, „Gewählt“ wird aufgestempelt, die andere tritt zurück */
+  html:not([data-einst-bewegung="ruhig"]) .dl-wahl[aria-checked="true"] { animation: dl-gewaehlt 300ms ease-out; }
+  html:not([data-einst-bewegung="ruhig"]) .dl-wahl[aria-checked="true"] .dl-wahl-haken { animation: dl-stempel 260ms ease-in 120ms both; }
+  html:not([data-einst-bewegung="ruhig"]) .dl-wahlen:has(.dl-wahl:is([aria-checked="true"], [data-fuehrt])) .dl-wahl:not([aria-checked="true"], [data-fuehrt]) { scale: .95; }
+  /* nach der Wahl: Balken wachsen, die gewählte Seite springt */
+  html:not([data-einst-bewegung="ruhig"]) .dl-saeule-balken { transform-origin: 50% 100%; animation: dl-waechst 420ms cubic-bezier(.3,1.3,.5,1) both; }
+  html:not([data-einst-bewegung="ruhig"]) .dl-person[data-vorn] { animation: dl-sprung 300ms ease-out 2; }
+}
+@keyframes dl-gewaehlt { 45% { transform: scale(1.06) rotate(-1deg); } }
+@keyframes dl-stempel { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dl-waechst { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes dl-sprung { 45% { transform: translateY(-9%) scale(1.09); } }
 /* Hände zählen: Minus, Zahl, Plus unter jeder Antwort; darunter klein der Weg ohne Zählen */
 .dl-zaehler { align-self: end; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(6*var(--e,1px)); width: min(100%, calc(260*var(--e,1px))); margin-top: calc(6*var(--e,1px)); }
 .dl-wahl--zahl { grid-template-rows: auto auto 1fr auto; }
@@ -770,10 +1012,9 @@
 .dl-brief p { margin: 0; font-size: calc(20*var(--e,1px)); line-height: 1.4; }
 .dl-brief-anrede, .dl-brief-gruss { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); }
 .dl-brief-gruss { justify-self: end; }
+/* Satz aus einer Quelle statt Brief: gerade, mit Balken, die Quelle darunter */
+.dl-brief--zitat { rotate: none; border-left-width: calc(10*var(--e,1px)); border-left-color: var(--farbe-kicker); }
 .dl-brief .dl-brief-vermerk { font-size: calc(14*var(--e,1px)); line-height: 1.3; padding-top: calc(6*var(--e,1px)); border-top: calc(1.5*var(--e,1px)) solid var(--farbe-tinte-leise); }
-.dl-karte--bild { aspect-ratio: 16 / 10; }
-.dl-karte--bild .dl-karte-bild { border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(18*var(--e,1px)); overflow: hidden; background: var(--farbe-flaeche); box-shadow: 0 calc(5*var(--e,1px)) 0 var(--farbe-tinte); }
-.dl-karte--bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dl-wahl-bild .dl-foto { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ms-aufkleber .dl-foto, .ms-flug .dl-foto { width: 100%; height: 100%; object-fit: contain; display: block; }
 @container (max-width: 520px) {
@@ -903,9 +1144,20 @@
 .sz-schachtdeckel .sz-futter, .sz-schachtdeckel .sz-roehre { stroke: var(--farbe-tinte); stroke-width: 2.5; }
 .sz-schachtdeckel .sz-mauerkante { fill: #d9c9a6; stroke: var(--farbe-tinte); stroke-width: 2.5; }
 .sz-schachtdeckel .sz-schicht { fill: none; stroke: rgb(30 18 8 / .35); stroke-width: 2; stroke-dasharray: 14 8; }
+.sz-schachtdeckel .sz-schicht { display: none; }
+/* Grubenschacht: die Erdschichten sind im Szenenbild gemalt (20.12.2026), die gezeichnete Deckfläche entfällt beim Schätzen. In der
+   Auflösung endet der Schacht bei 32 m, und dieselbe Fläche wird zur Grube (Längen in Metern der Szene). */
+.sz-schachtdeckel .sz-erde { visibility: hidden; }
+.ms--schaetzfrage:is([data-zustand="aufloesung"], [data-zustand="geschafft"]) .sz-schachtdeckel:has(.sz-erde) { opacity: 1; }
+:is([data-zustand="aufloesung"], [data-zustand="geschafft"]) .sz-schachtdeckel .sz-erde {
+  visibility: visible; x: 34.2px; y: 30.3px; width: 7.6px; height: 3.4px; rx: 3.8px; ry: 1.7px;
+  fill: #27364f; stroke: #f3e8cb; stroke-width: 4; vector-effect: non-scaling-stroke;
+}
+:is([data-zustand="aufloesung"], [data-zustand="geschafft"]) .sz-schachtdeckel .sz-erde ~ .sz-futter { height: 29.9px; fill: #efe2c4; }
+:is([data-zustand="aufloesung"], [data-zustand="geschafft"]) .sz-schachtdeckel .sz-erde ~ .sz-roehre { height: 30.6px; fill: #27364f; stroke: none; }
 
 /* ---------- Schätzfrage quer: Bodenleiste statt Seitenkarte ----------
-   Links Ruprecht mit Frage und Satz, rechts Regler und Hauptknopf; die Szene darüber bekommt die ganze Breite. Gleicher Aufbau in
+   Links Hasel mit Frage und Satz, rechts Regler und Hauptknopf; die Szene darüber bekommt die ganze Breite. Gleicher Aufbau in
    allen Phasen; nach dem Einsammeln wächst die Leiste um die Fundstück-Karte. */
 .ms--schaetzfrage[data-lage="quer"] .ms-seite {
   left: 50%; right: auto; top: auto; bottom: var(--ms-rand); translate: -50% 0; width: min(calc(1180*var(--e,1px)), calc(100% - 2 * var(--ms-rand)));
@@ -922,15 +1174,15 @@
 .ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-area: regler; }
 .ms--schaetzfrage[data-lage="quer"] .ms-knoepfe { grid-area: knoepfe; flex-wrap: nowrap; }
 .ms--schaetzfrage[data-lage="quer"] .ms-knoepfe .ms-haupt { min-width: calc(250*var(--e,1px)); }
-.ms--schaetzfrage[data-lage="quer"] .ms-quelle { grid-area: quelle; justify-self: end; font-size: calc(13*var(--e,1px)); }
+.ms--schaetzfrage[data-lage="quer"] .ms-quelle { grid-area: quelle; justify-self: end; margin-top: calc(8*var(--e,1px)); font-size: calc(13*var(--e,1px)); } /* Abstand zum Schattenrand des Hauptknopfs */
 .ms--schaetzfrage[data-lage="quer"] .ms-regler[hidden] + .ms-knoepfe { grid-column: 1 / -1; }
 .ms--schaetzfrage[data-lage="quer"][data-zustand="geschafft"] .ms-seite { top: auto; }
 .ms--schaetzfrage[data-lage="quer"] .ms-sprech > .ms-vorlesen { top: 50%; translate: 0 -50%; }
 .ms--schaetzfrage[data-lage="quer"] .ms-sprech { padding-right: calc(60*var(--e,1px)); }
 .ms--schaetzfrage[data-lage="quer"] .ms-frage, .ms--schaetzfrage[data-lage="quer"] .ms-kicker { margin-right: 0; }
 .ms--schaetzfrage[data-lage="quer"] .ms-regler { grid-template-columns: calc(64*var(--e,1px)) calc(116*var(--e,1px)) calc(64*var(--e,1px)); }
-/* Kamelie: die Blüte ist so groß wie eine Blüte im Bild; ein dünner Ring zeigt, wo man greift */
-.ms--schaetzfrage[data-szene="kamelie"] .ms-eimer::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); translate: -50% -50%;
+/* Kamelie: ein dünner Ring zeigt, wo man greift */
+.ms--schaetzfrage[data-szene="kamelie"] .ms-eimer::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(42*var(--e,1px)); height: calc(42*var(--e,1px)); translate: -50% -50%;
   border-radius: 50%; border: calc(2*var(--e,1px)) solid var(--farbe-flaeche); box-shadow: 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte); pointer-events: none; }
 .ms--schaetzfrage[data-szene="kamelie"] .ms-eimer[aria-disabled="true"]::before { display: none; }
 .ms--schaetzfrage[data-lage="hoch"][data-zustand="frage"] .ms-regler { display: none; } /* Handy: die Tafel nennt den Wert, der Knopf bleibt im Bild */
@@ -946,9 +1198,7 @@
 .ms--schaetzfrage[data-szene="brunnen"] .ms-eimer svg { filter: drop-shadow(0 0 calc(1.2*var(--e,1px)) #FFF4D6) drop-shadow(0 0 calc(3*var(--e,1px)) rgb(255 244 214 / .85)) drop-shadow(0 calc(1*var(--e,1px)) calc(1.5*var(--e,1px)) rgb(0 0 0 / .55)); }
 /* Vorlesen-Knopf oben rechts in der Tafel verdeckt keinen Text */
 .ms[data-lage="hoch"] .ms-sprech > :not(.ms-vorlesen):nth-child(-n+2) { margin-right: calc(58*var(--e,1px)); }
-/* Grubenschacht: Schnittfenster im Gesamtbild hervorgehoben */
-.sz-schnittrahmen { fill: none; stroke: rgb(255 250 235 / .95); stroke-width: 2.5; stroke-dasharray: 10 6; filter: drop-shadow(0 0 calc(6*var(--e,1px)) rgb(255 236 170 / .9)); }
-@media (forced-colors: active) { .sz-schnittrahmen { stroke: CanvasText; filter: none; } }
+.ms.ms--schaetzfrage[data-lage="hoch"] .ms-sprech > .ms-sprech-inhalt > .ms-frage { margin-right: calc(68*var(--e,1px)); } /* „Wie tief ist der Burgbrunnen?“ stieß an den Knopf */
 
 /* Legende des Burgberg-Plans: oben links im Plan, klein und ruhig; auf sehr kleinem Plan entfällt sie */
 .pz-legende {
@@ -968,6 +1218,48 @@
   display: flex; flex-wrap: wrap; justify-content: center; gap: calc(2*var(--e,1px)) calc(12*var(--e,1px)); padding: calc(4*var(--e,1px)) calc(8*var(--e,1px));
 }
 .ms--puzzle.pz--fertig[data-zustand] .pz-legende { display: none; }
+
+/* ---------- Geste am Start von Schätzfrage und Puzzle (20.12.2026): eine Hand zeigt einmal, was zu ziehen ist ----------
+   Der Punkt 0/0 ist die Fingerspitze. data-an: sichtbar, data-druck: die Hand greift, data-still: ruhiges Bild bei reduzierter Bewegung. */
+.ms-geste { position: absolute; left: 0; top: 0; z-index: 19; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 180ms ease-out; }
+.ms-geste[data-an], .ms-geste[data-still] { opacity: 1; }
+.ms-geste > * { position: absolute; left: 0; top: 0; translate: -50% -50%; }
+.ms-geste > .ms-geste-hand {
+  width: calc(50*var(--e,1px)); height: calc(50*var(--e,1px)); translate: -35% -10%; transform-origin: 35% 10%; scale: 1.16; transition: scale 160ms ease-out;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath d='M13.500 8.500a4 4 0 0 1 8 0v12a3.800 3.800 0 0 1 7.200 0 3.800 3.800 0 0 1 7 1.500 3.500 3.500 0 0 1 6.300 2.500V32c0 8.500-5.200 14-13.500 14-6.500 0-9.800-2.600-13-7.800L7.200 29a3.700 3.700 0 0 1 6.300-3.900z' fill='%23FFF8E6' stroke='%231A171B' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M21.500 20.500v7M28.700 20.500v7M35.700 22v6' fill='none' stroke='%231A171B' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 calc(3*var(--e,1px)) 0 rgb(26 23 27 / .45));
+}
+.ms-geste > .ms-geste-ring {
+  width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); border-radius: 50%; border: calc(4*var(--e,1px)) solid var(--farbe-akzent);
+  box-shadow: 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(1.5*var(--e,1px)) var(--farbe-tinte); scale: 1.5; opacity: 0; transition: scale 160ms ease-out, opacity 160ms ease-out;
+}
+.ms-geste[data-druck] > .ms-geste-hand, .ms-geste[data-still] > .ms-geste-hand { scale: 1; }
+.ms-geste[data-druck] > .ms-geste-ring, .ms-geste[data-still] > .ms-geste-ring { scale: 1; opacity: 1; }
+/* ruhiges Bild der Schätzfrage: Ring am Eimer, gestrichelter Weg, Hand am Ende des Wegs */
+.ms-geste > .ms-geste-bahn { display: none; }
+.ms-geste[data-still] > .ms-geste-bahn {
+  display: block; top: calc(24*var(--e,1px)); height: max(0px, calc(var(--geste-weg, 0px) - calc(24*var(--e,1px)))); translate: -50% 0; width: calc(5*var(--e,1px));
+  background: repeating-linear-gradient(to bottom, var(--farbe-akzent) 0 calc(8*var(--e,1px)), var(--farbe-tinte) calc(8*var(--e,1px)) calc(12*var(--e,1px)));
+}
+.ms-geste[data-still][data-hoch] > .ms-geste-bahn { top: auto; bottom: calc(24*var(--e,1px)); height: max(0px, calc(-1 * var(--geste-weg, 0px) - calc(24*var(--e,1px)))); }
+.ms-geste[data-still]:not(.ms-geste--siegel) > .ms-geste-hand { top: var(--geste-weg, 0px); }
+/* Puzzle: die Hand trägt ein Siegel; im ruhigen Bild steht sie an einem Siegel der Ablage */
+.ms-geste--siegel > .ms-geste-hand { left: calc(14*var(--e,1px)); top: calc(16*var(--e,1px)); }
+.ms-geste--siegel > .ms-geste-ring { display: none; }
+.pz-stein > .ms-geste--siegel { left: 50%; top: calc(40*var(--e,1px)); }
+.pz-ziel--kommt > .pz-siegel, .pz-ziel--kommt > .pz-ziel-name, .pz-ziel--kommt > .pz-marke[data-art] { visibility: hidden; }
+.ms--puzzle.pz--geste .pz-ziel:not(.pz-ziel--belegt) { background: color-mix(in oklab, var(--farbe-akzent-hell) 55%, transparent); box-shadow: 0 0 0 calc(6*var(--e,1px)) color-mix(in oklab, var(--farbe-akzent) 70%, transparent); }
+
+/* ---------- Puzzle, Schluss auf dem Plan (20.12.2026): drei Teile rasten ein, der Burgberg leuchtet, dann kommt die Karte ---------- */
+.pz-feier { pointer-events: none; }
+.pz-feier .pz-zone { pointer-events: none; }
+.ms--puzzle.pz--feier .pz-marke { display: none; }
+.pz-feier-grund { fill: color-mix(in oklab, var(--farbe-tinte) 55%, var(--karte-berg)); stroke: none; }
+.pz-feier-schatten { fill: var(--farbe-tinte); stroke: var(--farbe-tinte); stroke-width: 2; translate: 0 3px; }
+.pz-feier-rand { fill: none; stroke: var(--farbe-akzent-hell); stroke-width: calc(6*var(--e,1px)); stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; }
+.pz-feier-licht { fill: color-mix(in oklab, var(--farbe-akzent-hell) 72%, transparent); stroke: var(--farbe-akzent-hell); stroke-width: calc(16*var(--e,1px)); stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; }
+/* der ganze Burgberg behält einen goldenen Rand */
+.ms--puzzle.pz--ganz .pz-berg > .pz-fels { stroke: var(--farbe-akzent); stroke-width: calc(13*var(--e,1px)); stroke-linejoin: round; }
 /* Vorlesen-Knopf oben rechts verdeckt weder Tafeltitel noch Arbeitssatz noch den ersten Satz der Sprechtafel */
 .dl-vorhang-inhalt > .dl-tafel-text { padding-inline: calc(64*var(--e,1px)); }
 .dl-vorhang-inhalt > .dl-tafel-text .ms-frage { margin-inline: 0; }
@@ -975,6 +1267,7 @@
 .ms--dilemma[data-lage="hoch"] .ms-sprech-inhalt > :nth-child(-n+2):not(.ms-item) { margin-right: calc(70*var(--e,1px)); }
 .ms--dilemma[data-lage="hoch"] .ms-sprech-inhalt > .ms-item { margin-right: 0; }
 .ms--dilemma[data-lage="quer"] .ms-sprech > .ms-kicker { margin-right: calc(70*var(--e,1px)); }
+.ms--puzzle[data-lage="hoch"] .ms-item-text > .ms-item-name { margin-right: calc(68*var(--e,1px)); }
 .ms--dilemma .ms-item-text > .ms-item-name { margin-right: calc(68*var(--e,1px)); font-size: calc(24*var(--e,1px)); hyphenate-limit-chars: 12 5 5; }
 /* schmal: Titel und Arbeitszeile links, der Vorlesen-Knopf rechts hat seinen eigenen Platz */
 @container (max-width: 520px) {
@@ -990,6 +1283,10 @@
 /* flach (Handy quer): jede Tafel und die Spalte passen ohne Rollen; Bild links neben dem Text, beide Knöpfe in einer Zeile */
 @container (max-height: 430px) {
   .ms--dilemma .ms-seite > .ms-wer, .ms--dilemma .dl-vorhang-inhalt > .dl-nummer { display: none; }
+  /* „Noch mal spielen“ ist hier nur ein Symbol: der Satz zeigt dasselbe Zeichen */
+  .ms-item > .dl-anders { display: grid; } .ms-item > .dl-anders .ms-sym { display: block; }
+  /* zweite Runde: die Lage ist bekannt, die erste Wahl bekommt den Platz */
+  .ms--dilemma[data-zustand="leer"] .ms-sprech:has(.dl-wort) :is(.ms-kicker, .ms-satz--neben) { display: none; }
   .ms--dilemma .dl-vorhang-inhalt { gap: 8px; padding: 8px 14px 12px; }
   .ms--dilemma .dl-tun { margin-top: 2px; font-size: 16px; }
   .ms--dilemma .dl-vorhang-inhalt > .ms-vorlesen { top: 6px; right: 10px; }
@@ -1001,7 +1298,7 @@
   .ms--dilemma .dl-brief { width: min(100%, 560px); grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 18px; }
   .ms--dilemma .dl-brief p { grid-column: 1 / -1; font-size: 18px; line-height: 1.3; }
   .ms--dilemma .dl-brief .dl-brief-gruss { grid-column: 2; grid-row: 4; }
-  .ms--dilemma .dl-brief .dl-brief-vermerk { grid-column: 1; grid-row: 4; align-self: center; border: 0; padding: 0; font-size: 14px; }
+  .ms--dilemma .dl-brief:not(.dl-brief--zitat) .dl-brief-vermerk { grid-column: 1; grid-row: 4; align-self: center; border: 0; padding: 0; font-size: 14px; }
   .ms--dilemma .dl-wahl:has(.dl-wahl-bild) { grid-template-columns: 100px minmax(0, 1fr); grid-template-rows: none; column-gap: 10px; align-content: center; }
   .ms--dilemma .dl-wahl:has(.dl-wahl-bild) > * { grid-column: 2; }
   .ms--dilemma .dl-wahl:has(.dl-wahl-bild) > .dl-wahl-bild { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 100px; }
@@ -1019,4 +1316,70 @@
   .ms--dilemma .dl-saeule-name { font-size: 14px; }
 }
 /* Langer Fundstück-Name läuft nicht unter den Vorlesen-Knopf */
-.ms-item-text > .ms-item-name { hyphens: auto; overflow-wrap: break-word; font-size: clamp(calc(20*var(--e,1px)), 3cqw, calc(32*var(--e,1px))); }
+.ms-item-text > .ms-item-name { hyphens: auto; hyphenate-limit-chars: 14 6 6; overflow-wrap: break-word; font-size: clamp(calc(20*var(--e,1px)), 3cqw, calc(32*var(--e,1px))); }
+
+/* Kleines Handy hoch (iPhone SE): beim Spielen bekommt der Plan die Höhe, die Quellen stehen dann bei der Auflösung */
+@media (orientation: portrait) and (max-height: 739px) and (max-width: 699px) {
+  .ms--puzzle:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-quelle { display: none; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-tafel { padding: 0; }
+}
+@media (max-width: 349px) {
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-seite { gap: 4px; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .pz-spur { font-size: 14px; padding: 1px 2px; gap: 7px; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .pz-ablage .pz-siegel { width: 46px; height: 46px; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .pz-tipp { min-height: 44px; padding-inline: 10px; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp="ja"] .ms-wer { padding-inline: 10px; font-size: 14px; }
+}
+
+/* Handy hoch (muss 5): der Plan bekommt die Höhe. Beim Spielen ohne Dachzeile und Quellen (die Quellen stehen
+   bei der Auflösung, wie schon auf kleinen Handys); ohne die Schilder Albrechtsburg und Dom, die Hinweise nennen dann die Richtung
+   (spurKlein in inhalte.js). Die ersten zwei Schilder, Linien und Punkte sind Albrechtsburg und Dom (BESCHRIFTUNG in puzzle.js). */
+@media (orientation: portrait) and (max-width: 699px) {
+  .ms--puzzle[data-lage="hoch"] .ms-kicker { display: none; }
+  .ms--puzzle:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-quelle { display: none; }
+  .ms.ms--puzzle[data-lage="hoch"][data-knapp]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-tafel { padding: 0; }
+  .ms--puzzle[data-ausschnitt="nah"]:not(.pz--fertig) :is(.pz-ebene > .pz-name:nth-child(-n+2), .pz-svg > line.pz-leine:nth-of-type(-n+2), .pz-svg > circle.pz-punkt:nth-of-type(-n+2)) { display: none; }
+  .ms--puzzle[data-ausschnitt="nah"] .pz-spur-lang { display: none; }
+  .ms--puzzle[data-ausschnitt="nah"] .pz-spur-klein { display: inline; }
+}
+/* Enger Plan: die Legende bleibt eine Zeile; ist der Plan schmaler als sie, ragt sie mittig über seinen Rand (bei 360 × 740 brach sie
+   sonst in zwei Zeilen um und lief unter die Karte, weil puzzle.js ihre Höhe bei voller Breite misst) */
+.ms--puzzle[data-ausschnitt="nah"]:not([data-plan-klein]) .pz-legende { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: calc(100cqw - 16px); flex-wrap: nowrap; }
+/* Größere Textabstände (WCAG 1.4.12, 21.12.2026): passt „Tipp“ nicht mehr neben den Fortschritt, rutscht er in die nächste Zeile */
+.pz-zeile { flex-wrap: wrap; }
+
+/* Überschrift neben dem Vorlesen-Knopf auch am Computer frei („So war es wirklich“ stieß an den Knopf, Durchsicht 21.12.2026 Nr. 5e) */
+@media (min-height: 501px) { .ms.ms--dilemma[data-lage="quer"] .ms-sprech > .ms-sprech-inhalt > .ms-frage { margin-right: calc(66*var(--e,1px)); } }
+
+/* Schriftgröße „Groß“ und „Sehr groß“ (einstellungen.css vergrößert sonst den ganzen Inhalt): in Spielen mit gerechneter Szene wachsen nur
+   Tafel, Stationsschild und Menü. Die Szene misst in Bildpunkten des Fensters und verrutschte sonst (Durchsicht 21.12.2026 Nr. 5b) */
+html[data-einst-schrift] body.sw-station:has(.ms--puzzle, .ms--schaetzfrage, .ms--dilemma) main { zoom: 1; }
+html[data-einst-schrift="gross"] body.sw-station:has(.ms--puzzle, .ms--schaetzfrage, .ms--dilemma) :is(.ms-seite, .dl-vorhang-inhalt, .sw-aufgabe-titel, .sw-menue-tafel, .sw-belohnung) { zoom: 1.125; }
+html[data-einst-schrift="sehr-gross"] body.sw-station:has(.ms--puzzle, .ms--schaetzfrage, .ms--dilemma) :is(.ms-seite, .sw-aufgabe-titel, .sw-menue-tafel, .sw-belohnung) { zoom: 1.25; }
+/* „Zwei Seiten“ füllt den Schirm fast ganz: weniger Vergrößerung, damit Überschrift und Knopf ohne Rollen zu sehen sind */
+html[data-einst-schrift="sehr-gross"] body.sw-station .ms--dilemma .dl-vorhang-inhalt { zoom: 1.125; }
+/* Schätzfrage am Handy: „Zahl von jedem merken“ so schmal wie bei 320 px, sonst liegt das „m“ der Zahl unter dem Plus */
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .ms.ms--schaetzfrage[data-lage="hoch"] .ms-regler > .sf-merken { padding-inline: calc(6*var(--e,1px)); font-size: calc(13*var(--e,1px)); }
+/* Burgplan am Handy: die Tafel nimmt höchstens die halbe Höhe und rollt innen, die Siegel zum Ziehen bleiben dabei unten stehen */
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .ms.ms--puzzle[data-lage="hoch"]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-seite { max-height: 52%; }
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .ms.ms--puzzle[data-lage="hoch"]:is([data-zustand="leer"], [data-zustand="laeuft"]) .ms-leiste {
+  position: sticky; bottom: calc(-8*var(--e,1px)); z-index: 2; margin-inline: calc(-12*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); background: var(--farbe-flaeche); border-top: calc(2*var(--e,1px)) solid var(--farbe-tinte);
+}
+/* Unter 360 px: kleineres Fundstück-Bild, damit der Name („Porzellan“, „Kamelienhaus“) in einer Zeile bleibt und nie mitten im Wort bricht */
+@media (max-width: 359px) {
+  .ms .ms-item { grid-template-columns: calc(72*var(--e,1px)) minmax(0, 1fr); gap: calc(10*var(--e,1px)); }
+  .ms .ms-aufkleber { width: calc(72*var(--e,1px)); height: calc(72*var(--e,1px)); }
+  .ms .ms-item-text > .ms-item-name { font-size: calc(18*var(--e,1px)); margin-right: 0; } /* der Knopf fließt rechts, der Name läuft um ihn */
+  .ms .ms-item-text > .ms-vorlesen { width: calc(44*var(--e,1px)); height: calc(44*var(--e,1px)); margin: calc(-4*var(--e,1px)) calc(-4*var(--e,1px)) calc(4*var(--e,1px)) calc(4*var(--e,1px)); }
+  /* Fundstück: die Tafel endet unter der Stationszeile und rollt innen, die Knöpfe bleiben unten stehen; „Alle zusammen“ lag hinter der Zeile */
+  .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite { max-height: calc(100% - var(--ms-kopf-top, 62px) - calc(20*var(--e,1px))); }
+  .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite > .ms-wer { display: none; }
+  .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-leiste { position: sticky; bottom: calc(-10*var(--e,1px)); z-index: 2; margin-inline: calc(-12*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); background: var(--farbe-flaeche); }
+}
+/* Durchsicht 22.12.2026: am Handy liegt beim Fundstück nur noch die Zahl im kleinen Bild, „32 m“ deckte sonst „Toilette“ zu */
+.ms.ms--schaetzfrage[data-lage="hoch"][data-zustand="geschafft"] .ms-marke { display: none; }
+/* Große Schrift am Handy: die Fundstück-Tafel endet unter der Stationszeile und rollt innen, der Name lag dahinter */
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite { max-height: calc(100% - var(--ms-kopf-top, 62px) - calc(20*var(--e,1px))); }
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-seite > .ms-wer { display: none; }
+html:is([data-einst-schrift="gross"], [data-einst-schrift="sehr-gross"]) .sw-station .ms.ms[data-lage="hoch"][data-zustand="geschafft"] .ms-leiste { position: sticky; bottom: calc(-10*var(--e,1px)); z-index: 2; margin-inline: calc(-12*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(12*var(--e,1px)) calc(8*var(--e,1px)); background: var(--farbe-flaeche); }
+.ms.ms--schaetzfrage[data-lage="hoch"][data-zustand="geschafft"] .ms-abstand { display: none; } /* der Abstand steht schon in der Auflösung davor */

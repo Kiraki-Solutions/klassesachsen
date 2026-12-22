@@ -54,8 +54,8 @@ BILDER = {
                      'the painting completely fills the arch; the arch stands alone like a solid object; no writing',
     'basaltsaeule': 'a cluster of upright dark grey basalt columns with five and six sided cross sections, different heights '
                     'like an organ, the top faces showing the hexagons and pentagons, a little green moss',
-    'coselturm': 'a round medieval stone tower with a pointed dark slate roof and one small barred window high up, a single '
-                 'candle glowing behind the bars',
+    'coselturm': 'a round medieval grey stone tower with a slim attached stair tower, two pointed green copper roofs and a '
+                 'candle glowing behind one small barred window high up',
     'bischofsburg': 'a white and gold bishop mitre resting on top of a small grey stone castle battlement',
     'geschwungenes-dach': 'a baroque pavilion roof with elegantly curved, upswept eaves in chinoiserie style, orange-red tiles, '
                           'the frieze under the eaves painted with exotic figures and plants in bright colours',

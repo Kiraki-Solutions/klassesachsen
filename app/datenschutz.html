@@ -24,6 +24,11 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
+<script src="spielwelt/offline.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
@@ -40,12 +45,14 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -69,13 +76,13 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-kopf"><div class="hilfe-kopf-text"><p class="kicker">Hilfe</p>
 <h1 id="titel">Datenschutz</h1>
 <p class="satz">Was klasseSachsen speichert, wo es liegt und wann es gelöscht wird.</p></div>
-<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Ruprecht, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
+<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Hasel, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
 <div class="hilfe-fragen">
 <section class="hilfe-frage" aria-labelledby="d-geraet-t"><h2 id="d-geraet-t">Was auf eurem Gerät bleibt</h2>
 <div class="hilfe-zeile"><p id="d-geraet">Euren Spielstand, eure Fundstücke und eure Einstellungen speichert euer Browser auf diesem Gerät. Löscht ihr die Daten des Browsers, sind sie weg.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-geraet" aria-label="Was auf eurem Gerät bleibt vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="d-gruppe-t"><h2 id="d-gruppe-t">Was wir von eurer Gruppe speichern</h2>
-<div class="hilfe-zeile"><p id="d-gruppe">Im Betrieb speichert die App nur den Klassencode, euren Teamnamen, euren Spielstand und euer freigegebenes Bild. Sie speichert keine Namen, keine Konten, keinen Standort und keine Gerätenummer. Im Betrieb liegen die Daten in einem Rechenzentrum in Deutschland, ersatzweise in Finnland. In dieser Vorschau bleibt alles nur im Browser eures Geräts, bei uns kommt nichts an.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-gruppe" aria-label="Was wir von eurer Gruppe speichern vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile"><p id="d-gruppe">Im Betrieb speichert die App nur den Klassencode, euren Teamnamen, euren Spielstand und euer freigegebenes Bild. Sie speichert keine Namen, keine Konten, keinen Standort und keine Gerätenummer. Im Betrieb liegen die Daten in einem Rechenzentrum in Deutschland, ersatzweise in Finnland. In dieser Vorschau bleibt all das nur im Browser eures Geräts.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-gruppe" aria-label="Was wir von eurer Gruppe speichern vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="d-bild-t"><h2 id="d-bild-t">Euer Bild</h2>
 <div class="hilfe-zeile"><p id="d-bild">Euer Bild entsteht aus Fundstücken. Es zeigt keine Namen, keine Gesichter und keinen Text. Eure Lehrkraft sieht es an und gibt es frei. Familien geben ihr Bild selbst frei. In der Ausstellung hängt es ohne Namen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-bild" aria-label="Euer Bild vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
@@ -89,10 +96,12 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-zeile" data-fassung="einfach"><p id="d-wer-e">Für eure Daten sind die Staatlichen Schlösser, Burgen und Gärten Sachsen verantwortlich. Die Firma Kiraki betreibt die App für sie. Wollt ihr wissen, was gespeichert ist, oder soll etwas gelöscht werden? Dann fragt dort.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-wer-e" aria-label="Wer verantwortlich ist vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="d-zaehlen-t"><h2 id="d-zaehlen-t">Besuche zählen</h2>
-<div class="hilfe-zeile"><p id="d-zaehlen">Besuche zählen wir mit Matomo auf eigenem Server, ohne Cookies und mit gekürzter IP-Adresse. Ein gesetztes „Do Not Track“ wird beachtet.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-zaehlen" aria-label="Besuche zählen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="normal"><p id="d-zaehlen-n">Wir zählen, welche Seiten der App geöffnet werden. Das macht das Programm Matomo auf unserem eigenen Server, ohne Cookies und mit gekürzter IP-Adresse. Dabei kommen Adresse und Titel der Seite bei uns an, nicht euer Spielstand, eure Antworten oder euer Bild. Ein gesetztes „Do Not Track“ wird beachtet.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-zaehlen-n" aria-label="Besuche zählen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile" data-fassung="einfach"><p id="d-zaehlen-e">Wir zählen, welche Seiten geöffnet werden. Euer Spielstand, eure Antworten und euer Bild sind nicht dabei.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="d-zaehlen-e" aria-label="Besuche zählen vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 </div>
-<p class="hilfe-leise hilfe-verantwortlich">Diese Vorschau-Website betreibt die Kiraki Solutions UG (haftungsbeschränkt); für sie gilt die <a href="https://kirakisolutions.com/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung der Kiraki Solutions UG<span class="sr"> (öffnet in neuem Tab)</span></a>.</p>
+<p class="hilfe-leise hilfe-verantwortlich">Nur in dieser Vorschau: Nach dem Zugangscode merkt sich ein Cookie 90 Tage lang, dass ihr ihn schon eingegeben habt. Unser Server zählt außerdem, wie oft die Vorschau geöffnet wird, ohne IP-Adresse.</p>
+<p class="hilfe-leise">Diese Vorschau-Website betreibt die Kiraki Solutions UG (haftungsbeschränkt); für sie gilt die Datenschutzerklärung der Kiraki Solutions UG, zu lesen unter kirakisolutions.com/datenschutz.</p>
 <nav class="verweise" aria-label="Weitere Hilfe"><a class="neben" href="hilfe.html">Zur Hilfe</a>
 <a class="neben" href="ki.html">Einsatz von KI</a></nav>
 </section>
@@ -111,7 +120,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

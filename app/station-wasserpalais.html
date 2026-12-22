@@ -22,18 +22,30 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
 <link rel="stylesheet" href="stil/spielwelt.css">
 <link rel="stylesheet" href="stil/spielwelt-karte.css">
 <link rel="stylesheet" href="stil/ortpruefung.css">
 <link rel="stylesheet" href="spiele/minispiele.css" data-minispiele-stil>
 <script src="spielwelt/kopfmass.js" defer></script>
 <script src="spielwelt/spielstand.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="spielwelt/offline.js" defer></script>
 <script src="spielwelt/station.js" defer></script>
 <script src="spielwelt/ortpruefung.js" defer></script>
 <link rel="stylesheet" href="stil/figur.css">
 <script src="spielwelt/figur.js" defer></script>
+<link rel="modulepreload" href="spiele/zuordnen.js">
+<link rel="modulepreload" href="spiele/gemeinsam.js">
+<link rel="modulepreload" href="spiele/inhalte.js">
+<link rel="modulepreload" href="spiele/bilder.js">
+<link rel="modulepreload" href="spiele/suchbild.js">
+<link rel="modulepreload" href="spiele/vorlesen.js">
+<link rel="modulepreload" href="spiele/nebendinge.js">
+<link rel="preload" as="image" href="bild/szene/wasserpalais.webp" fetchpriority="high">
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
 </head>
@@ -50,16 +62,19 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <summary class="rund sw-menue-knopf" aria-label="Menü: Hilfe, Einfache Sprache, Karte und mehr"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sw-menue-wort">Menü</span></summary>
 <div class="sw-menue-tafel" role="group" aria-label="Menü">
 <p class="sw-menue-titel">Wasserpalais · Pillnitz</p>
+<p class="sw-menue-lohn"><img src="bildbeitrag/items/geschwungenes-dach.webp" alt="" width="768" height="768" loading="lazy" decoding="async"><span>Löst das Rätsel. Dann bekommt ihr das Fundstück „Geschwungenes Dach“ für euer Bild von Sachsen.</span></p>
 <div class="sw-menue-spiel"><button type="button" class="neben" data-menue-tipp hidden><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9.2 17.5h5.6M10.2 20.5h3.6"/><path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.6 1 1.3 1 2.2h5.2c0-.9.3-1.6 1-2.2A6 6 0 0 0 12 3.2z"/></svg>Tipp</button><button type="button" class="neben" data-menue-pause hidden><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>Pause</button></div>
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -82,7 +97,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <figure class="tafel sw-ersatz-tafel"><img src="bild/verwaltung/ort-pillnitz-klein.webp" alt="Gemalter Schlosspark Pillnitz mit dem Kamelienhaus vor dem Schloss" width="640" height="400" loading="lazy" decoding="async">
 <figcaption><b>So sieht der Ort aus</b><span>Seht euch den Ort auf dem Bild an. Das Spiel ist gleich, nur ohne Code.</span></figcaption></figure></details>
 <nav class="spielnav" aria-label="Spielnavigation">
-<a class="zeichen" href="index.html" aria-label="Zum Start">k<b>S</b></a>
+<a class="zeichen" href="index.html" aria-label="kS – klasseSachsen, zum Start">k<b>S</b></a>
 <a href="karte.html" aria-current="page"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg><span>Karte</span></a>
 <a href="sammlung.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beutel"/></svg><span>Sammlung</span></a>
 <a href="collage.html" data-finale-tor><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg><span>Bildbeitrag</span><span class="finale-schloss" aria-hidden="true"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg></span><span class="sr" data-finale-sr></span></a>
@@ -92,28 +107,31 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 </details>
 <p class="plakette sw-titel"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg><span data-red-ort="pillnitz" data-red-feld="name">Schloss und Park Pillnitz</span></p>
 <div class="tafel sw-aufgabe-kopf">
-<div class="sw-aufgabe-titel"><p class="kicker">Station 2 von 3 · Schloss Pillnitz</p><h1 id="titel">Wasserpalais</h1></div>
+<div class="sw-aufgabe-titel"><p class="kicker">Station 2 von 3<span class="sw-kicker-teil"> · Schloss Pillnitz</span></p><h1 id="titel">Wasserpalais</h1></div>
 <p class="sw-modus" data-modus><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ort"/></svg><span data-modus-text>Ihr seid vor Ort</span></p>
-<div class="sw-satz-zeile"><p class="sw-satz sw-satz--aufgabe" id="aufgabe">Woher kommt die Form der Dächer? Ordnet jedem Wort den passenden Satz zu. Die Uhr läuft mit.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="aufgabe" aria-label="Aufgabe vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="sw-satz-zeile"><p class="sw-satz sw-satz--aufgabe" id="aufgabe">Woher kommt die Form der Dächer? Setzt in jedem Satz das fehlende Wort ein. Die Uhr läuft mit.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="aufgabe" aria-label="Aufgabe vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </div>
 </div>
 <section class="tafel sw-ortpruefung" data-ortpruefung aria-labelledby="ortpruefung-titel" hidden>
-<figure class="sw-ortpruefung-bild"><img src="bild/verwaltung/ort-pillnitz.webp" srcset="bild/verwaltung/ort-pillnitz-klein.webp 640w, bild/verwaltung/ort-pillnitz.webp 1600w" sizes="(min-width: 768px) 55vw, 100vw" alt="Gemalter Schlosspark Pillnitz mit dem Kamelienhaus vor dem Schloss" width="1600" height="1000" decoding="async"></figure>
+<figure class="sw-ortpruefung-bild" style="background-image: url(data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAACwBQCdASogABQAPt1gqE4opaOiMBgIARAbiWwAnRUAOf/AvUyZ/V5t3vnBzo1oGV1qf6NonwAA/uGkHasOfBs4C+43ZfZeh8tJ2WiFn9+Qlv3CfumlzY7/s1GJu3KO8YRFRsBhLPOD0As2blt2Umpo/G/7j0aE0x5FblxD52/akoFaam2nWEAE5WKkOTAAngMPI6VjAFsr9ZE78WattbgoEccF11ktq8vc93s3t45rJTN+fruHc9xoSb4Z1WsQdbumWlIoAAA=)"><img src="bild/verwaltung/ort-pillnitz.webp" srcset="bild/verwaltung/ort-pillnitz-klein.webp 640w, bild/verwaltung/ort-pillnitz.webp 1600w" sizes="(min-width: 768px) 55vw, 100vw" alt="Gemalter Schlosspark Pillnitz mit dem Kamelienhaus vor dem Schloss" width="1600" height="1000" loading="lazy" decoding="async"></figure>
 <div class="sw-ortpruefung-inhalt">
 <p class="kicker"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>Ort bestätigen</p>
 <h2 id="ortpruefung-titel">Seid ihr am Schild?</h2>
-<p class="sw-ortpruefung-satz">Am Eingang von Schloss und Park Pillnitz hängt ein Schild. Scannt den QR-Code mit dem Tablet oder tippt den Code ein. Dann startet das Spiel.</p>
+<p class="sw-ortpruefung-satz">Am Eingang von Schloss und Park Pillnitz hängt ein Schild. Scannt den QR-Code mit dem Tablet oder tippt den Code ein. Dann startet das Spiel. Ihr gewinnt das Fundstück „Geschwungenes Dach“ für euer Bild von Sachsen.</p>
+<div class="sw-ortpruefung-ersatz"><p>Ihr seid nicht dort?</p><a class="neben" href="station-wasserpalais.html?von=klassenzimmer" data-ersatz="station-wasserpalais.html"><span data-ersatz-symbol><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schule"/></svg></span><span><span data-ersatz-text>Im Klassenzimmer</span><span class="sw-lang" data-ersatz-lang>&nbsp;spielen</span></span></a></div>
 <form class="sw-code" data-ortpruefung-form data-code="PIL-1" data-ort-id="pillnitz" data-ort-name="Schloss und Park Pillnitz" data-lage="51.0091,13.8696" data-ortcodes="ALB-3:Albrechtsburg Meißen|STO-2:Burg Stolpen|PIL-1:Schloss und Park Pillnitz" novalidate>
 <label for="ortcode">Code vom Schild</label>
 <div class="sw-code-zeile"><input id="ortcode" name="ortcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" inputmode="text" aria-describedby="ortcode-meldung">
 <button type="submit" class="haupt" data-hauptaktion><svg class="i" aria-hidden="true" focusable="false"><use href="#i-haken"/></svg> Code prüfen</button></div>
+<button type="button" class="sw-probecode" data-ort-probe="PIL-1">Zum Ausprobieren: Code PIL-1 einsetzen</button>
 <p class="sw-code-meldung" id="ortcode-meldung" role="status" aria-live="polite"></p>
 </form>
-<p class="sw-ortpruefung-ersatz">Ihr seid nicht dort? <a class="sw-textlink" href="station-wasserpalais.html?von=klassenzimmer" data-ersatz="station-wasserpalais.html"><span data-ersatz-symbol><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schule"/></svg></span><span data-ersatz-text>Im Klassenzimmer</span><span class="sw-lang" data-ersatz-lang>&nbsp;spielen</span></a></p>
 </div>
 </section>
-<div class="sw-spiel" data-minispiel="zuordnen" data-daten='{"station":"wasserpalais","variante":"wasserpalais","ort":"pillnitz"}'>
-<p class="sw-spiel-art"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-spiel"/></svg>Zuordnen gegen die Uhr · etwa 6 Minuten</p>
+<div class="sw-laden" data-station-laden style="--laden-quer: url(data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAABwBwCdASooABkAPt1eqU4opSQiKqoBEBuJaACdM7SHH1G3/KAeivn5gE/DY0AAJ/4FPUV6FtqqnMpUc0fpeR8oPohbQAD+1NpLLcllL7EakedHsIS3hH+bHsu38Tn9fWkXD3y6GjdFUVQykkRB2GlmIlmIezr1wWekr9luureJguSgvXaui/qJKXas0qREvPt76e5lIja2nt+MCiUky+sd7OTEAHVp/8JesxV+7m8sny6ithzx12Binx1kmiJ0R6C4XciGKbZa6tMP02q4tkrRYW8r//lGgln9mzWB+eE2zom4eiplP4mhYONJWry64lIH/d2SLc2EmqiZ4RrtnL8dqWAaRISfYqguU+YCcqPa6nJmCSfMRKIpzwE9Bfh1pAAAAA==); --laden-hoch: url(data:image/webp;base64,UklGRjgBAABXRUJQVlA4ICwBAADQBwCdASoUACsAPt1kp06opaMiKqoBEBuJaACdMzxm3/+tRfwDo7bHVAhXD3sgk2aYNKULynERlafovXmAHiStsUcBIwXjAAD+s3UhhePs08qY9CzIhaaRfyZv41OCsj5b9KPplkCk72uhck57ufL8T7BNQebqLx9m6L2qmfj0oFYjOvFa54y0QtP40fLQD1YE5Shjy33FA3Hbu6Hk5TS1O8NrxKBmsNZG3ZFbprV2GxnXxz8b9jir/YQ7J4PEPZkAj7aHAJ1e0ifsNP5mYMWD2F5zoKQ/sles3Y0iCXAzCnK0Pw7Tqlo3aYMJJZxZj0WTTOV+lPHNfpYfQudz3PPP1ZdSbbp+NnqO7vap9ZS2dINKlUA3YFFwvsO9gQbIS/zwIQPgqFga7YlcAAA=); --laden-tablet: url(data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAADwBwCdASocACgAPt1Yp0yopSOiMBqqqRAbiWoArDLCRyB6Kgc+YXlrJ4SEiVORjaiFG8eD5Z2kvOYYJPWHR3UHx4NtWcb6h4AA/tPpVK5fLAD8vBLr7Pku2Ng8ydkSBulAh59oL61TgZVPj7VBWIqxH54aJtnsxex4tsFLmywa2ztdjvY0RuhWB7WXaUeID8xErasASqLaWcBe5gzoo7lc4ezttkS2YUh+DALdu53ToNIDrvreNxQ5XZovR0GaFsYDM+RzdTVwaAGr+v9Zc31BprQdzmLPsttr2VR4IckYEs1+Ccl/R5Br+9sag78/hF/7giA9TymSNARPGQVcY1w2gS2B7c8zQ83JXoZIgReXAAAA)"><span class="sw-laden-bild" aria-hidden="true"></span>
+<p class="sw-laden-hinweis" role="status"><span class="sw-laden-punkte" aria-hidden="true"><i></i><i></i><i></i></span>Die Station lädt</p></div>
+<div class="sw-spiel" data-minispiel="zuordnen" data-daten='{"variante":"wasserpalais","station":"wasserpalais","ort":"pillnitz"}'>
+<p class="sw-spiel-art"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-spiel"/></svg>Zuordnen mit Uhr · etwa 6 Minuten</p>
 <div class="sw-spiel-flaeche" data-spiel-flaeche></div>
 <div class="sw-szenenfigur" data-szenenfigur hidden><span class="fg-figur" data-figur data-figur-folgt data-fell="flink" aria-hidden="true"><span class="fg-teil" data-platz="ruecken" data-teil="laute" data-an="nein"><img src="bild/figur/ruecken.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="ruecken" data-teil="harfe" data-an="nein"><img src="bild/figur/harfe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="ruecken" data-teil="waldhorn" data-an="nein"><img src="bild/figur/waldhorn.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-bild"></span><span class="fg-teil" data-platz="kopf" data-teil="pagenkappe" data-an="nein"><img src="bild/figur/pagenkappe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="kopf" data-teil="kurhut" data-an="nein"><img src="bild/figur/kurhut.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="kopf" data-teil="krone" data-an="nein"><img src="bild/figur/kopf.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="wanderstab" data-an="nein"><img src="bild/figur/hand-links.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="fahne" data-an="nein"><img src="bild/figur/fahne.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="kartenstab" data-an="nein"><img src="bild/figur/kartenstab.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="seidentuch" data-an="nein"><img src="bild/figur/hals.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="halskrause" data-an="nein"><img src="bild/figur/halskrause.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="hermelinkragen" data-an="nein"><img src="bild/figur/hermelinkragen.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="pilgerabzeichen" data-an="nein"><img src="bild/figur/brust.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="lutherrose" data-an="nein"><img src="bild/figur/lutherrose.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="brustkreuz" data-an="nein"><img src="bild/figur/brustkreuz.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="laterne" data-an="nein"><img src="bild/figur/hand-rechts.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="grubenlampe" data-an="nein"><img src="bild/figur/grubenlampe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="porzellankanne" data-an="nein"><img src="bild/figur/porzellankanne.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-bild fg-pfote" data-pfote="links"></span><span class="fg-bild fg-pfote" data-pfote="rechts"></span></span><span class="sw-funkeln" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
 <p class="sw-spiel-meldung" data-spiel-meldung role="status" aria-live="polite"></p>
@@ -122,7 +140,8 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <section class="sw-belohnung" data-belohnung hidden aria-labelledby="belohnung-titel" tabindex="-1">
 <p class="kicker">Neues Fundstück</p><h2 id="belohnung-titel" data-belohnung-name>Geschwungenes Dach</h2>
 <p data-belohnung-text>Die Dächer sind geschwungen wie in fernen Ländern.</p>
-<div class="sw-knoepfe"><a class="haupt" href="karte.html?ort=pillnitz"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg> Zur Karte</a><a class="neben" href="sammlung.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beutel"/></svg>Zur Sammlung</a></div>
+<p class="sw-wozu"><span class="sw-fund-kopf" aria-hidden="true"></span><span>Das geschwungene Dach hilft euch im Bild bei der Frage: Wer kam hier zusammen?</span></p>
+<div class="sw-knoepfe"><a class="haupt" href="karte.html?ort=pillnitz&amp;fund=wasserpalais"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg> Zur Karte</a><a class="neben" href="sammlung.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beutel"/></svg>Zur Sammlung</a></div>
 </section>
 </section>
 </main>
@@ -138,7 +157,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

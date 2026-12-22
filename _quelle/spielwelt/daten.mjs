@@ -41,24 +41,24 @@ export const GESCHOSSE = [
 export const ORTE = [
   {
     id: 'albrechtsburg', name: 'Albrechtsburg Meißen', kurz: 'Albrechtsburg',
-    satz: 'Hier begann Sachsen. Drei Herren mussten sich den engen Felsen teilen.', belege: 'A01, A03', seite: 'links',
+    satz: 'Hier beginnt Sachsens aufgeschriebene Geschichte. Drei Herren mussten sich den engen Felsen teilen.', belege: 'A01, A03', seite: 'links',
     ebene: 'albrechtsburg.html',
   },
   {
     id: 'stolpen', name: 'Burg Stolpen', kurz: 'Stolpen',
-    satz: 'Die Burg steht auf einem alten Vulkan. Ihr Brunnen ist ohne Mauer in den Stein gegraben. Kein solcher Brunnen auf der Welt ist tiefer.', belege: 'S03, S10', seite: 'rechts',
+    satz: 'Die Burg steht auf einem alten Vulkan. Ihr Brunnen ist tief in den Basalt gegraben. Kein Basalt-Brunnen auf der Welt ist tiefer.', belege: 'S03, S10', seite: 'rechts',
     station: 'burgbrunnen',
   },
   {
     id: 'pillnitz', name: 'Schloss und Park Pillnitz', kurz: 'Pillnitz',
-    satz: 'Dieses Schloss sollte aussehen wie aus fernen Ländern. Im Park steht eine Kamelie in einem Haus, das fahren kann.', belege: 'P02, P16', seite: 'unten',
+    satz: 'Dieses Schloss sollte aussehen wie aus fernen Ländern. Im Park steht eine Kamelie. Im Winter fährt ein Haus über sie.', belege: 'P02, P16', seite: 'unten',
     station: 'kamelie',
   },
 ];
 
 /** Minispiel-Arten: Name der Moduldatei unter app/spiele/<modul>.js (Schnittstelle start(el, daten), Ereignis „minispiel-fertig“) */
 export const SPIELARTEN = {
-  schaetzfrage: 'Schätzfrage', puzzle: 'Puzzle', dilemma: 'Gemeinsam entscheiden', quellenraetsel: 'Quellenrätsel', suchbild: 'Suchbild', zuordnen: 'Zuordnen gegen die Uhr',
+  schaetzfrage: 'Schätzfrage', puzzle: 'Puzzle', dilemma: 'Gemeinsam entscheiden', quellenraetsel: 'Quellenrätsel', suchbild: 'Suchbild', zuordnen: 'Zuordnen mit Uhr',
 };
 
 /**
@@ -76,7 +76,7 @@ export const STATIONEN = [
     satz: 'Neben der Burg stehen der Dom und das Schloss des Bischofs. Auch ein Bischof herrschte hier.', belege: 'A06',
     tipp: 'Hier mussten sich drei Herren einen Felsen teilen!', tippBelege: 'A03',
     spiel: 'puzzle', dauer: 10,
-    aufgabe: 'Drei Herren wohnten auf diesem Felsen. Legt die drei Teile auf den Burgberg. Einigt euch: Wer wohnt wo?',
+    aufgabe: 'Drei Herren wohnten auf diesem Felsen. Zieht jeden Herrn auf seinen Teil. Einigt euch: Wer wohnte wo?',
     item: { id: 'felsen-drei-herren', name: 'Felsen der drei Herren', feld: 'Macht', text: 'Im Mittelalter teilten sich drei Herren den Felsen und die Macht: der Markgraf, der Burggraf und der Bischof.', belege: 'A03–A06' },
     inhalt: {},
     bild: { art: 'karte', geschoss: 'ganz' },
@@ -88,7 +88,7 @@ export const STATIONEN = [
     tipp: 'Der höchste Raum des Schlosses ist zugleich der tiefste!', tippBelege: 'A43',
     spiel: 'schaetzfrage', dauer: 5,
     aufgabe: 'Wie tief ist der Schacht im Südflügel? Schätzt gemeinsam!',
-    item: { id: 'eimer', name: 'Eimer', feld: 'Innovation', text: 'Von jedem Sitz fiel alles bis ganz nach unten. So baute man vor über 500 Jahren.', belege: 'A44, A08' },
+    item: { id: 'eimer', name: 'Eimer', feld: 'Innovation', text: 'Mit dem Eimer habt ihr geschätzt, wie tief der Schacht ist. Von jedem Sitz fiel alles bis ganz nach unten. So baute man vor über 500 Jahren.', belege: 'A44, A08' },
     inhalt: {},
     bild: { art: 'schnitt' },
   },
@@ -105,8 +105,8 @@ export const STATIONEN = [
   },
   {
     id: 'burgbrunnen', ort: 'stolpen', nr: 1, name: 'Burgbrunnen', teil: 'Burg Stolpen', geschosse: [], geschossText: '',
-    satzEinfach: 'Der Brunnen ist direkt in den Stein gegraben. Kein Brunnen dieser Art ist tiefer.',
-    satz: 'Der Brunnen ist ohne Mauer in den Stein gegraben. Kein solcher Brunnen auf der Welt ist tiefer.', belege: 'S10',
+    satzEinfach: 'Der Brunnen ist tief in den Stein gegraben. Kein Brunnen im Basalt ist so tief.',
+    satz: 'Der Brunnen ist tief in den Basalt gegraben. Kein Basalt-Brunnen auf der Welt ist tiefer.', belege: 'S10',
     tipp: 'Die Burg steht auf einem alten Vulkan.', tippBelege: 'S03',
     spiel: 'schaetzfrage', dauer: 5,
     aufgabe: 'Wie tief ist der Brunnen? Schätzt gemeinsam!',
@@ -126,7 +126,7 @@ export const STATIONEN = [
       anleitung: ['Die Kamelie ist ein Strauch mit roten Blüten.', 'Zieht die Blüte so hoch, wie ihr schätzt.', 'Oder drückt Plus und Minus.'],
       quelle: 'Kamelie und Kamelienhaus im Maßstab',
       tipp: ['Im Winter passt sie unter ihr Haus. Das Haus ist etwa 13 Meter hoch.'],
-      rueck: { genau: 'Genau getroffen!', ganzKnapp: 'Ganz knapp!', nah: 'Nah dran!', richtung: 'Gute Richtung!', weitTiefer: 'Ganz schön hoch, oder?',
+      rueck: { genau: 'Genau richtig!', ganzKnapp: 'Ganz knapp!', nah: 'Nah dran!', richtung: 'Gute Richtung!', weitTiefer: 'Ganz schön hoch, oder?',
         weitFlacher: 'Gar nicht so hoch, oder?', tiefer: 'Sie ist noch {abstand} höher.', flacher: 'Ihr wart {abstand} zu hoch.',
         einigFrage: 'Seid ihr euch einig?', einigSatz: 'Eure Schätzung: {wert} Meter.' },
       aufloesung: ['Fast 9 Meter! Ihre Krone ist sogar fast 12 Meter breit.', 'Sie blüht von Mitte Februar bis Mitte April.'],
@@ -142,7 +142,7 @@ export const STATIONEN = [
   /* Weitere Stationen je Ort: jede gezählte
      Station hat ein spielbares Minispiel mit eigenem Inhalt je Station (app/spiele/inhalte.js, Fakten mit Kürzel). Seit 17.12.2026
      wiederholt keine Quest eine Spielart: Wendelstein und Coselturm Suchbild (SUCHBILD), Porzellan und
-     Wasserpalais Zuordnen gegen die Uhr (ZUORDNEN), Bischofsburg Gemeinsam entscheiden (DILEMMA_WEITERE), der Platz im Schlosspark
+     Wasserpalais Zuordnen mit Uhr (ZUORDNEN), Bischofsburg Gemeinsam entscheiden (DILEMMA_WEITERE), der Platz im Schlosspark
      Quellenrätsel (quellenraetsel.js). Im Beispielstand hat die Gruppe sie schon gespielt (BEISPIEL_GESPIELT),
      sie lassen sich wieder spielen. Texte für die Redaktion (aufgabe, aufgabeEinfach, aufloesung) passen zum Spiel. */
   {
@@ -158,34 +158,34 @@ export const STATIONEN = [
   },
   {
     id: 'porzellan', ort: 'albrechtsburg', nr: 5, name: 'Porzellan', teil: 'Große Hofstube', geschosse: ['ganz', '1og'], geschossText: '1. Stock',
-    satzEinfach: 'Hier war die erste Porzellan-Werkstatt in Europa.',
-    satz: 'Vor über 300 Jahren begann hier die erste Porzellan-Werkstatt Europas.', belege: 'A32',
+    satzEinfach: 'Hier war Europas erste Werkstatt für hartes Porzellan.',
+    satz: 'Vor über 300 Jahren begann hier Europas erste Werkstatt für Hartporzellan.', belege: 'A32',
     tipp: 'Das Rezept für Porzellan war geheim.', tippBelege: 'A33', spiel: 'zuordnen', dauer: 6,
-    aufgabe: 'Warum kam die Porzellan-Werkstatt gerade hierher? Ordnet jedem Wort den passenden Satz zu. Die Uhr läuft mit.', aufgabeEinfach: 'Was gehört zusammen? Ordnet zu.',
-    aufloesung: 'Den Burgberg konnte man gut bewachen, denn das Rezept war geheim. Und die großen Säle boten Platz.',
+    aufgabe: 'Warum kam die Porzellan-Werkstatt gerade hierher? Setzt in jedem Satz das fehlende Wort ein. Die Uhr läuft mit.', aufgabeEinfach: 'Welches Wort fehlt? Setzt es ein.',
+    aufloesung: 'Das Rezept war geheim, und den Burgberg konnte man gut bewachen. Und die großen Säle boten Platz.',
     item: { id: 'porzellan', name: 'Porzellan', feld: 'Innovation', text: 'In den großen Sälen machte man Porzellan.', belege: 'A31–A33' },
     inhalt: {},
     bild: { art: 'karte', geschoss: '1og' },
   },
   {
     id: 'coselturm', ort: 'stolpen', nr: 2, name: 'Coselturm', teil: 'Burg Stolpen', geschosse: [], geschossText: '',
-    satzEinfach: 'Eine Gräfin war hier fast 50 Jahre gefangen.',
-    satz: 'Die Gräfin Cosel war hier 49 Jahre lang gefangen. Der Turm erinnert an sie.', belege: 'S14, S15',
+    satzEinfach: 'Eine Gräfin war hier fast 49 Jahre gefangen.',
+    satz: 'Die Gräfin Cosel war auf dieser Burg fast 49 Jahre lang gefangen. Der Turm erinnert an sie.', belege: 'S14, S15',
     tipp: '', spiel: 'suchbild', dauer: 6,
     aufgabe: 'Seht euch den Burghof an. Drei Hinweise führen euch zu drei Dingen im Bild.', aufgabeEinfach: 'Sucht drei Dinge im Bild.',
     aufloesung: 'Ab Weihnachten 1716 war die Gräfin Cosel hier gefangen, bis sie 1765 starb. Der Coselturm erinnert an ihr Schicksal.',
-    item: { id: 'coselturm', name: 'Coselturm', feld: 'Macht', text: 'Die Gräfin Cosel war hier 49 Jahre lang gefangen.', belege: 'S13–S15' },
+    item: { id: 'coselturm', name: 'Coselturm', feld: 'Macht', text: 'Die Gräfin Cosel war auf dieser Burg fast 49 Jahre gefangen.', belege: 'S13–S15' },
     inhalt: {},
     bild: { art: 'nahkarte', emblem: 'stolpen' },
   },
   {
     id: 'bischofsburg', ort: 'stolpen', nr: 3, name: 'Bischofsburg', teil: 'Burg Stolpen', geschosse: [], geschossText: '',
-    satzEinfach: 'Bischöfe aus Meißen bauten hier eine Burg.',
-    satz: 'Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg.', belege: 'S01',
+    satzEinfach: 'Die Burg gehörte Bischöfen aus Meißen.',
+    satz: 'Vor über 800 Jahren bekamen die Bischöfe von Meißen diese Burg.', belege: 'S02',
     tipp: '', spiel: 'dilemma', dauer: 6,
     aufgabe: 'Was soll auf dem Schild der Burg stehen: Burg der Bischöfe oder Gefängnis der Gräfin Cosel? Lest beide Geschichten. Dann entscheidet ihr gemeinsam.', aufgabeEinfach: 'Was kommt aufs Schild? Entscheidet zusammen.',
-    aufloesung: 'Beides ist hier geschehen. Um 1200 bauten die Bischöfe von Meißen hier eine Burg. Die Gräfin Cosel war hier 49 Jahre lang gefangen.',
-    item: { id: 'bischofsburg', name: 'Bischofsburg', feld: 'Glaube', text: 'Vor über 800 Jahren bauten die Bischöfe von Meißen hier eine Burg.', belege: 'S01, S02' },
+    aufloesung: 'Beides ist hier geschehen. Vor über 800 Jahren bekamen die Bischöfe von Meißen diese Burg. Die Gräfin Cosel war hier fast 49 Jahre lang gefangen.',
+    item: { id: 'bischofsburg', name: 'Bischofsburg', feld: 'Glaube', text: 'Vor über 800 Jahren bekamen die Bischöfe von Meißen diese Burg.', belege: 'S02' },
     inhalt: {},
     bild: { art: 'nahkarte', emblem: 'stolpen' },
   },
@@ -194,7 +194,7 @@ export const STATIONEN = [
     satzEinfach: 'Die Dächer sind geschwungen.',
     satz: 'Die Dächer sind geschwungen wie in fernen Ländern.', belege: 'P02–P07',
     tipp: '', spiel: 'zuordnen', dauer: 6,
-    aufgabe: 'Woher kommt die Form der Dächer? Ordnet jedem Wort den passenden Satz zu. Die Uhr läuft mit.', aufgabeEinfach: 'Was gehört zusammen? Ordnet zu.',
+    aufgabe: 'Woher kommt die Form der Dächer? Setzt in jedem Satz das fehlende Wort ein. Die Uhr läuft mit.', aufgabeEinfach: 'Welches Wort fehlt? Setzt es ein.',
     aufloesung: 'Das Schloss sollte aussehen wie aus fernen Ländern. Berühmt sind die geschwungenen Dächer.',
     item: { id: 'geschwungenes-dach', name: 'Geschwungenes Dach', feld: 'Begegnung', text: 'Die Dächer sind geschwungen wie in fernen Ländern.', belege: 'P02–P07' },
     inhalt: {},
@@ -202,10 +202,10 @@ export const STATIONEN = [
   },
   {
     id: 'spielplatz', ort: 'pillnitz', nr: 3, name: 'Platz im Schlosspark', teil: 'Schlosspark Pillnitz', geschosse: [], geschossText: '',
-    satzEinfach: 'Was machten die Fürsten hier?',
-    satz: 'Was machten die Fürsten auf diesem Platz im Park?', belege: 'P08, P09',
+    satzEinfach: 'Hier gab es sehr große Schaukeln. Für wen?',
+    satz: 'Auf diesem Platz im Park gab es Riesenschaukeln. Für wen wohl?', belege: 'P08, P09',
     tipp: '', spiel: 'quellenraetsel', dauer: 6,
-    aufgabe: 'Wofür war dieser Platz im Park? Seht euch zwei Hinweise an und lest einen Brief. Dann sagt ihr, was ihr vermutet.', aufgabeEinfach: 'Wofür war der Platz? Was vermutet ihr?',
+    aufgabe: 'Wer durfte hier früher spielen? Seht euch zwei Hinweise an und lest einen Satz aus einer Quelle. Dann sagt ihr, was ihr vermutet.', aufgabeEinfach: 'Wer durfte hier früher spielen? Was vermutet ihr?',
     aufloesung: 'Zum Vergnügen der Fürsten gab es Brettspiele und Schaukeln. Es gab Spielflächen, Spielhäuser und Riesenschaukeln.',
     item: { id: 'riesenschaukel', name: 'Riesenschaukel', feld: 'Kultur', text: 'Es gab sogar Riesenschaukeln.', belege: 'P08, P09' },
     inhalt: {},
@@ -248,8 +248,8 @@ export const FINALE_ORT = 'albrechtsburg';
 export const BEISPIEL_ZEIT = { ablauf: ABLAUF_AUSFLUG.name, minuten: ABLAUF_AUSFLUG.minuten, vorbei: 70 };
 
 export const START = {
-  blase: 'Psst! Vor über 500 Jahren wollte eine Herzogin Eichhörnchen essen. Ich bin Ruprecht. Kommt mit!', blaseBelege: 'A18',
-  blaseKurz: 'Psst! Eine Herzogin wollte Eichhörnchen essen. Ich bin Ruprecht!',
+  blase: 'Psst! Vor über 500 Jahren wollte eine Herzogin Eichhörnchen essen. Ich bin Hasel. Kommt mit!', blaseBelege: 'A18',
+  blaseKurz: 'Psst! Eine Herzogin wollte Eichhörnchen essen. Ich bin Hasel!',
   unter: 'Findet heraus, was sächsisch ist. Spielt vor Ort oder in der Schule.',
   schritte: [
     { icon: 'karte', titel: 'Ort wählen', text: 'Tippt auf der Karte einen Ort an.' },

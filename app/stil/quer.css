@@ -40,7 +40,8 @@ body { --kopf-u: 56px; }
 .mit-leiste .buehne, .mit-leiste .fuss { padding-left: var(--schiene-b); }
 .mit-leiste .buehne { padding-bottom: 0; }
 .mit-leiste .fuss { padding-bottom: 24px; }
-html:has(> body.mit-leiste), html:has(body.bb-seite) { scroll-padding-bottom: 8px; }
+/* H-1: nur ab 768 px; darunter hält rahmen.css den Platz der unteren Leiste frei (Firefox ließ fokussierte Karten unter die Leiste rollen) */
+@media (min-width: 768px) { html:has(> body.mit-leiste), html:has(body.bb-seite) { scroll-padding-bottom: 8px; } }
 .wartung-band { margin: 8px 12px 0 calc(var(--schiene-b) + 12px); }
 
 /* Vollbild-Bühnen (Start, Karte, Burg, Station): nie höher als das Fenster */
@@ -135,7 +136,7 @@ html:has(> body.sw-karte), html:has(> body.sw-station), html:has(> body.sw-start
 .sw-karte[data-sicht="liste"] .sw-seite > .tafel { margin-top: 0; }
 [data-sicht="liste"] .sw-ort, [data-sicht="liste"] .sw-pin, [data-sicht="liste"] .sw-vermerk { visibility: hidden; }
 .sw-liste ul { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-/* Figur und Sprechblase der Karte nur ab Computerbreite; hier steht Ruprecht als Gruppenfigur an der Marke */
+/* Figur und Sprechblase der Karte nur ab Computerbreite; hier steht Hasel als Gruppenfigur an der Marke */
 .sw-figur--karte, .sw-figur--burg, .sw-blase--karte, .sw-blase--burg { display: none !important; }
 .sw-wir { --wb: 72px; }
 .sw-karte--burg .sw-wir { --wb: 66px; }
@@ -251,7 +252,6 @@ html:not([data-thema="thema2"]) .sw-blase--start p { padding-right: 0; }
 .sw-station .dl-seite { padding: 8px 10px; gap: 4px; }
 .sw-station .dl-wahl-satz, .sw-station .dl-seite-text p { font-size: 15px; line-height: 1.3; }
 .sw-station .dl-wahl-kurz { font-size: 19px; }
-.sw-station .dl-karte { --dl-karte-b: min(100%, 300px); }
 /* Nach dem Spiel braucht die Spalte kein „Wer ist dran?“ */
 .sw-station .ms[data-zustand="geschafft"] .ms-wer { display: none; }
 
@@ -287,3 +287,10 @@ body.sw-karte .sw-vermerk { top: auto; bottom: 6px; transform: none; }
 .finale-liste { display: none; }
 .finale-zahl { margin-top: 4px; }
 .finale-knoepfe { margin-top: 10px; }
+
+/* Handprüfung WCAG 21.12.2026 B13 (1.4.4, 200 % Zoom = 640 × 400): solange die Gruppe zuordnet, steht nur der erste Satz der Anleitung
+   auf der Tafel (alle drei bleiben im Vorlesen und in „Noch mal lesen“); die Quellenzeile ist enger, damit das Brett mehr Zeilen zeigt */
+@media (max-height: 420px) {
+  .sw-station .ms--zuordnen[data-zustand="spielen"] .ms-sprech .ms-satz ~ .ms-satz { display: none; }
+  .sw-station .ms--zuordnen[data-zustand="spielen"] .ms-quelle { line-height: 1.1; }
+}

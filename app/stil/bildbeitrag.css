@@ -71,51 +71,99 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
   .bb-gesamt { position: absolute; top: calc(14*var(--e,1px)); right: calc(12*var(--e,1px)); width: calc(88*var(--e,1px)); height: calc(88*var(--e,1px)); }
   .bb-gesamt b { font-size: calc(30*var(--e,1px)); } .bb-gesamt-text { display: none; }
   .bb-album-titel > :not(.bb-album-knoepfe) { padding-right: calc(92*var(--e,1px)); }
-  .bb-album-knoepfe .haupt { flex: 1 1 100%; }
+  .bb-album-knoepfe .haupt { flex: 1 1 100%; min-height: calc(60*var(--e,1px)); }
+  /* erster Bildschirm: Titel, ein Knopf, dann gleich die erste Albumseite; die Karte steht in der Leiste unten */
+  .bb-album { padding: calc(14*var(--e,1px)) calc(10*var(--e,1px)) calc(18*var(--e,1px)); }
+  .bb-album-kopf { gap: calc(8*var(--e,1px)); padding: 0 calc(6*var(--e,1px)) calc(12*var(--e,1px)); border-bottom: 0; }
+  .bb-album-kopf .kicker, .bb-album-knoepfe .neben { display: none; }
+  .bb-album-kopf h1 { font-size: calc(32*var(--e,1px)); }
+  .bb-album-kopf .satz { margin-top: calc(6*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.35; }
+  .bb-album-knoepfe { margin-top: calc(10*var(--e,1px)); }
+  .bb-gesamt { top: calc(10*var(--e,1px)); width: calc(80*var(--e,1px)); height: calc(80*var(--e,1px)); }
+  /* Textabstände (WCAG 1.4.12): der Ring wächst mit Zahl und „von n“, statt die Zahl über den Rand zu schieben (B-5) */
+  .bb-gesamt { width: auto; height: auto; min-width: calc(80*var(--e,1px)); min-height: calc(80*var(--e,1px)); aspect-ratio: 1 / 1; padding: calc(14*var(--e,1px)); box-sizing: border-box; }
+  .bb-album-titel > .bb-album-sperre { margin-top: calc(8*var(--e,1px)); padding-right: 0; font-size: calc(16*var(--e,1px)); line-height: 1.3; }
 }
 .bb-album { position: relative; }
-.bb-ort { padding-top: calc(26*var(--e,1px)); }
-.bb-ort-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10*var(--e,1px)) calc(14*var(--e,1px)); margin-bottom: calc(14*var(--e,1px)); }
+/* Abgegebenes Bild der Gruppe: hängt gerahmt im Kopf der Sammlung (bildbeitrag/sammlung.js, data-bild = wartet, zurueck oder freigegeben) */
+.bb-album-bild { display: none; }
+.bb-album[data-bild] .bb-album-bild { display: block; position: relative; width: calc(168*var(--e,1px)); padding: calc(8*var(--e,1px)); border-radius: calc(5*var(--e,1px)); background: linear-gradient(135deg, #6B4A2B, #3E2A18 45%, #7A5634 70%, #3B2716);
+  box-shadow: inset 0 0 0 calc(2*var(--e,1px)) #C69A33, 0 calc(8*var(--e,1px)) calc(16*var(--e,1px)) rgba(40, 24, 8, .4); }
+/* erster Blick in die Sammlung nach der Freigabe: das Bild hängt sich einmal ein (wie auf der Freigabeseite, 300 ms) */
+.bb-album-bild[data-neu] { transform-origin: 50% 0; animation: bb-einhaengen 640ms ease-out 120ms backwards; }
+.bb-album-bild canvas { display: block; width: 100%; aspect-ratio: 1; border: calc(5*var(--e,1px)) solid #FBF8F1; background: #FBF8F1; }
+.bb-album[data-bild] .bb-album-voll, .bb-album:not([data-bild]) .bb-album-bildsatz { display: none; }
+.bb-album[data-bild="freigegeben"] .bb-album-fuss { display: none; }
+/* Hauptknopf: Stift zum Bauen, Auge zum Ansehen */
+.bb-album:not([data-bild]) [data-album-weg] svg + svg, .bb-album[data-bild] [data-album-weg] svg:first-child { display: none; }
+@media (min-width: 600px) { .bb-album[data-bild] .bb-album-kopf { grid-template-columns: auto minmax(0, 1fr) auto; } }
+/* Tablet hochkant: Bild, Überschrift in einer Zeile, Zähler; der Hauptknopf bricht nicht um */
+.bb-album[data-bild] .bb-album-knoepfe .haupt { white-space: nowrap; }
+@media (min-width: 600px) and (max-width: 1023px) and (min-height: 501px) {
+  .bb-album[data-bild] .bb-album-kopf { column-gap: calc(18*var(--e,1px)); }
+  .bb-album[data-bild] .bb-album-bild { width: calc(128*var(--e,1px)); }
+  .bb-album[data-bild] .bb-gesamt { width: calc(108*var(--e,1px)); height: calc(108*var(--e,1px)); }
+  .bb-album[data-bild] .bb-album-kopf h1 { font-size: calc(34*var(--e,1px)); white-space: nowrap; }
+}
+@media (max-width: 599px) {
+  .bb-album[data-bild] .bb-album-bild { position: absolute; top: calc(12*var(--e,1px)); right: calc(12*var(--e,1px)); width: calc(116*var(--e,1px)); padding: calc(6*var(--e,1px)); }
+  .bb-album[data-bild] .bb-album-bildsatz { min-height: calc(74*var(--e,1px)); } /* der Knopf beginnt unter dem Bild */
+  .bb-album[data-bild] .bb-gesamt { display: none; }
+  .bb-album[data-bild] .bb-album-titel > :not(.bb-album-knoepfe) { padding-right: calc(130*var(--e,1px)); }
+  .bb-album[data-bild] .bb-album-titel { min-height: calc(126*var(--e,1px)); }
+}
+@media (min-width: 600px) and (max-height: 500px) { .bb-album[data-bild] .bb-album-bild { width: calc(86*var(--e,1px)); padding: calc(5*var(--e,1px)); } .bb-album-bild canvas { border-width: calc(3*var(--e,1px)); } }
+/* Albumseite je Ort: gemaltes Ortsbild als Grund, darauf die Fundstücke als Aufkleber ohne Kasten */
+.bb-ort { position: relative; isolation: isolate; overflow: hidden; margin-top: calc(22*var(--e,1px)); padding: calc(16*var(--e,1px)) calc(18*var(--e,1px)) calc(18*var(--e,1px)); border-radius: calc(24*var(--e,1px)); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche-2); }
+.bb-ort-grund { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.bb-ort::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(color-mix(in srgb, var(--farbe-flaeche) 18%, transparent), color-mix(in srgb, var(--farbe-flaeche) 46%, transparent)); }
+.bb-ort-kopf { display: flex; align-items: center; justify-content: space-between; gap: calc(10*var(--e,1px)) calc(14*var(--e,1px)); margin-bottom: calc(12*var(--e,1px)); }
+.bb-ort-kopf h2, .bb-ort-zahl { min-height: calc(44*var(--e,1px)); padding: calc(6*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(14*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche); }
 .bb-ort-kopf h2 { display: flex; align-items: center; gap: calc(8*var(--e,1px)); font-size: calc(26*var(--e,1px)); }
 /* Marke unter dem Ortsnamen, bündig mit dem Namen (nicht hinter Namen verschiedener Länge) */
-.bb-ort-titel { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6*var(--e,1px)); }
+.bb-ort-titel { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(6*var(--e,1px)); }
 .bb-ort-titel .bb-marke { margin-left: calc(32*var(--e,1px)); }
-.bb-ort-zahl { margin-left: auto; display: flex; align-items: center; gap: calc(8*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
-.bb-ort-zahl .bb-ring { width: calc(40*var(--e,1px)); height: calc(40*var(--e,1px)); }
+.bb-ort-zahl { flex: none; margin: 0 0 0 auto; display: flex; align-items: center; gap: calc(8*var(--e,1px)); white-space: nowrap; font-weight: var(--schrift-text-gewicht-stark); }
+.bb-ort-zahl .bb-ring { width: calc(28*var(--e,1px)); height: calc(28*var(--e,1px)); }
 .bb-ort-zahl b { font-family: var(--schrift-anzeige); font-size: calc(22*var(--e,1px)); }
-.bb-sticker-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(150*var(--e,1px)), 1fr)); gap: calc(14*var(--e,1px)); }
+.bb-sticker-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(190*var(--e,1px)), 1fr)); gap: calc(14*var(--e,1px)); }
 @media (max-width: 479px) { .bb-sticker-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10*var(--e,1px)); } }
 /* Antwort des Orts auf „Was ist sächsisch?“: Band unter dem Ortsnamen; ohne Fundstück des Orts noch verdeckt */
-.bb-antwort { display: grid; gap: calc(2*var(--e,1px)); margin: 0 0 calc(16*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(16*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(16*var(--e,1px)); background: color-mix(in srgb, var(--farbe-akzent) 30%, var(--farbe-flaeche));
+.bb-antwort { display: grid; gap: calc(2*var(--e,1px)); margin: calc(16*var(--e,1px)) 0 0; padding: calc(12*var(--e,1px)) calc(16*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(16*var(--e,1px)); background: color-mix(in srgb, var(--farbe-akzent) 30%, var(--farbe-flaeche));
   border-left: calc(8*var(--e,1px)) solid var(--farbe-akzent-tief); }
 .bb-antwort-frage { margin: 0; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); color: var(--farbe-tinte-leise); }
 .bb-antwort-wort { margin: 0; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: clamp(calc(24*var(--e,1px)), 2.4vw, calc(32*var(--e,1px))); line-height: 1.1; color: var(--farbe-tinte); }
 .bb-antwort-warum { margin: calc(4*var(--e,1px)) 0 0; font-size: calc(18*var(--e,1px)); line-height: 1.45; max-width: 46em; }
-/* großer Schirm: sechs Plätze je Ort (so viele Fundstücke hat ein Ort höchstens), keine leere Spur rechts */
-@media (min-width: 1200px) { .bb-sticker-raster { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.bb-sticker { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; gap: calc(6*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(10*var(--e,1px)) calc(14*var(--e,1px)); cursor: pointer;
-  border-radius: calc(20*var(--e,1px)); border: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 16%, transparent); text-align: center;
-  background: radial-gradient(circle at 50% 42%, #fff 0, color-mix(in srgb, var(--farbe-flaeche) 92%, #fff) 52%, var(--farbe-flaeche-2) 100%);
-  transition: transform var(--dauer) ease-out, box-shadow var(--dauer) ease-out; }
-.bb-sticker:hover { transform: translateY(calc(-3*var(--e,1px))); box-shadow: 0 calc(6*var(--e,1px)) 0 color-mix(in srgb, var(--farbe-tinte) 30%, transparent); }
+/* großer Schirm: alle Fundstücke eines Orts in einer Reihe über die ganze Albumseite */
+@media (min-width: 1200px) { .bb-sticker-raster { grid-template-columns: repeat(var(--stueck, 6), minmax(0, 1fr)); } }
+.bb-sticker { position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto 1fr; align-content: stretch; gap: calc(6*var(--e,1px)); padding: calc(12*var(--e,1px)) calc(10*var(--e,1px)) calc(14*var(--e,1px)); cursor: pointer;
+  border-radius: calc(20*var(--e,1px)); border: calc(2*var(--e,1px)) solid transparent; text-align: center; background: transparent; transition: transform var(--dauer) ease-out; }
+.bb-sticker:hover { transform: translateY(calc(-3*var(--e,1px))); }
 .bb-sticker-bild { display: block; width: 100%; height: auto; }
-.bb-sticker-bild img { display: block; width: 100%; max-width: calc(156*var(--e,1px)); aspect-ratio: 1; margin: 0 auto; height: auto; object-fit: contain; filter: drop-shadow(0 calc(6*var(--e,1px)) calc(6*var(--e,1px)) rgba(40, 24, 8, .28)); }
+.bb-sticker-bild img { display: block; width: 100%; max-width: calc(236*var(--e,1px)); aspect-ratio: 1; margin: 0 auto; height: auto; object-fit: contain; filter: drop-shadow(0 calc(6*var(--e,1px)) calc(6*var(--e,1px)) rgba(40, 24, 8, .42)); }
 /* ungerade Zahl am Handy: die letzte Karte liegt quer über beide Spalten, keine leere Zelle */
 @media (max-width: 479px) {
   .bb-sticker-raster li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .bb-sticker-raster li:last-child:nth-child(odd) .bb-sticker-bild img { max-width: calc(132*var(--e,1px)); }
+  .bb-sticker-raster li:last-child:nth-child(odd) .bb-sticker-bild img { max-width: calc(156*var(--e,1px)); }
 }
 .bb-sticker-raster li:nth-child(3n+1) .bb-sticker-bild img { transform: rotate(-3deg); }
 .bb-sticker-raster li:nth-child(3n+2) .bb-sticker-bild img { transform: rotate(2.5deg); }
+/* Name und Feld als Papierschild unter dem Aufkleber, lesbar auf dem gemalten Grund */
+/* Schild füllt die zweite Zeile des Aufklebers: in jeder Reihe gleich hoch, oben und unten bündig */
+.bb-sticker-text { display: block; margin-top: 0; padding: calc(7*var(--e,1px)) calc(8*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(12*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 70%, transparent); }
 .bb-sticker-name { display: block; font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(19*var(--e,1px)); line-height: 1.1; }
-.bb-sticker-info { display: block; margin-top: auto; font-size: calc(15*var(--e,1px)); color: var(--farbe-tinte-leise); line-height: 1.3; }
+.bb-sticker-info { display: block; margin-top: calc(2*var(--e,1px)); font-size: calc(15*var(--e,1px)); color: var(--farbe-tinte-leise); line-height: 1.3; }
 .bb-sticker-info svg.bb-i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); vertical-align: calc(-3*var(--e,1px)); margin-right: calc(4*var(--e,1px)); }
 /* Textteile als Blöcke über die ganze Kartenbreite: gleiche Kanten in jeder Karte */
 .bb-sticker .bb-wenn-da, .bb-sticker .bb-wenn-fehlt { display: block; }
 .bb-sticker[data-gefunden="ja"] .bb-wenn-fehlt, .bb-sticker[data-gefunden="nein"] .bb-wenn-da { display: none; }
-.bb-sticker[data-gefunden="nein"] { background: repeating-linear-gradient(-45deg, transparent 0 calc(9*var(--e,1px)), color-mix(in srgb, var(--farbe-tinte) 5%, transparent) calc(9*var(--e,1px)) calc(11*var(--e,1px))), var(--farbe-flaeche);
-  border-style: dashed; }
-.bb-sticker[data-gefunden="nein"] .bb-sticker-bild img { filter: brightness(0) opacity(.16); }
+/* Klebestelle: heller Platz im Album mit dem Umriss des fehlenden Fundstücks */
+.bb-sticker[data-gefunden="nein"] { background: color-mix(in srgb, var(--farbe-flaeche) 80%, transparent); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte-leise); }
+.bb-sticker[data-gefunden="nein"] .bb-sticker-text { background: transparent; border-color: transparent; }
+.bb-sticker[data-gefunden="nein"] .bb-sticker-bild img { filter: brightness(0) opacity(.2); }
+.bb-album-leer { display: none; }
+.bb-album[data-leer] .bb-album-leer { display: block; }
+.bb-album[data-leer] .bb-album-voll, .bb-album[data-leer] .bb-album-sperre { display: none; }
 .bb-sticker[data-gefunden="nein"] .bb-sticker-name { color: var(--farbe-tinte-leise); font-size: calc(17*var(--e,1px)); }
 .bb-sticker[data-neu]::after { content: "Neu"; position: absolute; top: calc(8*var(--e,1px)); right: calc(8*var(--e,1px)); padding: calc(2*var(--e,1px)) calc(9*var(--e,1px)); border-radius: 999px; font-size: calc(13*var(--e,1px)); font-weight: 700;
   background: var(--farbe-akzent); color: var(--farbe-tinte); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); }
@@ -133,6 +181,49 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
 .bb-detail-wende { display: flex; gap: calc(12*var(--e,1px)); margin-top: calc(14*var(--e,1px)); }
 .bb-detail-wende figure { margin: 0; width: calc(96*var(--e,1px)); text-align: center; font-weight: var(--schrift-text-gewicht-stark); font-size: calc(15*var(--e,1px)); }
 .bb-detail-herkunft { margin-top: calc(14*var(--e,1px)); font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
+
+/* Handy: Albumseite mit kleinem Kopf, damit das erste Fundstück im ersten Bildschirm steht. Das ganze Ortsbild liegt oben und läuft
+   nach unten in das Papier aus, statt stark vergrößert hinter allen Fundstücken */
+@media (max-width: 599px) {
+  .bb-ort { margin-top: calc(14*var(--e,1px)); padding: calc(8*var(--e,1px)); }
+  .bb-ort:first-of-type { margin-top: 0; }
+  .bb-ort-grund { height: auto; aspect-ratio: 16 / 10; object-position: 50% 50%; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .bb-ort::before { background: none; }
+  .bb-ort-kopf { margin-bottom: calc(4*var(--e,1px)); gap: calc(8*var(--e,1px)); }
+  .bb-ort-kopf h2 { min-width: 0; font-size: calc(19*var(--e,1px)); line-height: 1.1; padding: calc(5*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .bb-ort-kopf h2 svg { flex: none; }
+  .bb-ort-titel .bb-marke { margin-left: 0; }
+  .bb-ort-zahl { padding: calc(5*var(--e,1px)) calc(10*var(--e,1px)); gap: calc(6*var(--e,1px)); }
+  .bb-ort-zahl b { font-size: calc(19*var(--e,1px)); }
+  .bb-ort-zahl .bb-ring { width: calc(24*var(--e,1px)); height: calc(24*var(--e,1px)); }
+  .bb-sticker-raster { gap: calc(4*var(--e,1px)); }
+  .bb-sticker { padding: calc(6*var(--e,1px)) calc(4*var(--e,1px)) calc(8*var(--e,1px)); gap: calc(4*var(--e,1px)); }
+  .bb-sticker-bild img { max-width: calc(148*var(--e,1px)); }
+  .bb-sticker-text { padding: calc(5*var(--e,1px)) calc(4*var(--e,1px)) calc(6*var(--e,1px)); }
+  .bb-sticker-name { font-size: calc(17*var(--e,1px)); hyphens: auto; hyphenate-limit-chars: 14 6 6; overflow-wrap: break-word; }
+  .bb-antwort { margin-top: calc(10*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)) calc(12*var(--e,1px)); }
+}
+/* Handy quer: Titel, Knopf und Zähler in einer Zeile, damit die erste Albumseite zu sehen ist */
+@media (min-width: 600px) and (max-height: 500px) {
+  .bb-album { padding: calc(12*var(--e,1px)) calc(14*var(--e,1px)) calc(18*var(--e,1px)); }
+  .bb-album-kopf { padding-bottom: calc(12*var(--e,1px)); gap: calc(8*var(--e,1px)) calc(18*var(--e,1px)); }
+  .bb-album-kopf .kicker, .bb-album-knoepfe .neben, .bb-album-kopf .satz, .bb-gesamt-text { display: none; }
+  .bb-album-titel { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4*var(--e,1px)) calc(20*var(--e,1px)); }
+  .bb-album-kopf h1 { font-size: calc(30*var(--e,1px)); }
+  .bb-album-knoepfe { margin-top: 0; }
+  .bb-album-knoepfe .haupt { min-height: calc(52*var(--e,1px)); font-size: calc(19*var(--e,1px)); padding: 0 calc(18*var(--e,1px)); }
+  .bb-album-titel > .bb-album-sperre { flex: 1 1 100%; margin-top: calc(4*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+  .bb-gesamt { width: calc(76*var(--e,1px)); height: calc(76*var(--e,1px)); }
+  .bb-gesamt b { font-size: calc(28*var(--e,1px)); }
+  .bb-ort { margin-top: 0; padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)) calc(12*var(--e,1px)); }
+  .bb-ort + .bb-ort { margin-top: calc(14*var(--e,1px)); }
+  .bb-ort-kopf { margin-bottom: calc(4*var(--e,1px)); }
+  .bb-ort-kopf h2 { font-size: calc(21*var(--e,1px)); }
+  .bb-sticker-raster { grid-template-columns: repeat(var(--stueck, 5), minmax(0, 1fr)); gap: calc(6*var(--e,1px)); }
+  .bb-sticker { padding: calc(4*var(--e,1px)) calc(2*var(--e,1px)) calc(8*var(--e,1px)); }
+  .bb-sticker-text { padding: calc(5*var(--e,1px)) calc(4*var(--e,1px)) calc(6*var(--e,1px)); }
+  .bb-sticker-name { font-size: calc(16*var(--e,1px)); hyphens: auto; hyphenate-limit-chars: 14 6 6; overflow-wrap: break-word; }
+}
 
 /* ---------- Bildbeitrag (A17) ---------- */
 /* Finale: die drei Antworten nebeneinander, unter der Werkstatt über die volle Breite */
@@ -168,9 +259,8 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
   .bb-werkstatt .bb-werkzeug-platz { grid-area: werkzeug; }
   .bb-werkstatt .bb-minderheit-zeile { grid-area: mitte; }
   .bb-werkstatt .bb-abgabe { align-self: end; }
-  .bb-werkstatt .bb-werkzeug { flex-wrap: nowrap; }
-  .bb-werkstatt .bb-werkzeug-knopf { flex: 1 1 0; justify-content: center; padding: 0; }
-  .bb-werkstatt .bb-werkzeug-knopf span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-werkzeug { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .bb-werkstatt .bb-werkzeug-knopf { min-width: 0; justify-content: flex-start; padding: 0 calc(14*var(--e,1px)); }
   .bb-werkstatt .bb-abgeben { font-size: calc(22*var(--e,1px)); padding-inline: calc(12*var(--e,1px)); }
   .bb-werkstatt .bb-kopfblock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 calc(20*var(--e,1px)); align-items: end; padding: calc(12*var(--e,1px)) calc(18*var(--e,1px)) calc(14*var(--e,1px)); }
   .bb-werkstatt .bb-kopfblock .kicker, .bb-werkstatt .bb-kopfblock h1, .bb-werkstatt .bb-kopf-satz { grid-column: 1 / -1; }
@@ -178,29 +268,29 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
   .bb-werkstatt .bb-kopf-satz { margin-top: calc(4*var(--e,1px)); }
   .bb-werkstatt .bb-kopf-satz .satz { font-size: calc(17*var(--e,1px)); }
   .bb-werkstatt .bb-fortschritt { margin-top: calc(8*var(--e,1px)); }
-  .bb-werkstatt .bb-kandidaten { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(240*var(--e,1px))), 1fr)); }
-  .bb-werkstatt .bb-kandidat { grid-template-columns: calc(88*var(--e,1px)) minmax(0, 1fr); }
-  .bb-werkstatt .bb-hand { grid-column: 1 / -1; justify-self: end; }
+  /* Feldname und Frage in einer Zeile, Fundstücke etwas kleiner: der gelbe Knopf bleibt im ersten Bildschirm (820 × 1180) */
+  .bb-werkstatt .bb-tafel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(12*var(--e,1px)); }
+  .bb-werkstatt .bb-kandidat-bild { width: min(100%, calc(100*var(--e,1px))); }
 }
 @media (min-width: 960px) and (max-width: 1199px) and (orientation: portrait) {
   .bb-werkstatt { grid-template-columns: minmax(0, 1fr) calc(256*var(--e,1px)); }
-  .bb-werkstatt .bb-werkzeug { flex-direction: column; }
-  .bb-werkstatt .bb-werkzeug-knopf { flex: none; justify-content: flex-start; padding: 0 calc(16*var(--e,1px)); }
-  .bb-werkstatt .bb-werkzeug-knopf span { position: static; width: auto; height: auto; clip: auto; }
 }
 /* Handy quer: Bild bleibt links stehen, Fundstücke und Abgabe laufen rechts daneben */
 @media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
-  .bb-werkstatt { grid-template-columns: calc(282*var(--e,1px)) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: calc(12*var(--e,1px)) calc(14*var(--e,1px)); align-items: start;
-    grid-template-areas: "bild kopf" "bild schublade" "bild abgabe" "antworten antworten"; }
-  .bb-werkstatt .bb-buehne { position: sticky; top: calc(8*var(--e,1px)); gap: calc(8*var(--e,1px)); }
+  .bb-werkstatt { grid-template-columns: calc(282*var(--e,1px)) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: calc(12*var(--e,1px)) calc(14*var(--e,1px)); align-items: start;
+    grid-template-areas: "bild kopf" "bild schublade" "bild mitte" "bild abgabe" "antworten antworten"; }
+  /* Stehen bleiben nur Bild (282 px) und Werkzeuge darunter, zusammen niedriger als das Fenster; „Platz zwei“ steht rechts vor der Abgabe */
+  .bb-werkstatt .bb-buehne { display: contents; }
+  .bb-werkstatt .bb-minderheit-zeile { grid-area: mitte; }
   .bb-werkstatt .bb-antworten { position: relative; z-index: 2; } /* schiebt sich über das stehende Bild, nie darunter */
-  .bb-werkstatt .bb-rahmen { width: calc(282*var(--e,1px)); min-width: 0; padding: calc(6*var(--e,1px)); border-radius: calc(22*var(--e,1px)); }
+  .bb-werkstatt .bb-werkzeug-platz { grid-area: bild; position: sticky; top: calc(298*var(--e,1px)); max-height: calc(100dvh - calc(306*var(--e,1px))); margin-top: calc(290*var(--e,1px)); justify-self: center; }
+  .bb-werkstatt .bb-rahmen { grid-area: bild; position: sticky; top: calc(8*var(--e,1px)); max-height: calc(100dvh - calc(16*var(--e,1px))); width: calc(282*var(--e,1px)); min-width: 0; padding: calc(6*var(--e,1px)); border-radius: calc(22*var(--e,1px)); }
   .bb-werkstatt .bb-kopfblock { padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)); }
   .bb-werkstatt .bb-kopfblock h1 { font-size: calc(24*var(--e,1px)); }
   .bb-werkstatt .bb-kopf-satz { margin-top: calc(4*var(--e,1px)); }
   .bb-werkstatt .bb-kopf-satz .satz { font-size: calc(15*var(--e,1px)); }
-  .bb-werkstatt .bb-werkzeug { flex-wrap: nowrap; }
-  .bb-werkstatt .bb-werkzeug-knopf { min-width: calc(56*var(--e,1px)); justify-content: center; padding: 0; }
+  .bb-werkstatt .bb-werkzeug { flex-wrap: nowrap; gap: calc(6*var(--e,1px)); }
+  .bb-werkstatt .bb-werkzeug-knopf { min-width: calc(52*var(--e,1px)); justify-content: center; padding: 0; }
   .bb-werkstatt .bb-werkzeug-knopf span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
 }
 .bb-kopfblock { grid-area: kopf; padding: calc(16*var(--e,1px)) calc(18*var(--e,1px)); }
@@ -223,9 +313,24 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
   border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; display: grid; place-items: end center;
   transition: box-shadow var(--dauer) ease-out, background-color var(--dauer) ease-out; }
 .bb-feld:hover { background: rgba(255, 255, 255, .14); box-shadow: 0 0 0 calc(3*var(--e,1px)) rgba(255, 255, 255, .8); }
+@media (hover: none) { .bb-feld:not(.bb-feld--aktiv):not(:focus-visible):hover { background: none; box-shadow: none; } .bb-feld[data-belegt="ja"]:not(.bb-feld--aktiv):not(:focus-visible):hover .bb-feld-marke { opacity: 0; } }
+/* gesetztes Fundstück: Finger und Maus schieben es (collage-teile.js); beim Einsetzen gelten die Plätze der Felder, nicht die Lage der Fundstücke */
+.bb-feld[data-belegt="ja"]:not(.bb-feld--minderheit) { touch-action: none; cursor: grab; }
+.bb-hat-auf .bb-feld, .bb-zieht .bb-feld { left: var(--px, var(--x)); top: var(--py, var(--y)); width: var(--pd, var(--d)); z-index: auto !important; }
+.bb-feld-griff { position: absolute; top: 0; right: 0; display: none; place-items: center; width: calc(28*var(--e,1px)); height: calc(28*var(--e,1px)); border-radius: 50%; background: var(--farbe-tinte); color: var(--farbe-flaeche); box-shadow: 0 0 0 calc(2*var(--e,1px)) var(--farbe-akzent); }
+.bb-feld-griff svg.bb-i { width: calc(20*var(--e,1px)); height: calc(20*var(--e,1px)); }
+.bb-feld--aktiv[data-belegt="ja"] .bb-feld-griff { display: grid; }
+.bb-hat-auf .bb-feld-griff, .bb-zieht .bb-feld-griff { display: none !important; }
+.bb-leinwand.bb-schiebt { cursor: grabbing; user-select: none; }
+.bb-schiebt .bb-feld { cursor: grabbing !important; transition: none; }
+.bb-schiebt .bb-feld .bb-feld-marke { opacity: 0 !important; }
 .bb-feld-marke { display: inline-flex; align-items: center; gap: calc(4*var(--e,1px)); margin-bottom: calc(-6*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(10*var(--e,1px)) calc(3*var(--e,1px)) calc(6*var(--e,1px)); border-radius: 999px; font-size: calc(14*var(--e,1px)); font-weight: 700;
   background: var(--farbe-tinte); color: var(--farbe-flaeche); opacity: 0; transition: opacity var(--dauer) ease-out; }
 .bb-feld-marke svg.bb-i { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); }
+/* belegtes Feld: das Schild sitzt am Ring unter dem Fundstück (am unteren Bildrand darüber), nie auf dem Fundstück */
+.bb-feld[data-belegt="ja"] .bb-feld-marke { position: absolute; top: calc(100% - calc(6*var(--e,1px))); left: 50%; margin: 0; transform: translateX(calc(-50% + var(--sx, 0px))); white-space: nowrap; }
+.bb-feld[data-belegt="ja"][data-schild] .bb-feld-marke { top: auto; bottom: calc(100% - calc(6*var(--e,1px))); }
+.bb-feld:hover, .bb-feld:focus-visible, .bb-feld--aktiv { z-index: 2; }
 .bb-feld[data-belegt="nein"] { place-items: center; }
 .bb-feld[data-belegt="nein"] .bb-feld-marke { opacity: 1; margin: 0; flex-direction: column; padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)); border-radius: calc(16*var(--e,1px));
   background: color-mix(in srgb, var(--farbe-flaeche) 88%, transparent); color: var(--farbe-tinte); border: calc(2*var(--e,1px)) dashed var(--farbe-tinte); }
@@ -239,19 +344,41 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
   .bb-feld[data-belegt="nein"] .bb-feld-marke .bb-feld-name { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
 }
 .bb-feld:hover .bb-feld-marke, .bb-feld:focus-visible .bb-feld-marke, .bb-feld--aktiv .bb-feld-marke { opacity: 1; }
+@media (hover: hover) { .bb-feld:hover .bb-feld-marke { pointer-events: auto; } .bb-schiebt .bb-feld .bb-feld-marke, .bb-zieht .bb-feld .bb-feld-marke { pointer-events: none; } } /* nur Maus: sie darf auf das Schild, ohne dass es verschwindet (WCAG 1.4.13); am Handy fängt es weiter keinen Finger ab */
+[data-schild-weg] .bb-feld[data-belegt="ja"]:not(.bb-feld--aktiv) .bb-feld-marke { opacity: 0; pointer-events: none; } /* Escape (collage.js, WCAG 1.4.13) */
 .bb-feld--aktiv { box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-akzent), 0 0 0 calc(7*var(--e,1px)) var(--farbe-tinte); }
 .bb-feld--ziel { box-shadow: 0 0 0 calc(5*var(--e,1px)) var(--farbe-akzent), 0 0 0 calc(9*var(--e,1px)) var(--farbe-tinte), 0 0 calc(28*var(--e,1px)) calc(10*var(--e,1px)) var(--farbe-akzent-hell); background: rgba(255, 228, 92, .22); }
-.bb-feld--neu { animation: bb-einrasten 260ms ease-out; }
-@keyframes bb-einrasten { 0% { transform: translate(-50%, -50%) scale(.86); } 70% { transform: translate(-50%, -50%) scale(1.06); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.bb-feld--neu { animation: bb-einrasten 480ms ease-out; }
+@keyframes bb-einrasten { 0% { transform: translate(-50%, -50%) scale(.84); box-shadow: 0 0 0 0 rgba(255, 214, 51, .9); } 55% { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 calc(14*var(--e,1px)) rgba(255, 214, 51, .5); } 100% { transform: translate(-50%, -50%) scale(1); } }
+/* Fundstück auf dem Weg von der Karte zu seinem Platz (collage.js hineinrutschen, nur ohne „Weniger Bewegung“) */
+.bb-flug { position: fixed; z-index: 60; object-fit: contain; pointer-events: none; filter: drop-shadow(0 calc(10*var(--e,1px)) calc(10*var(--e,1px)) rgba(0, 0, 0, .4)); }
+/* Alle Felder voll oder abgegeben: der Rahmen hebt sich einmal, Goldglanz läuft über das Bild */
+.bb-rahmen--feier { animation: bb-heben 620ms ease-out; }
+.bb-rahmen--feier .bb-leinwand::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 236, 170, .85) 50%, transparent 66%); animation: bb-glanz 900ms ease-in-out 80ms; }
+@keyframes bb-heben { 0% { transform: none; } 40% { transform: scale(1.035) rotate(-.8deg); box-shadow: 0 0 0 calc(6*var(--e,1px)) var(--farbe-akzent), 0 calc(18*var(--e,1px)) calc(36*var(--e,1px)) rgba(0, 0, 0, .45); } 70% { transform: scale(1.01) rotate(.4deg); } 100% { transform: none; } }
 .bb-feld--minderheit .bb-feld-marke { background: var(--farbe-akzent); color: var(--farbe-tinte); }
 .bb-werkzeug { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8*var(--e,1px)); }
+/* Drei Werkzeuge für das ganze Bild, jedes mit Wort; Kleiner, Größer, Drehen stehen am gewählten Fundstück (.bb-teil-leiste) */
 .bb-werkzeug-knopf { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(52*var(--e,1px)); padding: 0 calc(16*var(--e,1px)); border-radius: calc(16*var(--e,1px)); cursor: pointer;
   border: var(--neben-rand); background: var(--neben-flaeche); color: var(--neben-text); box-shadow: var(--neben-schatten); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); }
 .bb-werkzeug-knopf:disabled { opacity: .55; cursor: default; box-shadow: none; }
+/* Leiste am gewählten Fundstück im Bild (collage.js leisteZeigen): erscheint erst nach dem Antippen, folgt dem Fundstück */
+.bb-teil-leiste { position: absolute; z-index: 6; left: 0; top: 0; display: flex; gap: calc(2*var(--e,1px)); padding: calc(4*var(--e,1px)); border-radius: calc(18*var(--e,1px));
+  background: var(--farbe-tinte); box-shadow: 0 calc(6*var(--e,1px)) calc(16*var(--e,1px)) rgba(10, 6, 2, .35); }
+.bb-teil-knopf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1*var(--e,1px)); min-width: calc(58*var(--e,1px)); min-height: calc(52*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(6*var(--e,1px));
+  border: 0; border-radius: calc(14*var(--e,1px)); background: transparent; color: var(--farbe-flaeche); cursor: pointer; font-size: calc(13*var(--e,1px)); font-weight: 700; line-height: 1.1;
+  transition: background-color var(--dauer) ease-out; }
+.bb-teil-knopf svg.bb-i { width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); }
+@media (hover: hover) { .bb-teil-knopf:hover { background: rgba(255, 255, 255, .16); } }
+.bb-teil-knopf:active { background: rgba(255, 255, 255, .26); }
+.bb-teil-knopf:focus-visible { outline: calc(3*var(--e,1px)) solid var(--farbe-akzent); outline-offset: calc(-3*var(--e,1px)); }
+.bb-rahmen:has(.bb-schiebt) .bb-teil-leiste, .bb-hat-auf .bb-teil-leiste, .bb-zieht .bb-teil-leiste { display: none; }
 @media (max-width: 479px) { .bb-werkzeug-knopf span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); } .bb-werkzeug-knopf { min-width: calc(56*var(--e,1px)); justify-content: center; padding: 0; } }
 .bb-minderheit-zeile { display: flex; align-items: flex-start; gap: calc(10*var(--e,1px)); max-width: calc(640*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(16*var(--e,1px));
   background: var(--hud-flaeche); color: var(--hud-text); font-size: calc(16*var(--e,1px)); }
 .bb-minderheit-zeile b { color: var(--hud-aktiv); }
+.bb-minderheit-zeile b[data-mitte-neu] { display: block; margin-bottom: calc(2*var(--e,1px)); }
 .bb-abgabe { grid-area: abgabe; display: flex; flex-direction: column; gap: calc(8*var(--e,1px)); }
 .bb-abgabe .haupt { width: 100%; min-height: calc(72*var(--e,1px)); }
 /* Abgeben: gesperrt sichtbar als Umriss mit Schloss und den fehlenden Feldern im Knopf (Bewerter 3, 16.12.2026) */
@@ -260,8 +387,10 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
 .bb-abgeben-zeile svg.i:first-child { display: none; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
 .bb-abgeben-fehlt { white-space: normal; font-family: var(--schrift-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(17*var(--e,1px)); line-height: 1.25; }
 .bb-abgeben-fehlt[hidden] { display: none; }
-.bb-abgabe .haupt[aria-disabled="true"] { background: var(--farbe-flaeche); color: var(--farbe-tinte); border: calc(3*var(--e,1px)) dashed var(--farbe-tinte);
-  box-shadow: none; transform: none; }
+/* gesperrt: leiser als der gelbe Knopf des nächsten Schritts, Schrift und Rand zurückgenommen */
+.bb-abgabe .haupt[aria-disabled="true"] { min-height: calc(60*var(--e,1px)); background: color-mix(in srgb, var(--farbe-flaeche) 70%, transparent); color: var(--farbe-tinte-leise);
+  border: calc(2*var(--e,1px)) dashed var(--farbe-tinte-leise); box-shadow: none; transform: none; font-size: calc(21*var(--e,1px)); }
+.bb-abgabe .haupt[aria-disabled="true"] .bb-abgeben-fehlt { font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte); }
 .bb-abgabe .haupt[aria-disabled="true"] .bb-abgeben-zeile svg.i:first-child { display: inline-block; }
 .bb-abgabe .haupt[aria-disabled="true"] .bb-abgeben-zeile svg.i:last-child { display: none; }
 .bb-fertig-hinweis { padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); border-radius: calc(12*var(--e,1px)); background: var(--hud-flaeche); color: var(--hud-text); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(16*var(--e,1px)); }
@@ -281,18 +410,33 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
 .bb-tafel-kopf h2 { display: flex; align-items: center; gap: calc(8*var(--e,1px)); }
 .bb-tafel-kopf p { font-size: calc(18*var(--e,1px)); color: var(--farbe-kicker); font-weight: var(--schrift-text-gewicht-stark); }
 .bb-tafel-hilfe { margin-top: calc(8*var(--e,1px)); font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
-.bb-kandidaten { list-style: none; margin: calc(12*var(--e,1px)) 0 0; padding: 0; display: grid; gap: calc(10*var(--e,1px)); }
-.bb-kandidat { display: grid; grid-template-columns: calc(88*var(--e,1px)) 1fr auto; align-items: center; gap: calc(10*var(--e,1px)) calc(12*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(10*var(--e,1px)) calc(8*var(--e,1px)) calc(8*var(--e,1px)); border-radius: calc(18*var(--e,1px));
-  background: color-mix(in srgb, #fff 55%, transparent); border: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
-.bb-kandidat--auf { border-color: var(--farbe-tinte); box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-akzent); }
-.bb-kandidat-bild { width: calc(88*var(--e,1px)); height: calc(88*var(--e,1px)); padding: calc(4*var(--e,1px)); border-radius: calc(16*var(--e,1px)); border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--farbe-tinte) 30%, transparent);
-  background: radial-gradient(circle, #fff 0, var(--farbe-flaeche) 100%); cursor: grab; touch-action: none; }
+/* Fundstücke als große Aufkleber ohne Kasten in einer Reihe; Seite und Händezähler darunter über die ganze Breite, erst nach dem Antippen */
+.bb-kandidaten { list-style: none; margin: calc(10*var(--e,1px)) 0 0; padding: 0; display: grid; align-content: start; grid-template-columns: repeat(var(--spalten, 3), minmax(0, 1fr)); gap: calc(4*var(--e,1px)) calc(10*var(--e,1px)); justify-items: center; }
+.bb-kandidaten:has(> .bb-kandidat:only-child) { grid-template-columns: auto minmax(0, 1fr); gap: calc(4*var(--e,1px)) calc(16*var(--e,1px)); align-items: center; }
+.bb-kandidaten:has(> .bb-kandidat-leer) { display: block; }
+.bb-kandidat { display: contents; }
+.bb-kandidat-bild { position: relative; grid-row: 1; width: min(100%, calc(124*var(--e,1px))); aspect-ratio: 1; padding: calc(4*var(--e,1px)); border-radius: 50%; border: 0; background: transparent; cursor: grab; touch-action: none; transition: box-shadow var(--dauer) ease-out, background-color var(--dauer) ease-out; }
+/* niedriger Computer-Schirm: kleinere Bilder, damit der Zähler mit in die Schublade passt */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 860px) { .bb-kandidat-bild { width: min(100%, calc(84*var(--e,1px))); } }
+.bb-kandidat-bild:hover { background: color-mix(in srgb, #fff 60%, transparent); }
 .bb-kandidat-bild:active { cursor: grabbing; }
-.bb-kandidat-bild[aria-pressed="true"] { border-style: solid; border-color: var(--farbe-tinte); background: var(--farbe-akzent-hell); }
-.bb-kandidat-bild img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.bb-kandidat-text { min-width: 0; display: flex; flex-direction: column; gap: calc(2*var(--e,1px)); }
-.bb-kandidat-text strong { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(19*var(--e,1px)); line-height: 1.1; }
+.bb-kandidat-bild[aria-pressed="true"] { background: var(--farbe-akzent-hell); box-shadow: 0 0 0 calc(4*var(--e,1px)) var(--farbe-akzent), 0 0 0 calc(7*var(--e,1px)) var(--farbe-tinte); }
+/* Bild liegt frei im Knopf: sonst rechnet Chromium seine Originalgröße (768 px) in die Höhe der Liste ein und lässt darunter eine Lücke */
+.bb-kandidat-bild img { position: absolute; inset: calc(4*var(--e,1px)); width: calc(100% - 8*var(--e,1px)); height: calc(100% - 8*var(--e,1px)); object-fit: contain; pointer-events: none; filter: drop-shadow(0 calc(4*var(--e,1px)) calc(4*var(--e,1px)) rgba(40, 24, 8, .28)); }
+/* Blöcke statt Flex-Spalte: damit rechnet Chromium zweizeilige Namen richtig in die Höhe der Liste ein */
+.bb-kandidat-text { grid-row: 2; width: 100%; min-width: 0; padding-top: calc(6*var(--e,1px)); text-align: center; }
+.bb-kandidat-text strong, .bb-kandidat-text > span { display: block; }
+.bb-kandidat-text strong { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: min(calc(18*var(--e,1px)), 4.7cqi); line-height: 1.1; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 6 6; }
 .bb-kandidat-text > span { font-size: calc(14*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.bb-kandidat-text > .bb-kandidat-haende { width: fit-content; margin: calc(3*var(--e,1px)) auto 0; padding: calc(1*var(--e,1px)) calc(10*var(--e,1px)); border-radius: 999px; background: var(--farbe-tinte); color: var(--farbe-flaeche); font-weight: 700; white-space: nowrap; }
+@media (max-width: 379px) { .bb-kandidat-text > .bb-kandidat-haende { padding-inline: calc(6*var(--e,1px)); font-size: calc(13*var(--e,1px)); } }
+.bb-kandidat:only-child .bb-kandidat-text { grid-row: 1; text-align: left; padding: 0; }
+.bb-kandidat:only-child .bb-kandidat-bild { width: calc(112*var(--e,1px)); }
+.bb-kandidat:only-child .bb-hand, .bb-kandidat:only-child .bb-kandidat-haende { display: none; }
+.bb-kandidat-mehr { display: none; grid-row: 3; grid-column: 1 / -1; width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(6*var(--e,1px)) calc(18*var(--e,1px)); padding-top: calc(10*var(--e,1px)); }
+.bb-kandidat--auf .bb-kandidat-mehr { display: flex; }
+.bb-wende-block { flex: 1 1 calc(220*var(--e,1px)); }
+.bb-kandidat-leer a { white-space: nowrap; }
 .bb-kandidat-leer { padding: calc(14*var(--e,1px)); border-radius: calc(14*var(--e,1px)); border: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--farbe-tinte) 30%, transparent); }
 .bb-wende { border: 0; padding: 0; margin: calc(6*var(--e,1px)) 0 0; display: flex; flex-wrap: wrap; gap: calc(6*var(--e,1px)); }
 .bb-wende legend { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
@@ -305,25 +449,50 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
 .bb-hand-wert { display: inline-flex; align-items: baseline; gap: calc(4*var(--e,1px)); font-size: calc(14*var(--e,1px)); font-weight: 700; }
 .bb-hand-knopf { width: calc(48*var(--e,1px)); height: calc(48*var(--e,1px)); display: grid; place-items: center; border-radius: 50%; border: calc(2*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-flaeche); cursor: pointer; }
 .bb-hand-knopf:active { transform: translateY(calc(2*var(--e,1px))); }
+/* Die Frage an alle steht kräftig da: vor der Abstimmung am Knopf, beim Zählen über dem Zähler (Kindersicht 22.12.2026) */
+.bb-hand-frage { flex: 1 1 100%; text-align: center; text-wrap: balance; font-size: calc(18*var(--e,1px)); line-height: 1.2; font-weight: var(--schrift-text-gewicht-stark); }
+.bb-kandidat:only-child .bb-hand-frage { display: none; }
+@media (max-width: 379px) { .bb-werkstatt .bb-tafel-fuss .bb-einsetzen.haupt { padding-block: calc(6*var(--e,1px)); } }
+.bb-kandidat--auf .bb-kandidat-text > .bb-kandidat-haende { display: none; } /* die Zahl steht im Zähler; so rückt Plus beim ersten Tippen nicht weg */
+.bb-tafel:not([data-ohne-hilfe]) .bb-tafel-hilfe { color: var(--farbe-tinte); font-weight: var(--schrift-text-gewicht-stark); }
 .bb-hand-zahl { font-family: var(--schrift-anzeige); font-weight: var(--schrift-anzeige-gewicht); font-size: calc(26*var(--e,1px)); }
 /* sieben Reiter passen am kleinen Handy nicht in eine Reihe mit 48 px: zwei Reihen */
 /* Reiter nach der Breite der Schublade: unter 520 px zwei Reihen, sonst stoßen „Begegnung“ und „Innovation“ aneinander */
 .bb-schublade { container-type: inline-size; }
 @container (max-width: 499px) { .bb-reiter { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* schmale Schublade (Handy hoch und quer): die Hände stehen unter dem Namen, nie darüber */
-@container (max-width: 419px) { .bb-kandidat { grid-template-columns: calc(72*var(--e,1px)) 1fr; } .bb-kandidat-bild { width: calc(72*var(--e,1px)); height: calc(72*var(--e,1px)); } .bb-hand { grid-column: 1 / -1; justify-self: end; } }
 .bb-tafel-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(10*var(--e,1px)); margin-top: calc(14*var(--e,1px)); }
 .bb-im-feld { font-size: calc(16*var(--e,1px)); }
 /* Gleichstand oder noch keine Hände: für alle sichtbar neben dem Knopf, an der Stelle von „Im Feld: …“ */
 .bb-tafel-meldung { flex: 1 1 calc(200*var(--e,1px)); padding: calc(8*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(12*var(--e,1px)); background: #FFF1C2; color: #5A3D00; border: calc(2*var(--e,1px)) solid #B98A00; font-size: calc(16*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark); }
-.bb-kandidat--gleich { border-color: #B98A00; box-shadow: 0 0 0 calc(3*var(--e,1px)) #FFDF7A; }
-.bb-einsetzen { display: inline-flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(56*var(--e,1px)); padding: 0 calc(20*var(--e,1px)); border-radius: var(--neben-radius); cursor: pointer;
-  border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); background: var(--farbe-tinte); color: var(--farbe-flaeche); font-weight: var(--schrift-text-gewicht-stark); font-size: calc(17*var(--e,1px)); }
+.bb-kandidat--gleich .bb-kandidat-bild { background: #FFF1C2; box-shadow: 0 0 0 calc(3*var(--e,1px)) #B98A00; }
+/* Einsetzen und Weiter: Farbe aus .haupt (gelb, nächster Schritt) oder .neben (collage.js anzeigen); hier nur die Größe in der Tafel */
+.bb-tafel-fuss .haupt { min-height: calc(60*var(--e,1px)); padding: 0 calc(22*var(--e,1px)); font-size: calc(22*var(--e,1px)); gap: calc(10*var(--e,1px)); }
+.bb-tafel-fuss .haupt svg.i, .bb-tafel-fuss .haupt svg.bb-i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
+/* Zweite Zeile im Knopf: welches Fundstück die Mehrheit hat */
+.bb-einsetzen-wort { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.bb-einsetzen-wort small { font-family: var(--schrift-text); font-size: calc(15*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); }
+.bb-einsetzen-wort small[hidden] { display: none; }
+/* leeres Feld: das zeigt schon das Bild; der Knopf nimmt die ganze Zeile */
+.bb-im-feld[data-leer] { display: none; }
+.bb-tafel-fuss > .bb-im-feld[data-leer] ~ .bb-einsetzen { flex: 1 1 100%; }
+/* Reiter ohne Wort (Handy): ein Satz sagt, was die Zeichen sind (Probespiel 21.12.2026) */
+.bb-felder-satz { display: none; font-size: calc(14*var(--e,1px)); line-height: 1.25; text-align: center; font-weight: var(--schrift-text-gewicht-stark); }
+@media (max-width: 767px) and (orientation: portrait), (min-width: 640px) and (orientation: landscape) and (max-height: 500px) { .bb-werkstatt:not([data-voll]) .bb-felder-satz { display: block; } }
+.bb-felder-satz .bb-satzzeile { display: inline; }
+@media (max-width: 379px) { .bb-felder-satz { font-size: calc(13*var(--e,1px)); } .bb-werkstatt .bb-tafel-fuss .bb-einsetzen.haupt { padding-inline: calc(12*var(--e,1px)); font-size: calc(19*var(--e,1px)); } }
+.bb-tafel-hilfe:empty { display: none; }
 .bb-einsetzen:disabled { opacity: .5; cursor: default; }
+.bb-tafel-fuss .bb-weiter { flex: 1 1 100%; }
+/* Tablet und Computer: Feld gesetzt und ein Feld noch offen: „Neu abstimmen“ und „Weiter zu …“ in einer Zeile; was im Feld liegt, zeigt das Bild */
+@media (min-width: 768px) and (min-height: 501px) {
+  .bb-tafel-fuss:has(> .bb-weiter:not([hidden])) > .bb-im-feld:not([data-leer]) { display: none; }
+  .bb-tafel-fuss:has(> .bb-weiter:not([hidden])) > .bb-einsetzen:not([hidden]) ~ .bb-weiter { flex: 1 1 0; } }
+/* Handy und Tablet hochkant: sind die Hände gezählt oder ist das Feld gesetzt, sagt der gelbe Knopf den nächsten Schritt; der Zähl-Hinweis macht Platz */
+@media (max-width: 1199px) and (orientation: portrait) { .bb-werkstatt .bb-tafel[data-ohne-hilfe] .bb-tafel-hilfe { display: none; } }
 .bb-regler { border: 0; padding: 0; margin: calc(16*var(--e,1px)) 0 0; }
 .bb-regler legend, .bb-regler > label { display: block; font-weight: var(--schrift-text-gewicht-stark); margin-bottom: calc(8*var(--e,1px)); }
 .bb-regler .bb-wahl { position: relative; }
-.bb-regler .bb-wahl input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.bb-regler .bb-wahl input { position: absolute; opacity: 0; inset: 0; cursor: pointer; scroll-margin-block: calc(14*var(--e,1px)); }
 .bb-vorlagen, .bb-stimmungen { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(92*var(--e,1px)), 1fr)); gap: calc(8*var(--e,1px)); }
 .bb-vorlagen .bb-wahl, .bb-stimmungen .bb-wahl { display: flex; flex-direction: column; align-items: center; gap: calc(6*var(--e,1px)); padding: calc(8*var(--e,1px)); min-height: calc(64*var(--e,1px)); border-radius: calc(14*var(--e,1px));
   border: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 18%, transparent); background: color-mix(in srgb, #fff 50%, transparent); font-size: calc(15*var(--e,1px)); font-weight: 700; }
@@ -333,8 +502,8 @@ html[data-einst-sprache="einfach"] [data-fassung="einfach"] .bb-satzzeile { disp
 .bb-vorlage-bild--wappen { clip-path: path("M4 3 H44 V22 C44 36 34 43 24 46 C14 43 4 36 4 22 Z"); }
 .bb-vorlage-bild--burgfenster { clip-path: path("M8 46 V20 C8 10 16 3 24 2 C32 3 40 10 40 20 V46 Z"); }
 .bb-vorlage-bild--teller { border-radius: 50%; box-shadow: inset 0 0 0 calc(7*var(--e,1px)) var(--farbe-tinte), inset 0 0 0 calc(10*var(--e,1px)) #fff; }
-fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.bb-segment .bb-wahl { display: grid; place-items: center; min-height: calc(56*var(--e,1px)); padding: 0 calc(4*var(--e,1px)); font-weight: 700; font-size: calc(15*var(--e,1px)); text-align: center;
+fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); }
+.bb-segment .bb-wahl { display: grid; place-items: center; min-height: calc(56*var(--e,1px)); padding: 0 calc(6*var(--e,1px)); font-weight: 700; font-size: calc(15*var(--e,1px)); text-align: center;
   border: calc(2.5*var(--e,1px)) solid var(--farbe-tinte); margin-left: calc(-2.5*var(--e,1px)); background: color-mix(in srgb, #fff 50%, transparent); }
 .bb-segment .bb-wahl:first-of-type { margin-left: 0; border-radius: calc(14*var(--e,1px)) 0 0 calc(14*var(--e,1px)); }
 .bb-segment .bb-wahl:last-of-type { border-radius: 0 calc(14*var(--e,1px)) calc(14*var(--e,1px)) 0; }
@@ -358,7 +527,7 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-ausstellungsstueck { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(16*var(--e,1px)); width: min(100%, calc(640*var(--e,1px)), calc(100svh - calc(170*var(--e,1px)))); min-width: min(100%, calc(300*var(--e,1px))); }
 @media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
   .bb-freigabe { grid-template-columns: calc(282*var(--e,1px)) minmax(0, 1fr); gap: calc(16*var(--e,1px)); align-items: start; }
-  .bb-werk { position: sticky; top: calc(8*var(--e,1px)); padding: 0; }
+  .bb-werk { padding: 0; }
   .bb-ausstellungsstueck { width: calc(282*var(--e,1px)); min-width: 0; gap: calc(8*var(--e,1px)); }
 }
 /* Unter dem Bild: Schild und der Grund für die Bildmitte, nebeneinander, sobald Platz ist */
@@ -378,10 +547,10 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-bilderrahmen { position: relative; overflow: hidden; }
 .bb-bilderrahmen::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(105deg, transparent 38%, rgba(255, 236, 170, .75) 50%, transparent 62%); transform: translateX(-100%); }
-[data-gerade-frei] .bb-bilderrahmen { transform-origin: 50% 0; animation: bb-einhaengen 620ms cubic-bezier(.2, .9, .3, 1.2); }
-[data-gerade-frei] .bb-bilderrahmen::after { animation: bb-glanz 700ms ease-out 420ms; }
-[data-gerade-frei] .bb-schild { animation: bb-schild-da 420ms ease-out 260ms backwards; }
-@keyframes bb-einhaengen { 0% { transform: translateY(calc(-26*var(--e,1px))) rotate(-2.4deg); } 55% { transform: translateY(0) rotate(1deg); } 100% { transform: none; } }
+:is([data-gerade-frei], [data-gerade-da]) .bb-bilderrahmen { transform-origin: 50% 0; animation: bb-einhaengen 760ms ease-out; }
+[data-gerade-frei] .bb-bilderrahmen::after { animation: bb-glanz 950ms ease-in-out 420ms; }
+:is([data-gerade-frei], [data-gerade-da]) .bb-schild { animation: bb-schild-da 320ms ease-out 420ms backwards; }
+@keyframes bb-einhaengen { 0% { transform: translateY(calc(-34*var(--e,1px))) rotate(-3.2deg); } 40% { transform: translateY(0) rotate(1.8deg); } 68% { transform: rotate(-.8deg); } 86% { transform: rotate(.3deg); } 100% { transform: none; } }
 @keyframes bb-glanz { 0% { opacity: 1; transform: translateX(-100%); } 100% { opacity: 1; transform: translateX(100%); } }
 @keyframes bb-schild-da { 0% { opacity: 0; transform: translateY(calc(8*var(--e,1px))); } 100% { opacity: 1; transform: none; } }
 .bb-bilderrahmen { width: 100%; padding: calc(16*var(--e,1px)); border-radius: calc(6*var(--e,1px)); background: linear-gradient(135deg, #6B4A2B, #3E2A18 45%, #7A5634 70%, #3B2716);
@@ -422,6 +591,7 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-code input[aria-invalid="true"] { border-color: #A3362A; box-shadow: 0 0 0 calc(3*var(--e,1px)) rgba(163, 54, 42, .25); }
 .bb-code-hilfe { font-size: calc(15*var(--e,1px)); color: var(--farbe-tinte-leise); }
 .bb-code-hilfe a { font-weight: 700; }
+.bb-probecode { justify-self: start; min-height: calc(44*var(--e,1px)); padding: calc(6*var(--e,1px)) 0; border: 0; background: none; color: inherit; font: inherit; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .bb-fehler { padding: calc(8*var(--e,1px)) calc(12*var(--e,1px)); border-radius: calc(10*var(--e,1px)); background: #FBE3DD; color: #6E1F12; font-weight: 700; font-size: calc(16*var(--e,1px)); }
 .bb-freigabe-knoepfe { display: flex; flex-wrap: wrap; gap: calc(12*var(--e,1px)); margin-top: calc(18*var(--e,1px)); }
 .bb-freigabe-knoepfe .haupt { flex: 1 1 calc(240*var(--e,1px)); }
@@ -432,6 +602,8 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-zurueck textarea { font: inherit; font-size: calc(17*var(--e,1px)); padding: calc(10*var(--e,1px)); border-radius: calc(10*var(--e,1px)); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); min-height: calc(64*var(--e,1px)); }
 .bb-familie { margin-top: calc(16*var(--e,1px)); border-radius: calc(14*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); background: color-mix(in srgb, var(--farbe-flaeche-2) 60%, transparent); }
 .bb-familie summary { display: flex; align-items: center; gap: calc(8*var(--e,1px)); min-height: calc(52*var(--e,1px)); cursor: pointer; font-weight: var(--schrift-text-gewicht-stark); }
+.bb-freigabe[data-familie] .bb-familie summary { display: none; }
+.bb-freigabe[data-familie] .bb-familie { padding-top: calc(14*var(--e,1px)); }
 .bb-familie p { margin-bottom: calc(10*var(--e,1px)); }
 .bb-familie .neben { margin-bottom: calc(14*var(--e,1px)); }
 .bb-ergebnis { margin-top: calc(16*var(--e,1px)); display: grid; gap: calc(12*var(--e,1px)); }
@@ -465,6 +637,7 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 @media (min-width: 1200px) { .bb-wand-reihe { min-width: 0; } }
 .bb-wand-stueck { scroll-snap-align: center; width: clamp(calc(150*var(--e,1px)), 15vw, calc(220*var(--e,1px))); }
 .bb-wand-stueck--unser { width: clamp(calc(190*var(--e,1px)), 21vw, calc(300*var(--e,1px))); }
+@media (max-width: 767px) { .bb-wand-reihe { justify-content: flex-start; } .bb-wand-stueck--unser { order: -1; } }
 .bb-wand-stueck figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(10*var(--e,1px)); }
 .bb-wand-rahmen { width: 100%; padding: calc(9*var(--e,1px)); background: linear-gradient(135deg, #C9A646, #8A6A1E 50%, #D8B95C); box-shadow: 0 calc(14*var(--e,1px)) calc(24*var(--e,1px)) rgba(0, 0, 0, .5); }
 .bb-wand-rahmen img { width: 100%; aspect-ratio: 1; object-fit: cover; border: calc(6*var(--e,1px)) solid #FBF8F1; display: block; background: #F3ECDD; }
@@ -474,7 +647,7 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-galerie-fuss { padding: 0 calc(22*var(--e,1px)) calc(16*var(--e,1px)); font-size: calc(14*var(--e,1px)); color: #D9CBB2; }
 
 /* ---------- Einstellungen (A21) ---------- */
-.bb-einst { max-width: 1180px; margin: 0 auto; }
+.bb-einst { max-width: calc(1180*var(--e,1px)); margin: 0 auto; }
 .bb-einst-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: calc(16*var(--e,1px)) calc(24*var(--e,1px)); padding-bottom: calc(18*var(--e,1px));
   border-bottom: calc(2*var(--e,1px)) dashed color-mix(in srgb, var(--farbe-tinte) 25%, transparent); }
 .bb-einst-kopf h1 { font-size: clamp(calc(32*var(--e,1px)), 4vw, calc(48*var(--e,1px))); }
@@ -516,6 +689,8 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .bb-themen { margin-top: calc(2*var(--e,1px)); }
 .bb-themen legend { font-weight: var(--schrift-text-gewicht-stark); margin-bottom: calc(8*var(--e,1px)); }
 .bb-vorschau { position: sticky; top: calc(16*var(--e,1px)); display: grid; gap: calc(10*var(--e,1px)); max-height: calc(100dvh - calc(32*var(--e,1px))); overflow: auto; overscroll-behavior: contain; }
+/* Handy quer: die Karte ist höher als das Fenster, sie steht darum ganz im Seitenfluss statt in einem eigenen Rollfeld */
+@media (orientation: landscape) and (max-height: 500px) { .bb-vorschau { position: static; max-height: none; overflow: visible; } }
 .bb-vorschau h2 { display: flex; align-items: center; gap: calc(8*var(--e,1px)); font-size: calc(20*var(--e,1px)); }
 .bb-vorschau-karte { padding: calc(18*var(--e,1px)); border-radius: calc(22*var(--e,1px)); background: var(--tafel-flaeche); border: var(--tafel-rand); box-shadow: var(--tafel-schatten); display: grid; gap: calc(8*var(--e,1px)); }
 .bb-vorschau-bild { width: calc(120*var(--e,1px)); aspect-ratio: 1; margin: calc(-4*var(--e,1px)) 0 calc(2*var(--e,1px)); }
@@ -557,23 +732,112 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
   .bb-werkstatt .bb-fortschritt { margin-top: calc(8*var(--e,1px)); }
   .bb-werkstatt .bb-reiter { gap: calc(2*var(--e,1px)); padding-bottom: calc(8*var(--e,1px)); }
   .bb-werkstatt .bb-reiter-knopf { font-size: calc(13*var(--e,1px)); padding-inline: 0; }
-  .bb-werkstatt .bb-schublade { max-height: none; height: calc(100svh - var(--bb-rest, calc(460*var(--e,1px)))); min-height: calc(280*var(--e,1px)); }
+  .bb-werkstatt .bb-schublade { max-height: none; height: calc(100svh - var(--bb-rest, calc(398*var(--e,1px)))); min-height: calc(280*var(--e,1px)); padding-bottom: 0; }
+  .bb-werkstatt .bb-tafel:not(:has(.bb-tafel-fuss)) { padding-bottom: calc(20*var(--e,1px)); }
+  /* „Mehrheit einsetzen“ steht immer ganz am unteren Rand der Schublade, die Fundstücke rollen darüber (20.12.2026) */
+  .bb-werkstatt .bb-tafel-fuss { position: sticky; z-index: 1; bottom: 0; margin: calc(10*var(--e,1px)) calc(-18*var(--e,1px)) 0 !important; padding: calc(9*var(--e,1px)) calc(18*var(--e,1px)) calc(11*var(--e,1px)); background: var(--farbe-flaeche); border-top: calc(2*var(--e,1px)) solid color-mix(in srgb, var(--farbe-tinte) 14%, transparent);
+    max-height: calc(100dvh - calc(96*var(--e,1px))); overflow: auto; }
+  .bb-werkstatt .bb-werkzeug-platz { container: werkzeug / inline-size; width: 100%; }
+  .bb-werkstatt .bb-werkzeug > .bb-werkzeug-knopf { padding: 0 calc(13*var(--e,1px)); }
   .bb-werkstatt .bb-abgabe { flex-direction: row; align-items: stretch; align-self: start; }
   .bb-werkstatt .bb-fertig-hinweis { flex: 1 1 0; display: flex; align-items: center; margin: 0; }
   .bb-werkstatt .bb-abgabe .haupt { flex: 1 1 0; width: auto; min-height: calc(60*var(--e,1px)); }
 }
-/* Am Handy bleiben Rückgängig, Wiederholen und Leeren beim Scrollen über der Leiste sichtbar. Beim Bild stehen sie fest darunter,
-   erst wenn das Bild oben aus dem Fenster ist, schweben sie (collage.js data-schwebt); „Bild abgeben“ direkt darunter bleibt so frei. */
-@media (max-width: 767px) and (min-height: 501px) {
-  .bb-werkstatt .bb-werkzeug-platz { min-height: calc(52*var(--e,1px)); }
-  .bb-werkstatt .bb-werkzeug { flex-wrap: nowrap; }
-  .bb-werkstatt [data-schwebt] .bb-werkzeug { position: fixed; z-index: 24; left: 50%; translate: -50% 0; bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom) + calc(10*var(--e,1px)));
-    max-height: calc(100dvh - var(--leiste-h) - calc(20*var(--e,1px))); overflow: auto; padding: calc(6*var(--e,1px)); border-radius: calc(22*var(--e,1px)); background: var(--hud-flaeche); border: var(--hud-rand); box-shadow: 0 calc(8*var(--e,1px)) calc(24*var(--e,1px)) rgba(10, 6, 2, .35); }
-  /* Platz unten für die schwebenden Werkzeuge (Knöpfe 52 px + Rand 16 px + Abstand 10 px): „Mehrheit einsetzen“ liegt nie darunter */
-  .bb-werkstatt .bb-schublade { margin-bottom: calc(76*var(--e,1px)); }
-  html:has(> body.bb-collage) { scroll-padding-bottom: calc(var(--leiste-h) + calc(80*var(--e,1px)) + calc(12*var(--e,1px)) + env(safe-area-inset-bottom)); }
-  /* Bei den drei Antworten gibt es nichts zu bearbeiten, die Werkzeuge verdecken dort keinen Text */
-  .bb-werkstatt[data-bei-antworten] [data-schwebt] .bb-werkzeug { visibility: hidden; }
+/* sehr schmale Bildspalte am Computer: drei Werkzeuge in einer Zeile, nur „Rückgängig“ behält das Wort */
+@container werkzeug (max-width: 419px) {
+  .bb-werkzeug > .bb-werkzeug-knopf:not([data-aktion="rueckgaengig"]) { min-width: calc(54*var(--e,1px)); justify-content: center; padding: 0 !important; }
+  .bb-werkzeug > .bb-werkzeug-knopf:not([data-aktion="rueckgaengig"]) span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+}
+/* Handy hochkant: kurzer Kopf mit Rückgängig, Wiederholen, Leeren rechts neben dem Fortschritt, darunter das Bild, direkt
+   darunter die Fundstücke mit dem gelben Knopf im ersten Bildschirm; keine eigene Werkzeugreihe. Kleiner, Größer, Drehen am Fundstück im Bild. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .bb-werkstatt { gap: calc(8*var(--e,1px)); grid-template-areas: "kopf" "bild" "schublade" "mitte" "abgabe" "antworten"; }
+  .bb-werkstatt[data-voll] { grid-template-areas: "kopf" "bild" "abgabe" "schublade" "mitte" "antworten"; } /* alles voll: „Bild abgeben“ direkt unter dem Bild */
+  .bb-werkstatt .bb-buehne { display: contents; }
+  .bb-werkstatt .bb-rahmen { grid-area: bild; width: min(100%, clamp(calc(168*var(--e,1px)), 21.5svh, calc(330*var(--e,1px)))); min-width: 0; justify-self: center; padding: calc(6*var(--e,1px)); }
+  .bb-werkstatt .bb-minderheit-zeile { grid-area: mitte; }
+  /* Die drei Werkzeuge stehen als Spalte rechts neben dem Bild und rollen mit ihm: nie auf dem Bild, nie auf den Fundstücken (22.12.2026) */
+  .bb-werkstatt .bb-werkzeug-platz { grid-area: bild; align-self: center; justify-self: end; margin-right: calc(12*var(--e,1px)); z-index: 4; }
+  .bb-werkstatt .bb-werkzeug { flex-flow: column nowrap; gap: calc(2*var(--e,1px)); padding: calc(3*var(--e,1px)); border-radius: calc(16*var(--e,1px)); background: var(--farbe-tinte); }
+  .bb-werkstatt .bb-werkzeug-knopf { min-width: calc(44*var(--e,1px)); min-height: calc(44*var(--e,1px)); justify-content: center; padding: 0; box-shadow: none; border-radius: calc(13*var(--e,1px)); }
+  .bb-werkstatt .bb-werkzeug-knopf span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-fortschritt { min-height: calc(26*var(--e,1px)); }
+  .bb-werkstatt .bb-fortschritt-wort { display: none; }
+  /* Feld leer: der gelbe Knopf sagt es schon; Knöpfe über die ganze Breite */
+  .bb-werkstatt .bb-im-feld[data-leer] { display: none; }
+  .bb-werkstatt .bb-tafel-fuss { margin-top: calc(6*var(--e,1px)); }
+  /* Ort unter dem Fundstück steht in der Sammlung; hier zählt die Wahl */
+  .bb-werkstatt .bb-kandidat-text > span:not(.bb-kandidat-haende) { display: none; }
+  .bb-werkstatt .bb-tafel-fuss .haupt, .bb-werkstatt .bb-tafel-meldung { flex: 1 1 100%; }
+  .bb-werkstatt .bb-tafel-fuss > p { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+  .bb-werkstatt .bb-tafel-fuss > .bb-tafel-meldung { flex: 1 1 100%; }
+  .bb-werkstatt .bb-tafel-fuss .neben { flex: none; min-height: calc(48*var(--e,1px)); padding: 0 calc(14*var(--e,1px)); font-size: calc(16*var(--e,1px)); }
+  .bb-werkstatt .bb-kopfblock { position: relative; display: flex; flex-direction: column; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)) calc(6*var(--e,1px)); }
+  .bb-werkstatt .bb-kopfblock .kicker { display: none; }
+  .bb-werkstatt .bb-kopfblock h1 { min-height: calc(44*var(--e,1px)); display: flex; align-items: center; padding-right: calc(54*var(--e,1px)); font-size: calc(25*var(--e,1px)); line-height: 1.05; }
+  /* Was diese Seite ist, steht auch am Handy da */
+  .bb-werkstatt .bb-kopf-satz { display: block; margin: 0; }
+  .bb-werkstatt .bb-kopf-satz .satz { margin: 0 0 calc(4*var(--e,1px)); font-size: calc(15*var(--e,1px)); line-height: 1.28; }
+  .bb-werkstatt .bb-kopf-satz .bb-satzzeile { display: inline; }
+  .bb-werkstatt .bb-kopf-satz .bb-vorlesen { position: absolute; top: calc(8*var(--e,1px)); right: calc(10*var(--e,1px)); min-width: calc(44*var(--e,1px)); min-height: calc(44*var(--e,1px)); justify-content: center; padding: 0; }
+  .bb-werkstatt .bb-kopf-satz .bb-vorlesen-text { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-fortschritt { gap: calc(4*var(--e,1px)) calc(8*var(--e,1px)); margin-top: 0; font-size: calc(16*var(--e,1px)); flex-wrap: nowrap; }
+  .bb-werkstatt .bb-punkte { gap: calc(4*var(--e,1px)); }
+  .bb-werkstatt .bb-punkte i { width: calc(14*var(--e,1px)); height: calc(14*var(--e,1px)); }
+  .bb-werkstatt .bb-schublade { padding: calc(8*var(--e,1px)) calc(12*var(--e,1px)) calc(14*var(--e,1px)); }
+  .bb-werkstatt .bb-reiter { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(2*var(--e,1px)); padding-bottom: calc(4*var(--e,1px)); }
+  .bb-werkstatt .bb-reiter-knopf { min-height: calc(44*var(--e,1px)); padding: 0; }
+  .bb-werkstatt .bb-reiter-knopf > span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-reiter-knopf svg.bb-i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
+  .bb-werkstatt .bb-reiter-haken { width: calc(15*var(--e,1px)); height: calc(15*var(--e,1px)); top: calc(1*var(--e,1px)); right: calc(1*var(--e,1px)); }
+  .bb-werkstatt .bb-tafel { padding-top: calc(5*var(--e,1px)); }
+  .bb-werkstatt .bb-tafel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(10*var(--e,1px)); }
+  .bb-werkstatt .bb-tafel-kopf h2 { font-size: calc(20*var(--e,1px)); align-self: center; }
+  .bb-werkstatt .bb-tafel-kopf p { margin: 0; font-size: calc(16*var(--e,1px)); }
+  .bb-werkstatt .bb-tafel-hilfe { font-size: calc(13.5*var(--e,1px)); line-height: 1.3; }
+  .bb-werkstatt .bb-kandidaten { margin-top: calc(6*var(--e,1px)); }
+  .bb-werkstatt .bb-kandidat-bild { width: min(100%, calc(68*var(--e,1px))); }
+  .bb-werkstatt .bb-einsetzen-wort small { font-size: calc(14*var(--e,1px)); }
+  .bb-werkstatt .bb-kandidat-text strong { font-size: min(calc(16*var(--e,1px)), 4.7cqi); }
+}
+@media (max-width: 379px) and (orientation: portrait) { .bb-werkstatt .bb-schublade { padding-inline: calc(7*var(--e,1px)); } }
+/* kleine Handys (360 × 740): Bild und Fundstücke etwas kleiner, damit der gelbe Knopf über der Leiste steht */
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 760px) {
+  .bb-werkstatt .bb-rahmen { width: min(100%, clamp(calc(150*var(--e,1px)), 19svh, calc(330*var(--e,1px)))); }
+  .bb-werkstatt .bb-kandidat-bild { width: min(100%, calc(64*var(--e,1px))); }
+  .bb-werkstatt .bb-tafel-fuss .bb-weiter { order: -1; } }
+/* ganz schmal: sieben Reiter brauchen zwei Reihen, damit jeder 44 px breit bleibt */
+@media (max-width: 349px) and (orientation: portrait) { .bb-werkstatt .bb-reiter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bb-werkstatt .bb-kopfblock h1 { font-size: calc(21*var(--e,1px)); } .bb-werkstatt .bb-punkte i { width: calc(11*var(--e,1px)); height: calc(11*var(--e,1px)); } }
+/* Handy quer: Stand des Felds und „Mehrheit einsetzen“ in einer Zeile, damit der Knopf mit dem Zähler ins Fenster passt */
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+  .bb-werkstatt .bb-tafel-fuss { margin-top: calc(6*var(--e,1px)); }
+  .bb-werkstatt .bb-tafel-fuss > p { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+  .bb-werkstatt .bb-tafel-fuss .bb-einsetzen { flex: none; padding-inline: calc(14*var(--e,1px)); }
+}
+/* Gelber Knopf immer im Fenster, auch auf kleinen Handys (320 × 640) und quer (844 × 390): die Zeile mit „Mehrheit einsetzen“ bleibt über der
+   Leiste bzw. am unteren Rand stehen, solange ihre Tafel zu sehen ist; die Fundstücke rollen darunter durch (20.12.2026, Auftrag APP Nr. 14) */
+@media (max-width: 767px) and (orientation: portrait) {
+  .bb-werkstatt .bb-tafel-fuss { position: sticky; z-index: 3; bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom)); padding: calc(8*var(--e,1px)) 0; background: var(--farbe-flaeche);
+    box-shadow: 0 calc(-2*var(--e,1px)) 0 color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+}
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+  .bb-werkstatt .bb-tafel-fuss { position: sticky; z-index: 3; bottom: 0; padding: calc(6*var(--e,1px)) 0; background: var(--farbe-flaeche);
+    box-shadow: 0 calc(-2*var(--e,1px)) 0 color-mix(in srgb, var(--farbe-tinte) 14%, transparent); }
+  /* kurzer Kopf wie am Handy hochkant: Vorlesen als runder Knopf rechts, der Satz erscheint beim Vorlesen; so steht die Tafel mit dem Knopf im Fenster */
+  .bb-werkstatt .bb-kopfblock { position: relative; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); }
+  .bb-werkstatt .bb-kopfblock .kicker { display: none; }
+  .bb-werkstatt .bb-kopfblock h1 { min-height: calc(44*var(--e,1px)); display: flex; align-items: center; padding-right: calc(54*var(--e,1px)); line-height: 1.05; }
+  .bb-werkstatt .bb-kopf-satz { display: block; margin: 0; }
+  .bb-werkstatt .bb-kopf-satz:not(:has([aria-pressed="true"])) .satz { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-kopf-satz .bb-vorlesen { position: absolute; top: calc(8*var(--e,1px)); right: calc(10*var(--e,1px)); min-width: calc(44*var(--e,1px)); min-height: calc(44*var(--e,1px)); justify-content: center; padding: 0; }
+  .bb-werkstatt .bb-kopf-satz .bb-vorlesen-text { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-fortschritt { margin-top: 0; }
+  /* sieben Reiter als Zeichen in einer Reihe wie hochkant, das Wort steht für Vorleseprogramme da */
+  .bb-werkstatt .bb-reiter { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(2*var(--e,1px)); padding-bottom: calc(4*var(--e,1px)); }
+  .bb-werkstatt .bb-reiter-knopf { min-height: calc(44*var(--e,1px)); padding: 0; }
+  .bb-werkstatt .bb-reiter-knopf > span { position: absolute; width: calc(1*var(--e,1px)); height: calc(1*var(--e,1px)); overflow: hidden; clip: rect(0 0 0 0); }
+  .bb-werkstatt .bb-reiter-knopf svg.bb-i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); }
 }
 @media (forced-colors: active) {
   .bb-sticker, .bb-kandidat, .bb-gruppe, .bb-haken, .bb-reiter-knopf, .bb-werkzeug-knopf, .bb-einsetzen, .bb-hand-knopf, .bb-vorlesen, .bb-wende span, .bb-stufe span { border: calc(2*var(--e,1px)) solid ButtonText; forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
@@ -590,16 +854,18 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 @media print {
   .bb-werkzeug, .bb-schublade, .bb-abgabe, .bb-vorlesen, .bb-freigabe-form, .bb-familie, .bb-laden, .bb-wand, .bb-dialog, .bb-einst-form, .bb-album-knoepfe, .bb-geist { display: none !important; }
   .bb-felder, .bb-minderheit-zeile, .bb-galerie { display: none !important; }
-  .bb-rahmen, .bb-bilderrahmen, .bb-ausstellungsstueck, .bb-canvas { break-inside: avoid; }
+  .bb-rahmen, .bb-bilderrahmen, .bb-ausstellungsstueck, .bb-canvas, .bb-album-bild { break-inside: avoid; }
   .bb-rahmen, .bb-bilderrahmen { box-shadow: none; background: #fff; padding: 0; }
   /* Sammlung: die Fundstücke drucken als Inhalt, die Knopf-Fläche nicht */
   .bb-sticker { visibility: hidden; border: 0; background: none; }
   .bb-sticker > * { visibility: visible; }
   .bb-galerie { background: #fff; color: #000; box-shadow: none; }
   .bb-sticker { break-inside: avoid; }
+  .bb-ort-grund, .bb-ort::before { display: none; }
+  .bb-ort { overflow: visible; background: none; }
 }
 /* Sperre bis zur finalen Quest (hilfen.mjs finaleSperre): Bild der Albrechtsburg, Satz mit Rest, Stationen mit Haken, Weg dorthin */
-.finale-sperre { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: calc(22*var(--e,1px)); align-items: center; max-width: 1080px; margin-inline: auto; }
+.finale-sperre { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: calc(22*var(--e,1px)); align-items: center; max-width: calc(1080*var(--e,1px)); margin-inline: auto; }
 @media (min-width: 900px) { .finale-sperre { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: calc(36*var(--e,1px)); } }
 .finale-bild { break-inside: avoid; margin: 0; border-radius: calc(18*var(--e,1px)); overflow: hidden; aspect-ratio: 16 / 10; }
 .finale-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -617,7 +883,68 @@ fieldset.bb-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 
 .finale-punkt { width: calc(18*var(--e,1px)); height: calc(18*var(--e,1px)); border-radius: 50%; border: calc(2*var(--e,1px)) solid currentColor; }
 .finale-liste li[data-gespielt="ja"] .finale-punkt { background: var(--farbe-gruen); border-color: var(--farbe-gruen); }
 .finale-knoepfe { display: flex; flex-wrap: wrap; gap: calc(12*var(--e,1px)); margin-top: calc(22*var(--e,1px)); align-items: center; }
-@media (max-width: 599px) { .finale-knoepfe .haupt { flex: 1 1 100%; } }
+@media (max-width: 599px) { .finale-knoepfe .haupt { flex: 1 1 100%; }
+  /* Handy: der Weg zur fehlenden Station steht direkt unter dem Satz, vor Zahl und Ortsmarken */
+  .finale-text { display: flex; flex-direction: column; } .finale-text > .kicker { align-self: flex-start; }
+  .finale-knoepfe { order: 1; margin-top: calc(16*var(--e,1px)); } .finale-zahl, .finale-liste { order: 2; } }
 .bb-album-sperre { display: flex; gap: calc(10*var(--e,1px)); align-items: flex-start; margin-top: calc(12*var(--e,1px)); font-size: calc(17*var(--e,1px)); line-height: 1.4; }
 .bb-album-sperre svg.i { flex: none; width: calc(22*var(--e,1px)); height: calc(22*var(--e,1px)); margin-top: calc(2*var(--e,1px)); }
 @media print { .finale-knoepfe { display: none !important; } }
+
+/* Handprüfung WCAG 21.12.2026 B2 (2.4.7): Fokus liegt auf der gewählten, dunklen Option; gelber Ring innen, weil die Reihe überlaufende Ränder abschneidet */
+.bb-stufe input:focus-visible + span { outline: calc(4*var(--e,1px)) solid var(--fokus-hof); outline-offset: calc(-7*var(--e,1px)); box-shadow: inset 0 0 0 calc(3*var(--e,1px)) var(--fokus); }
+/* B7 (1.4.10): unter 360 px passt „Schulklasse“ mit Symbol nicht in die halbe Reihe */
+@media (max-width: 359px) { .bb-stufe span { font-size: calc(15*var(--e,1px)); gap: 0; } .bb-stufe span > svg { display: none; } }
+
+/* Handy hochkant: der Hinweis zur Mitte beginnt unter der unteren Leiste, nie als angeschnittener Streifen darüber */
+@media (max-width: 767px) and (orientation: portrait) { .bb-werkstatt .bb-minderheit-zeile { margin-top: calc(var(--leiste-h) + env(safe-area-inset-bottom)); } }
+
+/* 21.12.2026: Ortskopf bricht auf schmalen Bildschirmen um, Zähler läuft nicht über den Ortsnamen */
+.bb-ort-kopf { flex-wrap: wrap; }
+
+/* ---------- Durchsicht 22.12.2026: nichts halb verdeckt ---------- */
+/* Hinweis zum Zählen steht im Fuß über dem Knopf, sonst schneidet der klebende Fuß ihn an */
+.bb-tafel-fuss > .bb-tafel-hilfe { flex: 1 1 100% !important; margin: 0; text-align: center; }
+.bb-tafel-fuss:has(> .bb-tafel-meldung:not([hidden])) > .bb-tafel-hilfe { display: none; }
+@media (max-height: 940px) { .bb-werkstatt .bb-tafel[data-ohne-hilfe] .bb-tafel-hilfe { display: none; } }
+/* beim Zählen bleibt der Knopf gleich hoch, ob schon jemand vorn liegt oder nicht: die Zeile darüber verschiebt sich nicht */
+.bb-werkstatt .bb-tafel:has(.bb-kandidat--auf) .bb-tafel-fuss > .bb-einsetzen { min-height: calc(60*var(--e,1px)); }
+/* kleines Bild (Handy): Feldname steht am Reiter und über den Fundstücken, das Schild verdeckte hier die Mitte des Bildes */
+@container (max-width: 300px) { .bb-feld[data-belegt="ja"]:not(.bb-feld--minderheit) .bb-feld-marke { opacity: 0 !important; } }
+/* Tastatur: Fokus nie unter dem klebenden Fuß (WCAG 2.4.11) */
+.bb-werkstatt .bb-tafel :is(.bb-hand-knopf, .bb-kandidat-bild, .bb-wende input) { scroll-margin-bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom) + calc(100*var(--e,1px))); }
+/* Computer: Feldname und Frage in einer Zeile, damit Zähler und Zahl der Kinder über den Knopf passen */
+@media (min-width: 1024px) and (orientation: landscape) and (min-height: 501px), (min-width: 1200px) {
+  .bb-werkstatt .bb-tafel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(12*var(--e,1px)); }
+}
+@media (min-width: 1024px) and (min-height: 700px) { .bb-werkstatt .bb-tafel-fuss { overflow: visible; } } /* sonst schneidet der Fuß den Schatten des Knopfs ab */
+/* Handy quer: Hinweis in einer Zeile, Ort des Fundstücks steht in der Sammlung */
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+  .bb-werkstatt .bb-tafel-hilfe { font-size: calc(14*var(--e,1px)); line-height: 1.3; }
+  .bb-werkstatt .bb-tafel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(12*var(--e,1px)); }
+  .bb-werkstatt .bb-kandidat-bild { width: min(100%, calc(84*var(--e,1px))); }
+  .bb-werkstatt .bb-kandidat-text > span:not(.bb-kandidat-haende) { display: none; }
+}
+@media (min-width: 1024px) and (orientation: landscape) and (min-height: 501px) and (max-height: 940px) {
+  .bb-werkstatt .bb-tafel { padding-top: calc(8*var(--e,1px)); }
+  .bb-werkstatt .bb-kandidat-bild { width: min(100%, calc(92*var(--e,1px))); }
+  .bb-werkstatt .bb-kandidat-text > span:not(.bb-kandidat-haende) { display: none; }
+}
+/* Handy, Seite noch gesperrt: „Zur Station …“ bleibt in der Tafel, bei 412 px in einer Zeile */
+.finale-text { min-width: 0; }
+@media (max-width: 599px) { .finale-knoepfe .haupt { min-width: 0; max-width: 100%; padding: calc(8*var(--e,1px)) calc(14*var(--e,1px)); gap: calc(10*var(--e,1px)); font-size: calc(21*var(--e,1px)); line-height: 1.15; }
+  .finale-knoepfe .haupt > span { min-width: 0; } .finale-knoepfe .haupt svg.i { flex: none; width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); } }
+/* Feld gesetzt: am Handy steht der nächste Schritt zuerst, „Neu abstimmen“ darunter; ohne „Im Feld …“ nimmt der Knopf die ganze Zeile */
+@media (max-width: 767px) and (orientation: portrait) { .bb-werkstatt .bb-tafel-fuss .bb-weiter { order: -1; } }
+.bb-tafel-fuss > .bb-im-feld[hidden] ~ .bb-einsetzen { flex: 1 1 100%; }
+/* Tablet und Computer: auch mit Hinweis stehen „Neu abstimmen“ und „Weiter zu …“ in einer Zeile, sonst ist der gelbe Knopf abgeschnitten (22.12.2026) */
+@media (min-width: 768px) and (min-height: 501px) { .bb-tafel-fuss:has(> .bb-weiter:not([hidden])) > .bb-im-feld[hidden] ~ .bb-einsetzen:not([hidden]) { flex: 0 1 auto; } }
+.bb-felder-satz, .bb-tafel-hilfe { text-wrap: balance; }
+/* Sammlung auf schmalen Handys: „Geschwungenes“ und „Riesenschaukel“ passen ungetrennt aufs Schild */
+@media (max-width: 379px) { .bb-sticker .bb-sticker-text { padding-inline: calc(1*var(--e,1px)); } .bb-sticker[data-gefunden] .bb-sticker-name { font-size: calc(15*var(--e,1px)); } }
+@media (max-width: 349px) { .bb-sticker[data-gefunden] .bb-sticker-name { font-size: calc(14*var(--e,1px)); } }
+/* Schilder nehmen keine Tipps an: das unsichtbare Schild „Mitte“ lag am Handy auf dem Feld Kultur und fing den Finger ab */
+.bb-feld-marke { pointer-events: none; }
+/* Computer bis 940 px Höhe: steht ein Hinweis über dem Knopf, macht die Frage darüber Platz, sonst läge der Fuß auf der Zahl der Kinder */
+@media (min-width: 1024px) and (orientation: landscape) and (min-height: 501px) and (max-height: 940px) {
+  .bb-werkstatt .bb-tafel:has(.bb-tafel-meldung:not([hidden])) .bb-hand-frage { display: none; } }

@@ -65,19 +65,56 @@
   }
   /* Länder- und Stadtnamen, die über den Rand oder unter den Kopf ragen, ausblenden statt abschneiden */
   function namenKlemmen() {
+    if (istBurg) return;
     var f = flaeche.getBoundingClientRect();
     var kopf = document.querySelector('.kopf');
     var oben = Math.max(f.top, kopf ? kopf.getBoundingClientRect().bottom : 0);
     /* Ortsschilder und die Marken selbst (Pillnitz über Chemnitz bei 320 px): kein Stadtname darunter */
     var schilder = Array.prototype.map.call(flaeche.querySelectorAll('.sw-ort .sw-schild, .sw-ort:not([hidden]), .sw-pin:not([hidden])'), function (q) { return q.getBoundingClientRect(); }).filter(function (q) { return q.width; });
+    /* Hasel, ihre Blase und die Ortskarte: ein Name liegt nie halb dahinter („YERN“ am Computer) */
+    var davor = [];
+    document.querySelectorAll('.sw-figur--karte, .sw-blase--karte, .sw-seite > .sw-fund, .sw-karte-tafel:not([hidden])').forEach(function (q) {
+      var r = q.getBoundingClientRect();
+      if (!r.width) return;
+      if (q.matches('.sw-karte-tafel')) r = { left: r.left, right: r.right, width: r.width, top: tafelOben(r), bottom: r.bottom, height: r.bottom - tafelOben(r) };
+      /* Umriss des Bilds 3d/ruprecht.webp in drei Stufen (Höhe von, bis, rechter Rand): oben Kopf und Arm, darunter schmaler */
+      (q.classList.contains('sw-figur--karte') ? [[0, 0.5, 1], [0.5, 0.86, 0.86], [0.86, 1, 0.93]] : [[0, 1, 1]]).forEach(function (u) {
+        davor.push({ left: r.left, right: r.left + r.width * u[2] + 4, top: r.top + r.height * u[0], bottom: r.top + r.height * u[1] });
+      });
+    });
+    var frei = function (r, liste) { return !liste.some(function (q) { return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }); };
     flaeche.querySelectorAll('.k-nachbar, .k-stadt, .k-stadtname').forEach(function (n) {
       n.classList.remove('k-aus');
-      var r = n.getBoundingClientRect();
-      if (!r.width) return;
-      /* auch Stadtnamen unter einem Ortsschild ausblenden (Stolpen über Görlitz bei 390 px) */
-      var unterSchild = schilder.some(function (q) { return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
-      n.classList.toggle('k-aus', unterSchild || r.left < f.left + 2 || r.right > f.right - 2 || r.top < oben + 2 || r.bottom > f.bottom - 2);
+      /* data-lagen: Ersatzlagen im selben Land (bauteile.mjs), die erste freie gilt */
+      var lagen = (n.getAttribute('data-lagen') || '').split(' ').filter(Boolean).map(function (w) { return w.split(',').map(Number); });
+      var m = n.getBoundingClientRect(), x0 = Number(n.getAttribute('x')), y0 = Number(n.getAttribute('y')), gut = !m.width;
+      (lagen.length ? lagen : [[x0, y0]]).some(function (w) {
+        if (gut) return true;
+        var dx = (w[0] - x0) * sicht.s, dy = (w[1] - y0) * sicht.s;
+        var r = { left: m.left + dx, right: m.right + dx, top: m.top + dy, bottom: m.bottom + dy };
+        /* auch Stadtnamen unter einem Ortsschild ausblenden */
+        gut = frei(r, schilder) && frei(r, davor) && r.left >= f.left + 2 && r.right <= f.right - 2 && r.top >= oben + 2 && r.bottom <= f.bottom - 2;
+        if (gut && (dx || dy)) { n.setAttribute('x', w[0]); n.setAttribute('y', w[1]); }
+        return gut;
+      });
+      n.classList.toggle('k-aus', !gut);
     });
+  }
+  /* Oberkante der höchsten Ortskarte: die Karten sind verschieden hoch (Stolpen, Pillnitz mit Hinweis). Schilder und Ortsnamen rechnen
+     immer mit der höchsten, sonst läge nach dem Antippen eines davon unter der Karte oder müsste springen (1366 × 768) */
+  var hoechste = { mass: '', h: 0 };
+  function tafelOben(r) {
+    var mass = window.innerWidth + 'x' + window.innerHeight;
+    if (hoechste.mass !== mass) {
+      hoechste = { mass: mass, h: 0 };
+      document.querySelectorAll('.sw-karte-tafel').forEach(function (t) {
+        var zu = t.hidden;
+        t.hidden = false;
+        if (!t.hasAttribute('data-offen')) hoechste.h = Math.max(hoechste.h, t.offsetHeight);
+        t.hidden = zu;
+      });
+    }
+    return tafelUnten() ? r.top : Math.min(r.top, r.bottom - hoechste.h);
   }
   /* Burg: Schild links vom Pin, wenn es rechts an die Tafel oder den Rand stoßen würde */
   /* Schild rechts, links oder unter dem Pin: die erste Seite, die in die freie Fläche passt und keinen anderen Pin verdeckt */
@@ -89,13 +126,14 @@
     /* Burg: nur die gewählte Station steht auf dem Bild, die übrigen sind ausgeblendet und kein Hindernis */
     var kaesten = pins.filter(function (p) { return !p.hidden && (!istBurg || p.getAttribute('aria-pressed') === 'true'); }).map(function (p) {
       var x = sicht.tx + lage(p)[0] * sicht.s, y = sicht.ty + lage(p)[1] * sicht.s;
-      return { p: p, l: x - halb, r: x + halb, t: y - oben, u: y - unten, gewaehlt: p.getAttribute('aria-pressed') === 'true' };
+      return { p: p, x: x, y: y, l: x - halb, r: x + halb, t: y - oben, u: y - unten, gewaehlt: p.getAttribute('aria-pressed') === 'true' };
     });
     /* Reihenfolge: gewähltes Schild zuerst, dann die übrigen; jedes Schild meidet Marken und schon gesetzte Schilder */
-    kaesten.sort(function (a, c) { return (c.gewaehlt ? 1 : 0) - (a.gewaehlt ? 1 : 0); });
+    /* Sachsen-Karte: feste Reihenfolge, sonst tauschten Marken und Schilder bei jedem Antippen die Plätze */
+    if (istBurg) kaesten.sort(function (a, c) { return (c.gewaehlt ? 1 : 0) - (a.gewaehlt ? 1 : 0); });
     var gesetzt = [];
     function schnitt(q, o) { return Math.max(0, Math.min(q.r, o.r) - Math.max(q.l, o.l)) * Math.max(0, Math.min(q.u, o.u) - Math.max(q.t, o.t)); }
-    if (!istBurg) ausweichen(kaesten, b, k, schnitt);
+    if (!istBurg) ausweichen(kaesten, k);
     /* Zoom-Spalte, Fundstück-Zähler und Umschalter über der Karte: kein Schild darunter (Stolpen bei 320 px) */
     var fr = flaeche.getBoundingClientRect();
     var knoepfe = Array.prototype.map.call(document.querySelectorAll('.sw-steuer, .sw-funde, .sw-umschalter' + (istBurg ? ', .sw-vermerk' : '')), function (el) {
@@ -103,10 +141,24 @@
       return { l: r.left - fr.left, r: r.right - fr.left, t: r.top - fr.top, u: r.bottom - fr.top };
     }).filter(function (q) { return q.r > q.l; });
     /* Ortsnamen der Karte (Punkt und Schrift): kein Schild darüber (Dresden unter „Albrechtsburg“ bei 320 px) */
+    /* die Karte gleitet noch: gerechnet wird mit ihrem Ziel (gleicher Maßstab) */
+    var er = ebene.getBoundingClientRect(), rueckt = [sicht.tx - (er.left - fr.left), sicht.ty - (er.top - fr.top)];
+    if (Math.abs(er.width - W * sicht.s) > 1) rueckt = [0, 0];
     var staedte = istBurg ? [] : Array.prototype.map.call(flaeche.querySelectorAll('.k-stadt'), function (el) {
       var r = el.getBoundingClientRect();
-      return { l: r.left - fr.left, r: r.right - fr.left, t: r.top - fr.top, u: r.bottom - fr.top };
+      if (window.getComputedStyle(el).visibility === 'hidden') return { l: 0, r: 0, t: 0, u: 0 };
+      return { l: r.left - fr.left + rueckt[0], r: r.right - fr.left + rueckt[0], t: r.top - fr.top + rueckt[1], u: r.bottom - fr.top + rueckt[1] };
     }).filter(function (q) { return q.r > q.l; });
+    if (!istBurg) {
+      /* Computer: die Ortskarte steht nur unten rechts, darüber ist Platz für Schilder; Hasel und ihre Blase bleiben frei */
+      if (!tafelUnten()) b.r = fr.width;
+      document.querySelectorAll('.sw-karte-tafel:not([hidden]), .sw-figur--karte, .sw-blase--karte, .sw-seite > .sw-fund').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) knoepfe.push({ l: r.left - fr.left, r: r.right - fr.left, t: (el.matches('.sw-karte-tafel') ? tafelOben(r) : r.top) - fr.top, u: r.bottom - fr.top });
+      });
+      ortsSchilder(kaesten, b, k, knoepfe, staedte, schnitt);
+      return;
+    }
     /* Burg: leise Punkte der übrigen Stationen; das Schild legt sich lieber daneben, fällt ihretwegen aber nie weg */
     var punkte = !istBurg ? [] : pins.filter(function (p) { return !p.hidden && p.getAttribute('aria-pressed') !== 'true'; }).map(function (p) {
       var x = sicht.tx + lage(p)[0] * sicht.s, y = sicht.ty + lage(p)[1] * sicht.s;
@@ -145,79 +197,153 @@
       if (seite === 'rechts') m.p.removeAttribute('data-seite'); else m.p.setAttribute('data-seite', seite);
     });
   }
+  /* Sachsen-Karte: jeder Ort trägt immer seinen Namen. Alle Schilder werden gemeinsam gesetzt, dazu der Platz der Ihr-Figur neben jedem
+     Ort (karte-auswahl.js wirSetzen). Vorher nacheinander: „Albrechtsburg“ nahm am Handy den letzten freien Platz, „Stolpen“ blieb ohne
+     Namen. Nichts verdeckt Marken, andere Schilder oder Knöpfe; ein Stadtname weicht nur, wenn es sonst
+     nicht geht (namenKlemmen). Die Auswahl spielt keine Rolle, die Schilder bleiben beim Antippen stehen. */
+  var SEITEN = ['rechts', 'links', 'unten', 'oben', 'links-tief', 'rechts-tief', 'links-hoch', 'rechts-hoch'];
+  var schildStand = null;
+  function ortsSchilder(kaesten, b, k, knoepfe, staedte, schnitt) {
+    var e = k * U, luft = 3 * U, FIG = (parseFloat(window.getComputedStyle(document.querySelector('[data-wir]') || ebene).width) || 80 * U) * k;
+    var flaecheVon = function (q) { return (q.r - q.l) * (q.u - q.t); };
+    /* hart: verdeckt etwas oder ragt aus der freien Fläche; weich: ein Stadtname müsste weichen */
+    var hart = function (q, dinge) { return dinge.reduce(function (n, o) { var v = schnitt(q, o); return n + (v > 0 ? 3000 + 10 * v : 0); }, 0); };
+    var draussen = function (q) { var v = flaecheVon(q) - schnitt(q, b); return v > 1 ? 3000 + 10 * v : 0; };
+    /* Steht ein Schild näher an einer fremden Marke als an der eigenen, liest man es als deren Namen (Stolpen über Pillnitz) */
+    var abstand = function (q, o) { return Math.hypot(Math.max(0, o.l - q.r, q.l - o.r), Math.max(0, o.t - q.u, q.t - o.u)); };
+    var fremdNah = function (q, m, fremde) { var d = abstand(q, m); return fremde.reduce(function (n, o) { return n + (abstand(q, o) < d + 10 * e ? 1200 : 0); }, 0); };
+    var weich = function (q) { return staedte.reduce(function (n, o) { return n + (schnitt(q, o) > 0 ? 900 : 0); }, 0); };
+    var orte = kaesten.map(function (m) {
+      var schild = m.p.querySelector('.sw-schild'), breit = ((schild && schild.offsetWidth) || 120 * U) * k, hoch = ((schild && schild.offsetHeight) || 34 * U) * k;
+      var mitte = (m.t + m.u) / 2, mx = (m.l + m.r) / 2, grund = m.p.getAttribute('data-seite-grund');
+      var kasten = function (x, y, w, h) { return { l: x - w / 2 - luft, r: x + w / 2 + luft, t: y - h / 2 - luft, u: y + h / 2 + luft }; };
+      var re = m.r + 8 * e + breit / 2, li = m.l - 8 * e - breit / 2;
+      var fremde = kaesten.filter(function (o) { return o !== m; });
+      var lagen = { rechts: [re, mitte], links: [li, mitte], unten: [mx, m.u + 22 * e + hoch / 2], oben: [mx, m.t - 6 * e - hoch / 2],
+        'links-tief': [li, mitte + 36 * e], 'rechts-tief': [re, mitte + 36 * e], 'links-hoch': [li, mitte - 36 * e], 'rechts-hoch': [re, mitte - 36 * e] };
+      var plaetze = SEITEN.map(function (seite, i) {
+        /* Ragt das Schild über den Rand oder unter einen Knopf, rückt es seitlich (320 px: „Albrechtsburg“ stand 6 px über dem Rand):
+           neben der Marke nur so weit, dass es sie nicht deckt, darüber und darunter bis fast zu seinem Ende */
+        var darf = seite === 'oben' || seite === 'unten' ? breit / 2 - 10 * e : seite === 'links' || seite === 'rechts' ? 4 * e : 26 * e;
+        var q0 = kasten(lagen[seite][0], lagen[seite][1], breit, hoch), wege = [0, b.l + 2 - q0.l, b.r - 2 - q0.r];
+        knoepfe.forEach(function (o) { if (schnitt(q0, o) > 0) wege.push(o.l - 2 - q0.r, o.r + 2 - q0.l); });
+        return wege.filter(function (w, n) { return !n || (Math.abs(w) <= darf && Math.abs(w) > 0.5); }).map(function (w) {
+          var q = { l: q0.l + w, r: q0.r + w, t: q0.t, u: q0.u };
+          return { seite: seite, q: q, dx: w, wert: hart(q, fremde) + hart(q, knoepfe) + draussen(q) + weich(q) + fremdNah(q, m, fremde) + (seite === grund ? 0 : 20 + 12 * i) + Math.abs(w) };
+        }).sort(function (x, y) { return x.wert - y.wert; })[0];
+      });
+      /* Plätze der Ihr-Figur (Füße am Ort): über der Marke, daneben, darunter, über dem Schild */
+      var gross = { l: m.l - 4 * e, r: m.r + 4 * e, t: m.t - 4 * e, u: m.u + 12 * e };
+      var figuren = [[0, m.t - 12 * e - FIG / 2], [-1, m.u - FIG / 2], [1, m.u - FIG / 2], [0, m.u + 22 * e + FIG / 2], [0, m.t - 12 * e - hoch - 6 * e - FIG / 2], [-1, m.u + FIG * .2], [1, m.u + FIG * .2]].map(function (f, i) {
+        var q = kasten(mx + f[0] * ((m.r - m.l) / 2 + 10 * e + FIG / 2), f[1], FIG * .8, FIG);
+        return { q: q, wert: hart(q, fremde.concat([gross])) + hart(q, knoepfe) + draussen(q) + weich(q) + 30 * i };
+      }).filter(function (f) { return f.wert < 9000; });
+      return { p: m.p, plaetze: plaetze, figuren: figuren };
+    });
+    /* Die Namen stehen zueinander wie die Orte: „Pillnitz“ nie östlich oder nördlich von „Stolpen“ (Kindersicht 22.12.2026) */
+    var kippt = function (i, q, j, o) {
+      var ox = kaesten[i].x0 - kaesten[j].x0, oy = kaesten[i].y0 - kaesten[j].y0, sx = (q.l + q.r - o.l - o.r) / 2, sy = (q.t + q.u - o.t - o.u) / 2;
+      return ox * sx + oy * sy < 0.25 * Math.hypot(ox, oy) * Math.hypot(sx, sy) ? 20000 : 0;
+    };
+    var bestes = null, alt = null, wahl = [];
+    (function weiter(i, wert) {
+      if (bestes && wert >= bestes.wert && !schildStand) return;
+      if (i < orte.length) {
+        orte[i].plaetze.forEach(function (pl) { wahl[i] = pl; weiter(i + 1, wert + pl.wert + wahl.slice(0, i).reduce(function (n, o, j) { return n + hart(pl.q, [o.q]) + kippt(i, pl.q, j, o.q); }, 0)); });
+        return;
+      }
+      orte.forEach(function (o) {
+        wert += o.figuren.reduce(function (n, f) { return n <= f.wert ? n : Math.min(n, f.wert + wahl.reduce(function (z, w) { return z + (schnitt(f.q, w.q) > 0 ? 2500 : 0); }, 0)); }, 4000);
+      });
+      var name = wahl.map(function (w) { return w.seite; }).join(' ');
+      if (!bestes || wert < bestes.wert) bestes = { wert: wert, name: name, seiten: wahl.slice() };
+      if (name === schildStand) alt = { wert: wert, name: name, seiten: wahl.slice() };
+    })(0, 0);
+    /* beim Schieben und Antippen bleibt die Anordnung, solange keine andere deutlich besser ist */
+    var nimm = alt && alt.wert <= bestes.wert + 60 ? alt : bestes;
+    schildStand = nimm.name;
+    orte.forEach(function (o, i) {
+      var w = nimm.seiten[i];
+      if (w.seite === 'rechts') o.p.removeAttribute('data-seite'); else o.p.setAttribute('data-seite', w.seite);
+      /* Versatz im Maß der Marke (Bildschirm = Marke × k) */
+      if (w.dx) o.p.style.setProperty('--sx', (w.dx / k).toFixed(1) + 'px'); else o.p.style.removeProperty('--sx');
+    });
+  }
   /* Burg: Trefferfläche der nicht gewählten Stationen mittig um ihren Punkt, bis 44 px, aber nie über der Fläche einer anderen Station:
      liegen zwei Punkte näher beisammen, teilen sie den Platz in der Mitte (20.12.2026: bei 360 px überlappten die 52-px-Kästen über den
-     Punkten, ein Tipp auf Station 1 traf Station 5). Neben der gewählten Marke endet die Fläche an deren Kasten, mindestens 24 px bleiben. */
+     Punkten, ein Tipp auf Station 1 traf Station 5). Neben der gewählten Marke endet die Fläche vor deren Kasten.
+     Abstand (Lückenprüfung 20.12.2026 B6): zwischen zwei Trefferflächen bleiben mindestens 8 px frei, auch zur
+     gewählten Marke; ein Tipp in die Lücke trifft keine Station. Wird eine Fläche dadurch schmaler als 24 px, wächst sie zur freien
+     Gegenseite, nie in den Abstand. */
   function trefferSetzen() {
     if (!istBurg) return;
-    var HALB = 22 * U, MIN = 24 * U;
+    var HALB = 22 * U, MIN = 24 * U, LUECKE = 8 * U + 0.5; // ein halbes Pixel Reserve: die Flächen werden auf Zehntel gerundet
     var punkte = pins.filter(function (p) { return !p.hidden; }).map(function (p) {
-      return { p: p, x: sicht.tx + lage(p)[0] * sicht.s, y: sicht.ty + lage(p)[1] * sicht.s, l: HALB, r: HALB, t: HALB, u: HALB, gewaehlt: p.getAttribute('aria-pressed') === 'true' };
+      return { p: p, x: sicht.tx + lage(p)[0] * sicht.s, y: sicht.ty + lage(p)[1] * sicht.s, l: HALB, r: HALB, t: HALB, u: HALB, fest: {}, gewaehlt: p.getAttribute('aria-pressed') === 'true' };
     });
     var offene = punkte.filter(function (q) { return !q.gewaehlt; }), marke = punkte.filter(function (q) { return q.gewaehlt; })[0];
+    var kuerzen = function (a, seite, wert) { if (wert < a[seite]) { a[seite] = wert; a.fest[seite] = true; } };
     offene.forEach(function (a, i) {
       offene.slice(i + 1).forEach(function (b) {
         var dx = b.x - a.x, dy = b.y - a.y;
-        if (Math.abs(dx) >= 2 * HALB || Math.abs(dy) >= 2 * HALB) return;
+        if (Math.abs(dx) >= 2 * HALB + LUECKE || Math.abs(dy) >= 2 * HALB + LUECKE) return;
         if (Math.abs(dx) >= Math.abs(dy)) {
-          if (dx >= 0) { a.r = Math.min(a.r, dx / 2); b.l = Math.min(b.l, dx / 2); } else { a.l = Math.min(a.l, -dx / 2); b.r = Math.min(b.r, -dx / 2); }
-        } else if (dy >= 0) { a.u = Math.min(a.u, dy / 2); b.t = Math.min(b.t, dy / 2); } else { a.t = Math.min(a.t, -dy / 2); b.u = Math.min(b.u, -dy / 2); }
+          var hx = (Math.abs(dx) - LUECKE) / 2;
+          if (dx >= 0) { kuerzen(a, 'r', hx); kuerzen(b, 'l', hx); } else { kuerzen(a, 'l', hx); kuerzen(b, 'r', hx); }
+        } else {
+          var hy = (Math.abs(dy) - LUECKE) / 2;
+          if (dy >= 0) { kuerzen(a, 'u', hy); kuerzen(b, 't', hy); } else { kuerzen(a, 't', hy); kuerzen(b, 'u', hy); }
+        }
       });
       if (marke) {
-        /* Kasten der gewählten Marke: 52 px breit, 16 bis 68 px über ihrem Punkt; die Seite mit dem kleinsten Verlust weicht */
-        var q = { l: marke.x - 26 * U, r: marke.x + 26 * U, t: marke.y - 68 * U, u: marke.y - 16 * U };
+        /* Kasten der gewählten Marke: 52 px breit, 16 bis 68 px über ihrem Punkt, dazu der Abstand; die Seite mit dem kleinsten Verlust weicht */
+        var q = { l: marke.x - 26 * U - LUECKE, r: marke.x + 26 * U + LUECKE, t: marke.y - 68 * U - LUECKE, u: marke.y - 16 * U + LUECKE };
         if (a.x + a.r > q.l && a.x - a.l < q.r && a.y + a.u > q.t && a.y - a.t < q.u) {
           var wege = [['r', q.l - a.x], ['l', a.x - q.r], ['u', q.t - a.y], ['t', a.y - q.u]].sort(function (m, n) { return n[1] - m[1]; });
-          var seite = wege[0][0], gegen = { r: 'l', l: 'r', u: 't', t: 'u' }[seite];
-          a[seite] = Math.max(MIN - a[gegen], 0, Math.min(a[seite], wege[0][1]));
+          kuerzen(a, wege[0][0], wege[0][1]);
         }
       }
+    });
+    /* Mindestmaß 24 px je Achse: die Fläche wächst zur Seite, die keine Nachbarin begrenzt */
+    offene.forEach(function (a) {
+      [['l', 'r'], ['t', 'u']].forEach(function (achse) {
+        var fehlt = MIN - (a[achse[0]] + a[achse[1]]);
+        if (fehlt <= 0) return;
+        var frei = achse.filter(function (s) { return !a.fest[s]; });
+        if (frei.length) frei.forEach(function (s) { a[s] += fehlt / frei.length; });
+      });
     });
     offene.forEach(function (a) {
       a.p.setAttribute('data-treffer', '');
       [['--zl', a.l], ['--zr', a.r], ['--zt', a.t], ['--zu', a.u]].forEach(function (v) { a.p.style.setProperty(v[0], v[1].toFixed(1) + 'px'); });
     });
   }
-  /* Sachsen-Karte: Marken, die sich auf dem Bildschirm decken (Pillnitz unter Stolpen und Dresden bei 390 px),
-     rücken zur Seite; eine Führungslinie zeigt vom versetzten Pin auf den echten Ort. Gewählte Marke zuerst, sie bleibt stehen. */
-  function ausweichen(kaesten, b, k, schnitt) {
-    var platz = [];
-    var schildVorzug = function (o) {
-      var sch = o.p.querySelector('.sw-schild');
-      var br = (sch && sch.offsetWidth ? sch.offsetWidth : (sch ? (sch.textContent.length * 9.5 + 28) * U : 120 * U)) * k, ho = (sch && sch.offsetHeight ? sch.offsetHeight : 34 * U) * k;
-      var seite = o.p.getAttribute('data-seite-grund') || (schmal() ? 'unten' : 'rechts');
-      var mx = (o.l + o.r) / 2, mi = (o.t + o.u) / 2;
-      if (seite === 'unten') return { l: mx - br / 2, r: mx + br / 2, t: o.u + 22 * k * U, u: o.u + 22 * k * U + ho };
-      if (seite === 'links') return { l: o.l - 8 * k * U - br, r: o.l - 8 * k * U, t: mi - ho / 2, u: mi + ho / 2 };
-      if (seite === 'oben') return { l: mx - br / 2, r: mx + br / 2, t: o.t - 6 * k * U - ho, u: o.t - 6 * k * U };
-      return { l: o.r + 8 * k * U, r: o.r + 8 * k * U + br, t: mi - ho / 2, u: mi + ho / 2 };
-    };
-    var richtungen = [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1]];
-    kaesten.forEach(function (m) {
-      var dx = 0, dy = 0;
-      /* auch das Schild der schon gesetzten Marke an seiner Vorzugsseite (Handy unten, sonst rechts) freihalten */
-      var verdeckt = function (q) { return platz.reduce(function (n, o) { return n + schnitt(q, o) + schnitt(q, schildVorzug(o)); }, 0); };
-      if (verdeckt(m) > 0) {
-        var w = m.r - m.l, hh = m.u - m.t, bestes = null;
-        [1.15, 1.6, 2.1].forEach(function (f) {
-          richtungen.forEach(function (d) {
-            var len = Math.sqrt(d[0] * d[0] + d[1] * d[1]);
-            var x = d[0] / len * w * f, y = d[1] / len * (hh + 16 * k * U) * f;
-            var q = { l: m.l + x, r: m.r + x, t: m.t + y, u: m.u + y };
-            var aussen = (q.r - q.l) * (q.u - q.t) - schnitt(q, b);
-            var wert = verdeckt(q) * 3 + aussen + f;
-            if (!bestes || wert < bestes[2]) bestes = [x, y, wert];
-          });
+  /* Sachsen-Karte: Marken, die sich auf dem Bildschirm decken (Pillnitz und Stolpen am Handy), rücken genau
+     auf der Linie zwischen ihren echten Orten auseinander, jede um die Hälfte; ein Punkt mit kurzer Linie zeigt den echten Ort. Der
+     Versatz hängt nur vom Maßstab ab, nie von Tafel, Auswahl oder Verschieben: eine Nadel bleibt an ihrem Platz auf dem Kartenbild
+     (Kindersicht 22.12.2026: „Mehr“ setzte Pillnitz über Stolpen) */
+  function ausweichen(kaesten, k) {
+    var soll = 68 * k * U; /* zwei Marken von 58, eine davon gewählt und 14 % größer */
+    kaesten.forEach(function (m) { m.x0 = m.x; m.y0 = m.y; });
+    for (var runde = 0; runde < 12; runde++) {
+      kaesten.forEach(function (a, i) {
+        kaesten.slice(i + 1).forEach(function (c) {
+          var fehlt = soll - Math.hypot(c.x - a.x, c.y - a.y), dx = c.x0 - a.x0, dy = c.y0 - a.y0, d = Math.hypot(dx, dy);
+          if (fehlt < 0.1 || !d) return;
+          a.x -= dx / d * fehlt / 2; a.y -= dy / d * fehlt / 2;
+          c.x += dx / d * fehlt / 2; c.y += dy / d * fehlt / 2;
         });
-        dx = bestes[0]; dy = bestes[1];
-        m.l += dx; m.r += dx; m.t += dy; m.u += dy;
-      }
-      platz.push(m);
-      if (dx || dy) {
+      });
+    }
+    kaesten.forEach(function (m) {
+      var dx = m.x - m.x0, dy = m.y - m.y0, weg = Math.hypot(dx, dy);
+      if (weg < 1) { dx = 0; dy = 0; weg = 0; }
+      m.l += dx; m.r += dx; m.t += dy; m.u += dy;
+      if (weg) {
         m.p.style.setProperty('--ax', dx.toFixed(1) + 'px');
         m.p.style.setProperty('--ay', dy.toFixed(1) + 'px');
         /* Linie in Markenmaß (Bildschirm = Marke × k): Länge und Winkel zur echten Lage */
-        m.p.style.setProperty('--fl', (Math.sqrt(dx * dx + dy * dy) / k).toFixed(1) + 'px');
+        m.p.style.setProperty('--fl', (weg / k).toFixed(1) + 'px');
         m.p.style.setProperty('--fw', (Math.atan2(-dy, -dx) * 180 / Math.PI).toFixed(1) + 'deg');
         m.p.setAttribute('data-ausweich', '');
       } else {
@@ -259,7 +385,10 @@
          kleiner als die Fläche, bleibt es ganz im Bild */
       if (!istBurg) {
         var x0 = (a[0] === 'tx' ? WELT.x : WELT.y) * sicht.s, ganz = (a[0] === 'tx' ? WELT.w : WELT.h) * sicht.s;
-        if (ganz >= a[1]) sicht[a[0]] = klemmen(sicht[a[0]], a[1] - ganz - x0, -x0);
+        /* „Mehr“ offen: das Bild muss nur den Rest über der Tafel decken */
+        var offen = a[0] === 'ty' && offeneTafel();
+        if (offen) a[1] = Math.min(a[1], offen.getBoundingClientRect().top - f.top + 24 * U);
+        if (ganz >= a[1]) sicht[a[0]] = klemmen(sicht[a[0]], a[1] - ganz - x0, offen && vorMehr ? Math.max(-x0, vorMehr.ty) : -x0); /* offen: oben so viel Umgebung wie zugeklappt, sonst lagen Marken unter dem Kopf (375 px) */
         else {
           /* kleiner als die Fläche (Handy hochkant, ganz herausgezoomt): mittig im freien Band zwischen Leisten und Tafel, nicht verschiebbar */
           var fbw = freierBereich(), mitte = a[0] === 'tx' ? (fbw.l + fbw.r) / 2 : (fbw.t + fbw.u) / 2;
@@ -290,7 +419,8 @@
     var tafel = document.querySelector('.sw-karte-tafel:not([hidden])');
     if (tafel && body.getAttribute('data-sicht') !== 'liste') {
       var r = tafel.getBoundingClientRect();
-      if (tafelUnten()) b.u = Math.min(b.u, r.top - f.top - 8 * U);
+      var fund = document.querySelector('.sw-seite > .sw-fund:not([hidden])'), fr = fund && fund.getBoundingClientRect();
+      if (tafelUnten()) b.u = Math.min(b.u, (fr && fr.height ? Math.min(fr.top, r.top) : r.top) - f.top - 8 * U);
       else b.r = Math.min(b.r, r.left - f.left - 16 * U);
     }
     /* Lizenzvermerk über der Karte (kleine Handys): kein Pin darunter */
@@ -349,8 +479,17 @@
     return [350 + r[0], -760 + r[1], 1700 + r[0], 1400 + r[1]];
   })();
   function startansicht(gleiten) {
+    var offen = offeneTafel();
+    if (offen) { /* Maßstab immer wie bei zugeklappter Tafel, danach rückt die Karte in das Band */
+      offen.removeAttribute('data-offen');
+      startansicht(false);
+      offen.setAttribute('data-offen', '');
+      vorMehr = null;
+      bandHalten(gleiten);
+      return;
+    }
     if (!istBurg) {
-      /* Ganz Sachsen in die freie Fläche (Handy: 10 px Rand, Computer: Sachsen füllt die Fläche, Platz für Ruprecht) */
+      /* Ganz Sachsen in die freie Fläche (Handy: 10 px Rand, Computer: Sachsen füllt die Fläche, Platz für Hasel) */
       var land = flaeche.querySelector('.k-land');
       var bb = land && land.getBBox ? land.getBBox() : null;
       if (bb && bb.width && schmal()) {
@@ -367,10 +506,33 @@
           if (n < wenigste) { wenigste = n; beste = r; }
         });
         if (gleiten) { sicht.s = vorher.s; sicht.tx = vorher.tx; sicht.ty = vorher.ty; anwenden(false); void flaeche.offsetWidth; }
-        einpassen(bb.x, bb.y, bb.x + bb.width, bb.y + bb.height, { l: 10, t: beste > 10 ? 44 : 10, r: beste, u: 10 }, 9, gleiten);
+        /* Ohne Zoom-Spalte: Sachsen ist hochkant breiter als das freie Band
+           und füllte nur rund zwei Drittel seiner Höhe. Die Karte geht so weit heran, dass das Land rund 85 % des Bands
+           zwischen Kopf und Ortskarte füllt (92 % des freien Bereichs ohne Rand) (mindestens 80 %); dafür reicht das Land links und
+           rechts höchstens um je 16 % seiner
+           Breite über den Rand hinaus. Alle drei Quest-Orte liegen in der Mitte und bleiben im Bild. */
+        var schnitt = 0;
+        if (beste === 10) {
+          var fbs = freierBereich(), bwS = fbs.r - fbs.l - 20, bhS = fbs.u - fbs.t - 20;
+          var sBreite = bwS / bb.width, sHoehe = 0.92 * bhS / bb.height;
+          if (sHoehe > sBreite) schnitt = Math.min(0.16, (1 - bwS / (bb.width * sHoehe)) / 2);
+        }
+        einpassen(bb.x + bb.width * schnitt, bb.y, bb.x + bb.width * (1 - schnitt), bb.y + bb.height, { l: 10, t: beste > 10 ? 44 : 10, r: beste, u: 10 }, 9, gleiten);
       }
       else if (bb && bb.width) einpassen(bb.x - 12, bb.y - 12, bb.x + bb.width + 12, bb.y + bb.height + 12, { l: 16 * U, t: 8 * U, r: 16 * U, u: 16 * U }, 9, gleiten);
       else einpassen(0, 0, W, H, randGanz(), 9, gleiten);
+      /* Kleine Handys quer (740 × 360): füllt Sachsen die Fläche, stand Stolpen unter der Ortskarte; dann geht die Karte näher heran und nach links */
+      var fb = freierBereich(), weg = Math.max.apply(null, pins.map(function (p) { return sicht.tx + lage(p)[0] * sicht.s; })) + 40 * U - fb.r;
+      /* ebenso am Computer mit größerer Schrift: die Ortskarte ist breiter, Stolpen und Pillnitz lagen halb darunter (22.12.2026) */
+      var breiteTafel = !schmal() && !tafelUnten() && /gross/.test(document.documentElement.getAttribute('data-einst-schrift') || '');
+      if (weg > 0 && (flach.matches || breiteTafel)) {
+        /* so weit heran, dass das gemalte Bild rechts unter der Ortskarte noch reicht und alle Orte links daneben stehen */
+        var ox = pins.map(function (p) { return lage(p)[0]; }), oy = pins.map(function (p) { return lage(p)[1]; }), ff = flaeche.getBoundingClientRect(), gr = grenzen();
+        sicht.s = klemmen((ff.width - fb.r + 44 * U) / (WELT.x + WELT.w - Math.max.apply(null, ox)), gr.min, gr.max);
+        sicht.tx = ff.width - (WELT.x + WELT.w) * sicht.s;
+        sicht.ty = (fb.t + fb.u) / 2 + 30 * U - (Math.min.apply(null, oy) + Math.max.apply(null, oy)) / 2 * sicht.s;
+        begrenzen(); anwenden(gleiten);
+      }
       return;
     }
     /* Burg: die ganze
@@ -388,16 +550,50 @@
     var steuer = document.querySelector('.sw-steuer');
     if (schmal() && steuer && steuer.getBoundingClientRect().width) rand.r = Math.round(flaeche.getBoundingClientRect().right - steuer.getBoundingClientRect().left) + 6;
     einpassen(Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys), rand, 9, gleiten);
+    /* Handy, flaches Band (Hasels Satz zum Fundstück über der Tafel, sehr große Schrift): die gewählte Marke lag unter der Tafel
+       (22.12.2026). Das Bild deckt die Fläche schon genau, darum so weit heran, dass die Marke am unteren Rand des Bands frei steht */
+    var wahl = sichtbar.filter(function (p) { return p.getAttribute('aria-pressed') === 'true'; })[0];
+    if (!schmal() || !wahl) return;
+    var ort = lage(wahl), soll = freierBereich().u - 8 * U, x = sicht.tx + ort[0] * sicht.s;
+    if (sicht.ty + ort[1] * sicht.s <= soll) return;
+    sicht.s = klemmen(Math.max(sicht.s, (flaeche.getBoundingClientRect().height - soll) / (H - ort[1])), grenzen().min, grenzen().max);
+    sicht.tx = x - ort[0] * sicht.s;
+    sicht.ty = soll - ort[1] * sicht.s;
+    begrenzen();
+    anwenden(gleiten);
   }
+  /* Seite in der Liste geöffnet: die Startansicht rechnete ohne Tafel, zurück auf der Karte lag die gewählte Marke darunter (22.12.2026).
+     Beim Wechsel zur Karte neu einpassen, solange niemand geschoben oder gezoomt hat (karte-auswahl.js, resize) */
+  if (window.MutationObserver) new MutationObserver(function () {
+    if (body.getAttribute('data-sicht') === 'karte' && !benutzt) window.dispatchEvent(new Event('resize'));
+  }).observe(body, { attributes: true, attributeFilter: ['data-sicht'] });
+  /* „Ihr“-Figur: karte-auswahl.js wählt die Seite neben der Marke; am Rand der Fläche rückt sie danach ganz ins Bild (412 px: Hasel war
+     links angeschnitten, 22.12.2026), höchstens 24 px, damit sie die Marke nicht deckt */
+  (function figurHalten() {
+    var wir = document.querySelector('[data-wir]'), figur = wir && wir.querySelector('.fg-figur'), warte = 0, versatz = 0;
+    if (!figur || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      window.clearTimeout(warte);
+      warte = window.setTimeout(function () {
+        var r = figur.getBoundingClientRect(), f = flaeche.getBoundingClientRect(), luft = 6 * U;
+        if (!r.width) return;
+        var links = f.left + luft - (r.left - versatz), rechts = r.right - versatz - (f.right - luft);
+        versatz = links > 0 ? Math.min(links, 24 * U) : rechts > 0 ? -Math.min(rechts, 24 * U) : 0;
+        ebene.style.setProperty('--wr', versatz.toFixed(1) + 'px');
+      }, 320);
+    }).observe(wir, { attributes: true, attributeFilter: ['style', 'data-seite', 'hidden'] });
+  })();
   /* Handy quer (seit 20.12.2026 mit fester Spalte rechts, stil/quer.css): die Karte hat die volle Höhe für sich, die ganze Burg
      von den Domspitzen bis zum Hang steht darin. Rechts bündig, damit die Spitzen frei neben Zurück-Knopf und Zähler links oben stehen
      (vorher füllte die Burg die Breite und die Domspitzen lagen 168 px über dem Rand). */
   function burgFlach(x0, y0, x1, y1, gleiten) {
     var f = flaeche.getBoundingClientRect(), g = grenzen(), oben = 8 * U, rechts = 22 * U;
-    var s = klemmen(Math.min((f.height - 2 * oben) / Math.max(1, y1 - y0), (f.width - oben - rechts) / Math.max(1, x1 - x0)), g.min, g.max);
+    /* Hasels Satz zum neuen Fundstück steht unten auf dem Hang: die ganze Burg darüber */
+    var fund = document.querySelector('.sw-buehne > .sw-fund:not([hidden])'), hoch = fund ? fund.getBoundingClientRect().top - f.top : f.height;
+    var s = klemmen(Math.min((hoch - 2 * oben) / Math.max(1, y1 - y0), (f.width - oben - rechts) / Math.max(1, x1 - x0)), g.min, g.max);
     sicht.s = s;
     sicht.tx = f.width - rechts - x1 * s;
-    sicht.ty = (f.height - (y1 - y0) * s) / 2 - y0 * s;
+    sicht.ty = (hoch - (y1 - y0) * s) / 2 - y0 * s;
     begrenzen();
     anwenden(gleiten);
   }
@@ -418,6 +614,36 @@
     sicht.ty += dy;
     benutzt = true;
     begrenzen();
+    anwenden(gleiten);
+  }
+  /* Sachsen-Karte, Tafel unten: „Mehr“ lässt nur ein schmales Band der Karte frei. Die Karte rückt darin hoch, bis alle Orte (sonst der
+     gewählte) zu sehen sind, Maßstab und Nadeln bleiben; „Weniger“ oder ein anderer Ort holt sie zurück (Kindersicht 22.12.2026) */
+  var vorMehr = null;
+  function offeneTafel() { return !istBurg && tafelUnten() ? document.querySelector('.sw-karte-tafel[data-offen]:not([hidden])') : null; }
+  function bandHalten(gleiten) {
+    if (istBurg) return;
+    if (!offeneTafel()) {
+      var v = vorMehr;
+      vorMehr = null;
+      if (!v) return;
+      if (v.s !== sicht.s) { if (!benutzt) startansicht(gleiten); return; }
+      if (Math.abs(v.nach - sicht.ty) > 1 || Math.abs(v.tx - sicht.tx) > 1) { begrenzen(); anwenden(gleiten); return; } /* selbst verschoben: so lassen */
+      sicht.ty = v.ty; /* ohne begrenzen(): das legte sie je nach Höhe der Tafel neu in die Mitte */
+      anwenden(gleiten);
+      return;
+    }
+    if (!vorMehr) vorMehr = { s: sicht.s, tx: sicht.tx, ty: sicht.ty, nach: sicht.ty };
+    /* Marke 74 hoch über ihrem Ort, ein Name darunter 44; so wenig schieben wie nötig */
+    var b = freierBereich(), k = klemmen(sicht.s / 1.1, 0.76, 1), hoch = 74 * k * U, name = 44 * k * U;
+    var ys = pins.map(function (p) { return sicht.ty + lage(p)[1] * sicht.s + (parseFloat(p.style.getPropertyValue('--ay')) || 0); });
+    var wahl = Math.max(0, pins.map(function (p) { return p.getAttribute('aria-pressed'); }).indexOf('true'));
+    var weg = b.t - Math.min.apply(null, ys) + hoch, bis = b.u - Math.max.apply(null, ys);
+    if (weg > bis) weg = klemmen(0, b.t + hoch - ys[wahl], Math.max(b.t + hoch, b.u) - ys[wahl]);
+    else weg = klemmen(0, weg, Math.max(weg, bis - name));
+    if (Math.abs(weg) < 1) { anwenden(false); return; }
+    sicht.ty += weg;
+    begrenzen();
+    vorMehr.nach = sicht.ty;
     anwenden(gleiten);
   }
   /* Gewählten Pin samt Schild sichtbar halten; nur verschieben, wenn er am Rand oder unter einer Tafel liegt */
@@ -441,6 +667,8 @@
   }
   function zeigen(pin, gleiten) {
     if (!pin) return;
+    bandHalten(gleiten !== false);
+    if (offeneTafel()) return;
     var p = lage(pin);
     var b = freierBereich();
     /* Burg ab Tabletbreite: nie heranzoomen (sonst ist nur ein Teil der Burg sichtbar). Liegt die Marke frei, bleibt die Ansicht;
@@ -454,8 +682,8 @@
       anwenden(gleiten !== false);
       return;
     }
-    /* Burg am Handy: sichtbare Marke nicht anfahren, die ganze Burg bleibt im Bild */
-    if (istBurg && markeSichtbar(pin)) return;
+    /* Sichtbare Marke nicht anfahren: die ganze Burg und ganz Sachsen bleiben stehen */
+    if (markeSichtbar(pin)) return;
     var sx = sicht.tx + p[0] * sicht.s;
     var sy = sicht.ty + p[1] * sicht.s;
     var rechts = schmal() ? 150 : 190 * U, r48 = 48 * U, r90 = 90 * U, r24 = 24 * U;
@@ -548,8 +776,13 @@
     if (offen) tafel.removeAttribute('data-offen'); else tafel.setAttribute('data-offen', '');
     k.setAttribute('aria-expanded', offen ? 'false' : 'true');
     k.textContent = offen ? 'Mehr' : 'Weniger';
-    schilderSeite();
+    if (istBurg) schilderSeite(); else { bandHalten(true); schilderSeite(); }
   });
+
+  /* Leben in der Welt (Wolken, Glitzern, Vögel) steht, solange die Seite verborgen ist (stil/spielwelt-karte.css) */
+  function verborgen() { document.documentElement.toggleAttribute('data-verborgen', document.hidden); }
+  document.addEventListener('visibilitychange', verborgen);
+  verborgen();
 
   window.klasseSachsenKarte = { sicht: sicht, startansicht: startansicht, zentrieren: zentrieren, freierBereich: freierBereich, lage: lage, zeigen: zeigen,
     pins: pins, istBurg: istBurg, sagen: sagen, schluessel: schluessel, schilder: schilderSeite, GESCHOSS_NAMEN: GESCHOSS_NAMEN, istBenutzt: function () { return benutzt; } };

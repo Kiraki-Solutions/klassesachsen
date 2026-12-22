@@ -7,17 +7,17 @@
 (function () {
   'use strict';
   var SCHLUESSEL = 'klassesachsen-figur';
-  var NAMEN = { flink: 'Flink', hasel: 'Hasel', schiefer: 'Schiefer', kohle: 'Kohle' };
+  var NAMEN = { flink: 'Flink', hasel: 'Zimt', schiefer: 'Schiefer', kohle: 'Kohle' };
   var SCHWELLEN = [1, 2, 3];
   var MEDAILLEN = ['Bronze', 'Silber', 'Gold'];
   var MEDAILLE_ID = ['bronze', 'silber', 'gold'];
   var PLAETZE = [
-    { id: 'kopf', feld: 'macht', feldName: 'Macht', teile: [['pagenkappe', 'Pagenkappe'], ['kurhut', 'Kurhut'], ['krone', 'Krone']] },
-    { id: 'hand-links', feld: 'raum', feldName: 'Raum', teile: [['wanderstab', 'Wanderstab'], ['fahne', 'Landesfahne'], ['kartenstab', 'Kartenstab']] },
-    { id: 'hals', feld: 'begegnung', feldName: 'Begegnung', teile: [['seidentuch', 'Seidentuch'], ['halskrause', 'Halskrause'], ['hermelinkragen', 'Hermelinkragen']] },
-    { id: 'brust', feld: 'glaube', feldName: 'Glaube', teile: [['pilgerabzeichen', 'Pilgerabzeichen'], ['lutherrose', 'Lutherrose'], ['brustkreuz', 'Bischofskreuz']] },
+    { id: 'kopf', feld: 'macht', feldName: 'Macht', teile: [['pagenkappe', 'Pagen\u00ADkappe'], ['kurhut', 'Kurhut'], ['krone', 'Krone']] },
+    { id: 'hand-links', feld: 'raum', feldName: 'Raum', teile: [['wanderstab', 'Wander\u00ADstab'], ['fahne', 'Landes\u00ADfahne'], ['kartenstab', 'Karten\u00ADstab']] },
+    { id: 'hals', feld: 'begegnung', feldName: 'Begegnung', teile: [['seidentuch', 'Seiden\u00ADtuch'], ['halskrause', 'Hals\u00ADkrause'], ['hermelinkragen', 'Hermelin\u00ADkragen']] },
+    { id: 'brust', feld: 'glaube', feldName: 'Glaube', teile: [['pilgerabzeichen', 'Pilger\u00ADabzeichen'], ['lutherrose', 'Luther\u00ADrose'], ['brustkreuz', 'Bischofs\u00ADkreuz']] },
     { id: 'ruecken', feld: 'kultur', feldName: 'Kultur', teile: [['laute', 'Laute'], ['harfe', 'Harfe'], ['waldhorn', 'Waldhorn']] },
-    { id: 'hand-rechts', feld: 'innovation', feldName: 'Innovation', teile: [['laterne', 'Laterne'], ['grubenlampe', 'Grubenlampe'], ['porzellankanne', 'Porzellankanne']] },
+    { id: 'hand-rechts', feld: 'innovation', feldName: 'Innovation', teile: [['laterne', 'Laterne'], ['grubenlampe', 'Gruben\u00ADlampe'], ['porzellankanne', 'Porzellan\u00ADkanne']] },
   ];
   function platzVon(id) { return PLAETZE.filter(function (p) { return p.id === id; })[0]; }
   function teilName(id) {

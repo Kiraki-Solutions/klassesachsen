@@ -16,7 +16,7 @@
   var planZeichnen = function (r) {
     var d = JSON.parse(r.getAttribute('data-plan-daten')), ziel = $('[data-plaene]'), b = d.balken;
     ziel.innerHTML = '<div class="vw-plan" data-plan="' + d.id + '"><div class="vw-plan-kopf"><h3 id="plan-name">' + esc(d.name) + ' · ' + d.minuten + ' Minuten</h3>' +
-      '<p class="vw-plan-summe"><span><b>' + d.spiele + '</b> Min. Minispiele</span><span><b>' + d.rest + '</b> Min. Puffer</span></p></div>' +
+      '<p class="vw-plan-summe"><span><i class="t-spiel"></i><b>' + d.spiele + '</b> Min. Minispiele</span><span><i class="t-rest"></i><b>' + d.uebrig + '</b> Min. übrige Schritte</span><span><i class="t-puffer"></i><b>' + d.rest + '</b> Min. Puffer</span></p></div>' +
       '<div class="vw-zeitbalken" role="img" aria-label="' + esc(d.label) + '"><span class="t-spiel" style="width:' + b[0] / 10 + '%"></span><span class="t-rest" style="width:' + b[1] / 10 + '%"></span><span class="t-puffer" style="width:' + b[2] / 10 + '%"></span></div>' +
       '<ol class="vw-ablauf">' + d.schritte.map(function (x) {
         return '<li class="vw-schritt' + (x.art === 'spiel' ? ' vw-schritt--spiel' : x.art === 'rest' ? ' vw-schritt--rest' : '') + '" data-art="' + x.art + '"><span class="vw-zeit">' + x.zeit + '</span>' +
@@ -140,6 +140,14 @@
   var liste = $('[data-beitraege]');
   if (liste) {
     var dlg = $('#loeschen-dialog'), aktuell = null;
+    /* Das gelöschte Bild verschwindet auch bei der Gruppe; die Marke „geloescht“ sagt ihr in bildbeitrag/freigabe.js, was sie tun kann */
+    var eigenesLoeschen = function () {
+      try {
+        var L = window.localStorage, kopie = JSON.parse(L.getItem('klassesachsen-beitrag-lehrkraft') || 'null'), b = JSON.parse(L.getItem('klassesachsen-beitrag') || 'null');
+        L.removeItem('klassesachsen-beitrag-lehrkraft');
+        if (b && kopie && b.kennung === kopie.kennung) L.setItem('klassesachsen-beitrag', JSON.stringify({ v: 1, kennung: b.kennung, zeitpunkt: new Date().toISOString(), zustand: 'geloescht' }));
+      } catch (fehler) { VW.ansagen('Speichern geht gerade nicht.'); }
+    };
     /* Eben am Gruppengerät freigegebenes Bild (bildbeitrag/freigabe.js speichert eine Vorschau auf dem Gerät) steht vorn in der
        Liste (Durchlauf 17.12.2026b, Schritt 9) */
     (function eigenesBild() {
@@ -157,7 +165,7 @@
         + '<button type="button" class="vw-knopf vw-knopf--gefahr" data-loeschen-auf="eigen" data-name="' + esc(name) + '"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-muell"/></svg><span>Löschen</span></button></div>'
         + '<dialog class="vw-dialog" id="ansehen-eigen" aria-labelledby="ansehen-eigen-titel"><div class="vw-dialog-kopf"><h2 id="ansehen-eigen-titel">Bildbeitrag der ' + esc(name) + '</h2>'
         + '<button type="button" class="vw-rund" data-dialog-zu aria-label="Schließen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-zu"/></svg></button></div>'
-        + '<div class="vw-dialog-inhalt">' + bild + '</div></dialog>';
+        + '<div class="vw-dialog-inhalt" tabindex="0" role="region" aria-labelledby="ansehen-eigen-titel">' + bild + '</div></dialog>';
       liste.insertBefore(li, liste.firstChild);
     })();
     var zaehlen = function () {
@@ -174,7 +182,7 @@
     $('[data-loeschen-ja]', dlg).addEventListener('click', function () {
       if (!aktuell) return;
       var name = $('[data-loeschen-auf]', aktuell).getAttribute('data-name'), naechste = aktuell.nextElementSibling || aktuell.previousElementSibling;
-      if (aktuell.hasAttribute('data-beitrag-eigen')) { try { window.localStorage.removeItem('klassesachsen-beitrag-lehrkraft'); } catch (fehler) { VW.ansagen('Speichern geht gerade nicht.'); } }
+      if (aktuell.hasAttribute('data-beitrag-eigen')) eigenesLoeschen();
       aktuell.remove(); aktuell = null; VW.dialogZu(dlg); zaehlen();
       VW.meldung('Gelöscht: Bildbeitrag der ' + name + '. Er ist nicht mehr gespeichert.');
       if (naechste) { var z = $('[data-loeschen-auf]', naechste); if (z) z.focus(); }
@@ -274,27 +282,34 @@
     };
     $$('[data-item-bearbeiten]').forEach(function (k) { k.addEventListener('click', function () { oeffnen(k, true); }); });
     $$('[data-item-neu]').forEach(function (k) { k.addEventListener('click', function () { oeffnen(k, false); }); });
+    var felderZaehlen = function () {
+      $$('[data-filter-wert^="feld:"]').forEach(function (c) {
+        var f = c.getAttribute('data-filter-wert').slice(5); $('.vw-chip-zahl', c).textContent = $$(f === 'alle' ? '[data-item]' : '[data-item][data-filter-feld="' + f + '"]').length;
+      });
+    };
     A['item-speichern'] = function () {
       var name = $('#item-name').value.trim();
       if (!iAktuell) {
-        // Neues Item als Karte in der Spalte seines Felds; Spalten stehen in der Reihenfolge der Feldauswahl
-        var wahl = $('#item-feld'), spalte = $$('.vw-feldspalte')[wahl.selectedIndex], ortWahl = $('#item-ort');
-        if (spalte) {
+        // Neues Item als Karte hinter dem letzten seines Felds
+        var wahl = $('#item-feld'), raster = $('.vw-itemraster'), ortWahl = $('#item-ort');
+        if (raster) {
           var id = 'neu-' + Date.now().toString(36), satz = $('#item-satz').value.trim();
-          var li = document.createElement('li'); li.className = 'vw-item'; li.setAttribute('data-item', id);
-          li.innerHTML = '<span class="vw-umriss vw-item-umriss" aria-hidden="true">Bild folgt</span><p class="vw-item-name" data-item-name>' + esc(name) + '</p>'
+          var li = document.createElement('li'); li.className = 'vw-karte vw-item'; li.setAttribute('data-item', id); li.setAttribute('data-filter-ort', ortWahl.value); li.setAttribute('data-filter-feld', wahl.value);
+          li.innerHTML = '<span class="vw-item-bild"><span class="vw-umriss vw-item-umriss" aria-hidden="true">Bild folgt</span></span><p class="vw-marke" data-item-feld>' + esc(wahl.options[wahl.selectedIndex].text) + '</p><p class="vw-item-name" data-item-name>' + esc(name) + '</p>'
             + '<p class="vw-leise">' + esc(ortWahl.options[ortWahl.selectedIndex].text) + ' · neu, Entwurf</p>'
             + '<button type="button" class="vw-knopf vw-knopf--klein" data-item-bearbeiten="' + id + '" data-name="' + esc(name) + '" data-feld="' + esc(wahl.value) + '" data-ort="' + esc(ortWahl.value) + '" data-satz="' + esc(satz) + '">'
             + sym('stift') + '<span>Bearbeiten<span class="sr"> ' + esc(name) + '</span></span></button>';
-          $('ul', spalte).appendChild(li);
+          var gleiche = $$('[data-item][data-filter-feld="' + wahl.value + '"]', raster);
+          raster.insertBefore(li, gleiche.length ? gleiche[gleiche.length - 1].nextSibling : $('.vw-item-neu', raster));
           $('[data-item-bearbeiten]', li).addEventListener('click', function () { oeffnen(this, true); });
-          var n = $$('.vw-item', spalte).length; $('.vw-anzahl', spalte).textContent = n + (n === 1 ? ' Fundstück' : ' Fundstücke');
+          felderZaehlen();
           li.scrollIntoView({ block: 'center' });
         }
         return 'Item angelegt: ' + name + '. Bis ein Bild da ist, zeigt die Collage einen Umriss.';
       }
       var karte = $('[data-item="' + iAktuell + '"]'); $('[data-item-name]', karte).textContent = name;
       var k = $('[data-item-bearbeiten]', karte); k.setAttribute('data-name', name); k.setAttribute('data-satz', $('#item-satz').value); k.setAttribute('data-feld', $('#item-feld').value);
+      var fw = $('#item-feld'); karte.setAttribute('data-filter-feld', fw.value); $('[data-item-feld]', karte).textContent = fw.options[fw.selectedIndex].text; felderZaehlen();
       return 'Item gespeichert: ' + name + '.';
     };
   }
@@ -445,7 +460,7 @@
 
   // Gestaltung veröffentlichen: Figurname und Logo kommen in der App an (stil/erscheinungsbild.js liest sie)
   A.gestaltung = function (form) {
-    var g = { figur: ($('#figur-name', form) || {}).value ? $('#figur-name', form).value.trim() : 'Ruprecht', stand: new Date().toISOString() };
+    var g = { figur: ($('#figur-name', form) || {}).value ? $('#figur-name', form).value.trim() : 'Hasel', stand: new Date().toISOString() };
     var logo = $$('input[data-bild-datei]', form).filter(function (i) { return i.datenUrl && /svg|png/.test(i.getAttribute('accept') || '') && !/webp/.test(i.getAttribute('accept') || ''); })[0];
     if (logo) g.logo = logo.datenUrl;
     // Kontakt bei Störungen: Mail und Telefon stehen danach in der Hilfe der App (stil/erscheinungsbild.js)

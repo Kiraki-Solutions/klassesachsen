@@ -1,5 +1,5 @@
 // klasseSachsen · Spielfigur der Gruppe und Fortschritt über alle Quests (A04, A15).
-// Eine Figur überall: das junge Eichhörnchen der Gruppe (Ruprecht bleibt Erzähler) auf Los-Tafel (Wahl), Karte und Burg (steht am Ort)
+// Eine Figur überall: das junge Eichhörnchen der Gruppe (Hasel bleibt Erzählerin) auf Los-Tafel (Wahl), Karte und Burg (steht am Ort)
 // und Sammlung (Anpassen). Je Ausstellungsfeld ein Ausrüstungsplatz, je Platz 3 Teile (Stufe 1–3 nach Fundstücken dieses Felds); die
 // Gruppe wählt je Platz ein freies Teil.
 // Forscherrang nach Zahl der Fundstücke, Ortsabzeichen je Ort in Bronze, Silber, Gold nach geschafften Stationen.
@@ -15,7 +15,7 @@ const haken = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="
 /** Fellfarben der Figur; die Filter stehen in app/stil/figur.css ([data-fell]) */
 export const FELLE = [
   { id: 'flink', name: 'Flink', fell: 'rotes Fell' },
-  { id: 'hasel', name: 'Hasel', fell: 'helles Fell' },
+  { id: 'hasel', name: 'Zimt', fell: 'helles Fell' },
   { id: 'schiefer', name: 'Schiefer', fell: 'graues Fell' },
   { id: 'kohle', name: 'Kohle', fell: 'dunkles Fell' },
 ];
@@ -35,7 +35,7 @@ export const PLAETZE = [
   { id: 'hals', feld: 'begegnung', feldName: 'Begegnung', platz: 'Hals', teile: [
     { id: 'seidentuch', name: 'Seiden\u00ADtuch', bild: 'hals' }, { id: 'halskrause', name: 'Hals\u00ADkrause', bild: 'halskrause' }, { id: 'hermelinkragen', name: 'Hermelin\u00ADkragen', bild: 'hermelinkragen' }] },
   { id: 'brust', feld: 'glaube', feldName: 'Glaube', platz: 'Brust', teile: [
-    { id: 'pilgerabzeichen', name: 'Pilger\u00ADabzeichen', bild: 'brust' }, { id: 'lutherrose', name: 'Lutherrose', bild: 'lutherrose' }, { id: 'brustkreuz', name: 'Bischofs\u00ADkreuz', bild: 'brustkreuz' }] },
+    { id: 'pilgerabzeichen', name: 'Pilger\u00ADabzeichen', bild: 'brust' }, { id: 'lutherrose', name: 'Luther\u00ADrose', bild: 'lutherrose' }, { id: 'brustkreuz', name: 'Bischofs\u00ADkreuz', bild: 'brustkreuz' }] },
   { id: 'ruecken', feld: 'kultur', feldName: 'Kultur', platz: 'Rücken', teile: [
     { id: 'laute', name: 'Laute', bild: 'ruecken' }, { id: 'harfe', name: 'Harfe', bild: 'harfe' }, { id: 'waldhorn', name: 'Waldhorn', bild: 'waldhorn' }] },
   { id: 'hand-rechts', feld: 'innovation', feldName: 'Innovation', platz: 'Hand', teile: [
@@ -72,9 +72,9 @@ function kreis(name, legende, hilfe, an) {
   const karten = FELLE.map((f, i) => `<label class="fg-karte"><input type="radio" name="${name}" value="${f.id}" data-figur-fell${i === 0 ? ' checked' : ''}>
 ${figurBild({ fell: f.id, folgt: false, an })}<span class="fg-name">${esc(f.name)}</span><span class="fg-fell">${esc(f.fell)}</span></label>`).join('\n');
   return `<fieldset class="fg-kreis" data-figur-kreis><legend>${esc(legende)}</legend>
-<p class="fg-hilfe" id="${name}-hilfe">${esc(hilfe)}</p>
-<div class="fg-kreis-zeile"><button type="button" class="rund fg-pfeil" data-figur-schritt="-1" aria-label="Vorige Figur">${pfeil('links')}</button>
-<div class="fg-band" role="radiogroup" aria-describedby="${name}-hilfe">
+${hilfe ? `<p class="fg-hilfe" id="${name}-hilfe">${esc(hilfe)}</p>
+` : ''}<div class="fg-kreis-zeile"><button type="button" class="rund fg-pfeil" data-figur-schritt="-1" aria-label="Vorige Figur">${pfeil('links')}</button>
+<div class="fg-band" role="radiogroup"${hilfe ? ` aria-describedby="${name}-hilfe"` : ''}>
 ${karten}
 </div>
 <button type="button" class="rund fg-pfeil" data-figur-schritt="1" aria-label="Nächste Figur">${pfeil('rechts')}</button></div>
@@ -84,7 +84,7 @@ ${karten}
 /** Los-Tafel (index.html): Figur wählen */
 export function figurWahl() {
   return `${kopf}
-<div class="fg-wahl">${kreis('figur-start', 'Wählt eure Figur', 'Wischt oder tippt auf die Pfeile. Eure Figur sammelt mit euch Fundstücke und bekommt dafür Ausrüstung.', [])}</div>`;
+<div class="fg-wahl">${kreis('figur-start', 'Wählt eure Figur', '', [])}</div>`;
 }
 
 /** Stand ohne Skript aus dem Beispielstand berechnen (gleiche Regeln wie spielwelt/figur.js) */
@@ -107,9 +107,9 @@ export function fortschritt(items, gesammelt, orte) {
 function teilKnopf(p, x, k, st) {
   const n = st.jeFeld[p.feld] || 0, frei = n >= SCHWELLEN[k], an = st.an.includes(x.id), rest = Math.max(0, SCHWELLEN[k] - n);
   return `<li><button type="button" class="fg-platz" data-figur-teil="${x.id}" data-figur-platz="${p.id}" data-stufe="${k + 1}" data-frei="${frei ? 'ja' : 'nein'}" aria-pressed="${an ? 'true' : 'false'}"${frei ? '' : ' aria-disabled="true"'}>
-<span class="fg-platz-bild"><img src="bild/figur/${x.bild}.webp" alt="" loading="lazy" decoding="async"><span class="fg-platz-schloss">${schloss}</span><span class="fg-platz-an">${haken}</span></span>
-<span class="fg-platz-text"><span class="fg-platz-name">${esc(x.name)}</span>
-<span class="fg-platz-feld">${STUFE_NAME[k]}</span>
+<span class="fg-platz-bild"><img src="bild/figur/${x.bild}.webp" alt="" decoding="async"><span class="fg-platz-schloss">${schloss}</span><span class="fg-platz-an">${haken}</span></span>
+<span class="fg-platz-text"><span class="fg-platz-name">${esc(x.name)}</span><span class="sr">, </span>
+<span class="fg-platz-feld">${STUFE_NAME[k]}</span><span class="sr">, </span>
 <span class="fg-platz-stand" data-platz-stand>${!frei ? `Noch ${rest} ${rest === 1 ? 'Fundstück' : 'Fundstücke'}` : an ? 'Angelegt' : 'Frei'}</span></span></button></li>`;
 }
 
@@ -126,7 +126,7 @@ function abzeichen(o) {
   const stufen = MEDAILLEN.map((m, k) => `<li data-medaille="${m.id}" data-erreicht="${k < stufe ? 'ja' : 'nein'}"><span class="sr">${m.name}: ${k < stufe ? 'erreicht' : `ab ${sw[k]} ${sw[k] === 1 ? 'Station' : 'Stationen'}`}</span></li>`).join('');
   return `<li class="fg-abzeichen" data-abzeichen="${o.id}" data-medaille="${stufe ? MEDAILLEN[stufe - 1].id : 'keine'}" data-fertig="${stufe ? 'ja' : 'nein'}">
 <span class="fg-siegel"><img src="bild/verwaltung/ort-${o.id}-klein.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="fg-siegel-haken">${haken}</span></span>
-<span class="fg-abzeichen-name">${esc(o.name)}</span>
+<span class="fg-abzeichen-name">${esc(o.name).replace('Albrechtsburg', 'Albrechts\u00ADburg')}</span>
 <span class="fg-abzeichen-wert" data-abzeichen-wert>${stufe ? MEDAILLEN[stufe - 1].name : 'Noch keine Medaille'}</span>
 <ul class="fg-medaillen" role="list" aria-label="Stufen">${stufen}</ul>
 <span class="fg-abzeichen-stand" data-abzeichen-stand>${o.da} von ${o.alle} Stationen${naechst ? ` · ${naechst.name} ab ${sw[stufe]}` : ' · alle geschafft'}</span></li>`;
@@ -151,7 +151,7 @@ export function figurAnpassen(items, gesammelt, orte) {
 <div class="fg-rang" aria-label="Forscherrang">
 <p class="fg-rang-zeile"><span>Nächster Rang: <b data-rang-naechst>${naechster ? esc(naechster.name) : 'erreicht'}</b></span><span data-rang-rest>${naechster ? `noch ${naechster.ab - st.n} Fundstücke` : ''}</span></p>
 <progress class="fg-leiste" max="100" value="${anteil}" data-rang-leiste aria-label="Weg zum nächsten Rang"></progress>
-<ul class="fg-zahlen" role="list"><li><b data-zahl-items>${st.n}</b><span>Fundstücke</span></li><li><b data-zahl-teile>${st.frei.length}</b><span>von ${teileZahl} Teilen frei</span></li><li><b data-zahl-quests>${quests}</b><span>von ${st.ortStand.length} Quests</span></li></ul>
+<ul class="fg-zahlen" role="list"><li><b data-zahl-items>${st.n}</b><span>Fund\u00ADstücke</span></li><li><b data-zahl-teile>${st.frei.length}</b><span>von ${teileZahl} Teilen frei</span></li><li><b data-zahl-quests>${quests}</b><span>von ${st.ortStand.length} Quests</span></li></ul>
 </div>
 <div class="fg-ausruestung">
 <div class="fg-mit" aria-hidden="true">${figurBild({ an: st.an })}<p class="fg-mit-satz" data-figur-satz-mit></p></div>

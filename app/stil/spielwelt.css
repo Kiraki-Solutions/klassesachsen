@@ -17,7 +17,7 @@ body { --kopf-u: calc(80*var(--e,1px)); }
 .sw-buehne { height: 100vh; height: 100svh; min-height: calc(600*var(--e,1px)); --fig-h: clamp(calc(220*var(--e,1px)), 50vh, calc(560*var(--e,1px))); }
 .sw-buehne [hidden] { display: none !important; }
 
-/* ---------- Figur Ruprecht und Sprechblase ---------- */
+/* ---------- Figur Hasel und Sprechblase ---------- */
 .sw-figur { position: absolute; z-index: 11; bottom: 0; height: var(--fig-h); aspect-ratio: 900 / 1125; pointer-events: none;
   background: var(--bild-figur) 50% 100% / contain no-repeat; }
 .sw-blase { position: absolute; z-index: 13; padding: calc(14*var(--e,1px)) calc(18*var(--e,1px)); border-radius: calc(22*var(--e,1px)); background: #fff; color: var(--farbe-tinte);
@@ -66,28 +66,34 @@ body { --kopf-u: calc(80*var(--e,1px)); }
   .sw-vermerk-i[open] > p { position: absolute; left: 0; bottom: calc(48*var(--e,1px)); width: max-content; max-width: min(calc(300*var(--e,1px)), calc(100vw - calc(24*var(--e,1px)))); padding: calc(8*var(--e,1px)) calc(12*var(--e,1px));
     border-radius: calc(10*var(--e,1px)); background: var(--farbe-flaeche); border: calc(2*var(--e,1px)) solid var(--farbe-tinte); box-shadow: 0 calc(3*var(--e,1px)) 0 var(--farbe-tinte); }
   .sw-start .sw-vermerk { left: calc(2*var(--e,1px)); right: auto; bottom: auto; top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(150*var(--e,1px))); }
+  /* Weg zu „Weniger Bewegung“ (WCAG 2.2.2): am Handy unter dem Kopf, gegenüber vom „i“-Knopf; rückt mit ihm unter einen gewachsenen Titel (start.js) */
+  @media (max-width: 479px) and (orientation: portrait) { .sw-start .kopf .sw-einst-knopf { position: absolute; right: calc(12*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(150*var(--e,1px))); }
+    /* Schritt „Los geht’s“: die Tafel deckt das Bild zu, darunter bleibt kein Knopf und nichts bewegt sich */
+    .sw-start[data-schritt="los"] .sw-einst-knopf { visibility: hidden; }
+    .sw-start[data-schritt="los"] .bw-szene { display: none !important; } }
   .sw-start .sw-vermerk-i[open] > p { left: 0; right: auto; bottom: auto; top: calc(48*var(--e,1px)); }
 }
 
 /* ---------- Startansicht ---------- */
-.sw-welt { position: absolute; inset: 0; z-index: 0; background: var(--farbe-buehne) var(--bild-start-quer) var(--bild-start-lage) / cover no-repeat; }
-/* Querbild: Elbe (untere 4 % des Bilds) unter den Rand schieben, Ruprecht steht am Rand auf der Wiese, nicht im Wasser */
+.sw-welt { position: absolute; inset: 0; z-index: 0; background: var(--bild-start-quer) var(--bild-start-lage) / cover no-repeat,
+  var(--lqip-start-quer) var(--bild-start-lage) / cover no-repeat var(--farbe-buehne); } /* winzige Fassung darunter, bis das Bild da ist */
+/* Querbild: Elbe (untere 4 % des Bilds) unter den Rand schieben, Hasel steht am Rand auf der Wiese, nicht im Wasser */
 @media (min-aspect-ratio: 801/1000) { .sw-welt { bottom: -6%; } }
-@media (max-aspect-ratio: 4/5) { .sw-welt { background-image: var(--bild-start-hoch); background-position: var(--bild-start-welt-lage-hoch, var(--bild-start-lage-hoch));
+@media (max-aspect-ratio: 4/5) { .sw-welt { background-image: var(--bild-start-hoch), var(--lqip-start-hoch); background-position: var(--bild-start-welt-lage-hoch, var(--bild-start-lage-hoch));
   background-size: var(--bild-start-welt-groesse-hoch, cover); } }
 .sw-start-main { position: static; }
 .sw-titelblock { position: absolute; z-index: 10; left: calc(16*var(--e,1px)); right: calc(16*var(--e,1px)); top: calc(var(--kopf-u, calc(58*var(--e,1px))) + calc(12*var(--e,1px))); text-align: center; }
 .sw-logo { font-size: clamp(calc(44*var(--e,1px)), 12.2vw, calc(64*var(--e,1px))); }
 .sw-unter { margin: calc(10*var(--e,1px)) auto 0; max-width: 21em; font-size: calc(17*var(--e,1px)); line-height: 1.35; font-weight: var(--schrift-text-gewicht-stark);
   color: var(--start-text); text-shadow: var(--start-text-schatten), 0 0 calc(14*var(--e,1px)) color-mix(in srgb, var(--farbe-flaeche) 80%, transparent); }
-/* Handy: Blase links neben Ruprechts Kopf (über den Häusern, die Burg bleibt frei), Ruprecht steht hinter den Knöpfen */
+/* Handy: Blase links neben Hasels Kopf (über den Häusern, die Burg bleibt frei), Hasel steht hinter den Knöpfen */
 .sw-start .sw-buehne { --fig-h: clamp(calc(170*var(--e,1px)), 27vh, calc(260*var(--e,1px))); }
 .sw-figur--start { right: calc(4*var(--e,1px)); bottom: calc(160*var(--e,1px)); transform: scaleX(-1); }
-/* Handy und Tablet: kurze Blase über Ruprechts Kopf, höchstens zwei Zeilen; Burgfuß und Ruprecht bleiben frei */
+/* Handy und Tablet: kurze Blase über Hasels Kopf, höchstens zwei Zeilen; Burgfuß und Hasel bleiben frei */
 .sw-blase--start { left: auto; right: calc(8*var(--e,1px)); bottom: calc(calc(160*var(--e,1px)) + var(--fig-h) - calc(4*var(--e,1px))); width: min(calc(212*var(--e,1px)), calc(100vw - calc(24*var(--e,1px)))); font-size: calc(16*var(--e,1px)); padding: calc(10*var(--e,1px)) calc(12*var(--e,1px)); }
 .sw-blase--start::after { right: 34%; left: auto; top: auto; bottom: calc(-13*var(--e,1px)); transform: rotate(45deg); }
 .sw-blase-kurz { display: none; }
-/* Handy, Thema Burgberg (Bild v7: Burg kleiner und rechts): Blase links neben Ruprecht statt über seinem Kopf, damit der Hauptbau frei bleibt */
+/* Handy, Thema Burgberg (Bild v7: Burg kleiner und rechts): Blase links neben Hasel statt über ihrem Kopf, damit der Hauptbau frei bleibt */
 @media (max-width: 767px) {
   html:not([data-thema="thema2"]) .sw-blase--start { right: auto; left: calc(10*var(--e,1px)); bottom: calc(calc(160*var(--e,1px)) + var(--fig-h) * .36);
     width: min(calc(230*var(--e,1px)), calc(100vw - var(--fig-h) * .8 - calc(28*var(--e,1px)))); }
@@ -159,6 +165,7 @@ html[data-weiterspielen] .sw-start-unten > :is(.sw-los--neu, .wahl) { display: n
 .sw-code { margin-top: calc(18*var(--e,1px)); display: grid; gap: calc(8*var(--e,1px)); }
 .sw-code label, .sw-qr-form label { font-weight: var(--schrift-text-gewicht-stark); font-size: calc(18*var(--e,1px)); }
 .sw-code-hilfe { font-size: calc(16*var(--e,1px)); color: var(--farbe-tinte-leise); }
+.sw-probecode { justify-self: start; min-height: calc(44*var(--e,1px)); padding: calc(6*var(--e,1px)) 0; border: 0; background: none; color: inherit; font: inherit; font-size: calc(16*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .sw-code-zeile { display: flex; flex-wrap: wrap; gap: calc(10*var(--e,1px)); }
 .sw-code-zeile input { flex: 1 1 calc(180*var(--e,1px)); min-width: 0; min-height: calc(60*var(--e,1px)); padding: 0 calc(16*var(--e,1px)); border: calc(3*var(--e,1px)) solid var(--farbe-tinte); border-radius: calc(14*var(--e,1px));
   background: #fff; color: var(--farbe-tinte); font: 700 calc(24*var(--e,1px))/1 var(--schrift-text); letter-spacing: .08em; text-transform: uppercase; }
@@ -218,14 +225,9 @@ html[data-weiterspielen] .sw-start-unten > :is(.sw-los--neu, .wahl) { display: n
    Die Hauptaktion des Spiels liegt so im ersten Bildschirm, nichts liegt unter der Leiste. */
 .sw-station { --spiel-min: calc(340*var(--e,1px)); }
 .sw-station .sw-buehne { height: 100vh; height: 100svh; min-height: 0; background: var(--farbe-buehne); }
-/* Spieltisch statt Dunkelblau: die Station liegt auf
-   demselben Holztisch wie die Minispiele (spiele/minispiele.css .ms --spiel-tisch), je Thema eigener Ton */
-.sw-station { --spiel-tisch: #C99B63; --spiel-tisch-maser: rgba(92, 52, 18, .10); }
-[data-thema="thema2"] .sw-station { --spiel-tisch: #BBA587; --spiel-tisch-maser: rgba(60, 46, 30, .10); }
-.sw-station .sw-buehne { background:
-  radial-gradient(130% 100% at 50% 40%, transparent 50%, rgba(60, 30, 8, .26) 100%),
-  repeating-linear-gradient(176deg, var(--spiel-tisch-maser) 0 calc(2*var(--e,1px)), transparent calc(2*var(--e,1px)) calc(19*var(--e,1px)), var(--spiel-tisch-maser) calc(19*var(--e,1px)) calc(20*var(--e,1px)), transparent calc(20*var(--e,1px)) calc(47*var(--e,1px))),
-  var(--spiel-tisch); }
+/* Ruhiger Papierton, bis das Bild der Station geladen ist (kein
+   Holztisch mehr, jede Station füllt den Schirm mit ihrem eigenen Bild) */
+.sw-station .sw-buehne { background: color-mix(in oklab, var(--karte-kueste) 60%, var(--karte-land)); }
 .sw-station .sw-hud--station { position: relative; top: auto; left: auto; right: auto; flex: none; margin: calc(6*var(--e,1px)) calc(10*var(--e,1px)) 0; }
 .sw-hud--station .sw-titel { font-size: calc(18*var(--e,1px)); }
 .sw-station-main { position: relative; z-index: 10; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: calc(8*var(--e,1px));
@@ -402,7 +404,9 @@ body.sw-station[data-ort-offen] .sw-ortpruefung { margin: 0 calc(12*var(--e,1px)
   .sw-hud, .sw-geschosse, .sw-station .sw-vermerk, .sw-start .sw-vermerk, body.sw-karte .sw-vermerk { display: none !important; }
 }
 
-/* ---------- Bewegung: kurze Auftritte, nie über 300 ms, nie endlos; bei reduzierter Bewegung ruhig ---------- */
+/* ---------- Bewegung: kurze Auftritte, nie über 300 ms, nie endlos; bei reduzierter Bewegung ruhig. Einzige Ausnahme
+   ist das ruhige Leben in der gemalten Welt (.sw-leben, spielwelt-karte.css): es liegt hinter den Marken und geht mit „Weniger Bewegung“
+   aus ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-einst-bewegung="ruhig"]) .sw-figur { animation: sw-figur-auftritt 280ms cubic-bezier(.2, .9, .3, 1.2) both; }
   html:not([data-einst-bewegung="ruhig"]) .sw-blase { animation: sw-blase-auftritt 220ms ease-out 120ms both; }
@@ -627,9 +631,82 @@ body.sw-station[data-ort-offen] .sw-ortpruefung { margin: 0 calc(12*var(--e,1px)
   .sw-station .sw-aufgabe-titel .kicker { display: block; max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; }
 }
 @media (max-width: 380px) { .sw-station .sw-aufgabe-titel .kicker { letter-spacing: 0; font-size: calc(14*var(--e,1px)); } .sw-station .sw-aufgabe-kopf h1 { font-size: calc(20*var(--e,1px)); } }
+/* Handy: Stationsschild einzeilig „Station 1 von 3“; der Ort steht in Karte und Menü */
+@media (max-width: 767px) { .sw-station .sw-aufgabe-titel .sw-kicker-teil { display: none; } }
 /* „Wer ist dran?“ steht in der Station oben auf der Tafel; bei der Schätzfrage sagt die Zeile „Alle schätzen“ dasselbe */
 .sw-station .ms-seite > .ms-wer { align-self: flex-start; flex: none; min-height: calc(34*var(--e,1px)); font-size: calc(14*var(--e,1px)); padding: calc(3*var(--e,1px)) calc(12*var(--e,1px)) calc(3*var(--e,1px)) calc(9*var(--e,1px)); }
 .sw-station .ms--schaetzfrage .ms-seite > .ms-wer { display: none; }
 /* Startansicht ist Vollbild wie Karte und Station: kein Seitenfuß unter der Bühne; seine Links stehen in der Hilfe (Kopfleiste) */
 body.sw-start > .fuss { display: none; }
 @media (min-width: 768px) { html:has(> body.sw-start), body.sw-start { overflow: hidden; } }
+
+/* Los-Tafel (erste Minute, 20.12.2026): Figur wählen ist der erste Handgriff, davor kein Text; Ablauf und Hinweise hinter „So geht’s“ */
+/* Die Tafel ist so hoch wie ihr Inhalt, darunter bleibt die Welt zu sehen */
+[data-schritt="los"] .sw-los-tafel { bottom: auto; max-height: calc(100% - var(--kopf-u, calc(58*var(--e,1px))) - calc(12*var(--e,1px))); }
+@media (min-width: 1024px) { [data-schritt="los"] .sw-los-tafel { max-height: calc(100% - calc(130*var(--e,1px))); } }
+.sw-los-tafel .fg-kreis { margin-top: calc(12*var(--e,1px)); }
+.sw-los-tafel .sw-code { margin-top: calc(14*var(--e,1px)); }
+.sw-los-tafel .sw-wer { margin: calc(12*var(--e,1px)) 0 0; }
+.sw-so { margin-top: calc(10*var(--e,1px)); }
+.sw-so summary { display: inline-flex; align-items: center; min-height: calc(44*var(--e,1px)); cursor: pointer; font-size: calc(17*var(--e,1px)); font-weight: var(--schrift-text-gewicht-stark); text-decoration: underline; text-underline-offset: calc(4*var(--e,1px)); }
+.sw-so summary::-webkit-details-marker { display: none; }
+.sw-so summary:focus-visible { outline: calc(3*var(--e,1px)) solid var(--fokus); outline-offset: calc(3*var(--e,1px)); border-radius: calc(6*var(--e,1px)); }
+.sw-so .sw-code-hilfe { margin-top: calc(10*var(--e,1px)); }
+/* Handy quer: „Schulklasse, Familie“ neben der Überschrift, die Figuren stehen ohne Rollen im Bild, darunter schaut der Code heraus */
+@media (orientation: landscape) and (max-height: 500px) { .sw-los-tafel .sw-wer { position: absolute; right: 20px; top: 14px; margin: 0; } .sw-los-tafel .fg-kreis { margin-top: 2px; } .sw-los-tafel .fg-karte { padding-block: 6px; } .sw-los-tafel .fg-karte .fg-figur { height: 76px; } .sw-los-tafel .sw-code { margin-top: 8px; } }
+/* Niedrige Computer (1366 × 768): Hasel etwas kleiner, damit ihre Blase den Untertitel frei lässt; „Zur Karte“ steht ganz in der Tafel */
+@media (min-width: 1024px) and (max-height: 790px) {
+  .sw-start .sw-buehne { --fig-h: clamp(calc(260*var(--e,1px)), 42vh, calc(560*var(--e,1px))); }
+  [data-schritt="los"] .sw-los-tafel { top: calc(84*var(--e,1px)); max-height: calc(100% - calc(112*var(--e,1px))); padding-block: calc(16*var(--e,1px)); }
+  .sw-los-tafel .sw-wer, .sw-los-tafel .fg-kreis, .sw-los-tafel .sw-code { margin-top: calc(8*var(--e,1px)); }
+  .sw-los-tafel .fg-karte { padding-block: calc(6*var(--e,1px)); }
+  .sw-los-tafel .fg-karte .fg-figur { height: calc(84*var(--e,1px)); }
+}
+/* 320 px: „Schulklasse, Familie“ passt ganz in die Tafel */
+@media (max-width: 359px) { .sw-los-tafel .sw-wer .wahl button { padding-inline: calc(9*var(--e,1px)); gap: calc(5*var(--e,1px)); font-size: calc(16*var(--e,1px)); } }
+
+/* Ladezustand der Stationen: ab dem ersten Bild die unscharfe
+   erste Ansicht der Station (winzige Fassung inline, _quelle/spielwelt/vorschau.mjs) und ein ruhiger Hinweis; spielwelt/station.js
+   blendet die Schicht aus, sobald Spiel und Szenenbild da sind. Über der Bühne, unter Zurück und Menü; ohne Skript nicht sichtbar. */
+.sw-laden { position: absolute; inset: 0; z-index: 11; overflow: hidden; pointer-events: none; display: grid; place-items: center;
+  background: var(--farbe-buehne); transition: opacity 200ms ease-out; }
+.sw-laden[data-fertig] { opacity: 0; }
+.sw-laden-bild { position: absolute; inset: calc(-48*var(--e,1px)); background: var(--laden-quer) 50% 50% / cover no-repeat;
+  filter: blur(calc(16*var(--e,1px))); }
+@media (orientation: portrait) { .sw-laden-bild { background-image: var(--laden-hoch); } }
+@media (orientation: portrait) and (min-width: 700px) { .sw-laden-bild { background-image: var(--laden-tablet); } }
+.sw-laden-hinweis { position: relative; display: inline-flex; align-items: center; gap: calc(12*var(--e,1px)); margin: 0;
+  padding: calc(12*var(--e,1px)) calc(22*var(--e,1px)); border-radius: 999px; background: var(--tafel-flaeche); border: var(--tafel-rand);
+  box-shadow: var(--tafel-schatten); color: var(--farbe-tinte); font-weight: 700; font-size: calc(18*var(--e,1px)); line-height: 1.2; }
+.sw-laden-punkte { display: inline-flex; gap: calc(6*var(--e,1px)); }
+.sw-laden-punkte i { width: calc(9*var(--e,1px)); height: calc(9*var(--e,1px)); border-radius: 50%; background: var(--farbe-tinte);
+  animation: sw-laden-puls 1.2s ease-in-out infinite; }
+.sw-laden-punkte i:nth-child(2) { animation-delay: .2s; }
+.sw-laden-punkte i:nth-child(3) { animation-delay: .4s; }
+@keyframes sw-laden-puls { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sw-laden { transition: none; } .sw-laden-punkte i { animation: none; opacity: .7; } }
+@media (scripting: none) { .sw-laden { display: none; } }
+.sw-ortpruefung-bild { background: var(--farbe-buehne) 50% 55% / cover no-repeat; }
+
+/* Handprüfung WCAG 21.12.2026 B5 (1.4.10): unter 360 px darf der Stationsname umbrechen, statt links unter den Menüknopf zu laufen */
+@media (max-width: 359px) {
+  .sw-station .sw-aufgabe-kopf { flex: 1 1 auto; min-width: 0; }
+  /* „Station 1 von 5“ und der Name enden auf derselben Kante (Durchsicht 21.12.2026 Nr. 19) */
+  .sw-station .sw-aufgabe-titel { flex: 1 1 auto; align-items: stretch; }
+  .sw-station .sw-aufgabe-titel > * { text-align: right; }
+  .sw-station .sw-aufgabe h1, .sw-station .sw-aufgabe-kopf h1 { font-size: calc(18*var(--e,1px)); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+}
+/* B6 (1.4.10): unter 360 px steht Hasels Blase über der Wahl Schulklasse/Familie statt auf ihr */
+@media (max-width: 359px) {
+  html:not([data-thema="thema2"]) .sw-blase--start, .sw-blase--start { bottom: calc(var(--start-unten-h, calc(250*var(--e,1px))) + calc(70*var(--e,1px))); }
+}
+
+/* 1.4.12 (B-5, 21.12.2026): mit erhöhten Textabständen bricht der Schriftzug um statt rechts abgeschnitten zu werden */
+.sw-logo { overflow-wrap: anywhere; }
+/* Hasels Blase bei größeren Textabständen unter dem Titelblock (start.js, WCAG 1.4.12): ohne Spitze; wird die Bühne dafür höher, rollt die Seite */
+.sw-blase--start.sw-blase--eng::after { display: none; }
+html:has(> body.sw-start.sw-start--lang), body.sw-start.sw-start--lang { overflow: auto !important; }
+/* Größere Textabstände (WCAG 1.4.12, 21.12.2026): der Stationsname bricht um statt abgeschnitten zu werden; ohne Textabstände passt er in eine Zeile wie bisher */
+html body.sw-station .sw-aufgabe h1, html body.sw-station .sw-aufgabe-kopf h1 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+/* Handy: „Zur Karte“ prüft den Code selbst, ein zweiter Knopf davor verwirrte und schob „Zur Karte“ unter den Rand (Kindersicht 22.12.2026) */
+@media (max-width: 699px) { .sw-los-tafel .sw-code-knopf { display: none; } .sw-los-tafel .sw-los-knoepfe { margin-top: calc(8*var(--e,1px)); } }

@@ -1,0 +1,20 @@
+/* klasseSachsen · Bildbeitrag, Ergänzung zu stil/bildbeitrag.css: Zahl der Kinder bei der Abstimmung, Satz zum Schalter, Wechsel der Mitte */
+
+/* Zahl der Kinder unter dem Zähler: Stand links, Zahl rechts daneben */
+.bb-kinder { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(4*var(--e,1px)) calc(12*var(--e,1px)); margin: calc(8*var(--e,1px)) 0 0; }
+/* Zähler und Zahl der Kinder erst, wenn ein Fundstück angetippt ist */
+.bb-tafel:not(:has(.bb-kandidat--auf)) .bb-kinder { display: none; }
+.bb-tafel:has(.bb-kandidat--auf) .bb-kinder:not([hidden]) ~ .bb-tafel-fuss { margin-top: calc(8*var(--e,1px)); }
+.bb-tafel:has(.bb-kandidat--auf):has(.bb-kandidat:nth-child(2)) .bb-tafel-hilfe { display: none; }
+.bb-kinder[hidden] { display: none; }
+.bb-kinder-reihe { display: grid; grid-template-columns: calc(48*var(--e,1px)) minmax(calc(60*var(--e,1px)), auto) calc(48*var(--e,1px)); align-items: center; justify-items: center; gap: calc(4*var(--e,1px)); }
+.bb-kinder-wert { display: inline-flex; align-items: baseline; gap: calc(4*var(--e,1px)); font-size: calc(14*var(--e,1px)); font-weight: 700; white-space: nowrap; }
+.bb-kinder-stand { font-size: calc(14*var(--e,1px)); line-height: 1.2; color: var(--farbe-tinte-leise); white-space: nowrap; }
+
+/* Satz zur gewählten Seite des Fundstücks */
+.bb-wende-block > .bb-wende-satz { margin-top: calc(6*var(--e,1px)); font-size: calc(15*var(--e,1px)); line-height: 1.35; color: var(--farbe-tinte); }
+
+/* Neues Fundstück in der Mitte: die Zeile unter dem Bild meldet sich einmal, ohne Bewegung bei reduzierter Bewegung */
+.bb-minderheit-zeile--neu { outline: calc(3*var(--e,1px)) solid var(--hud-aktiv); outline-offset: calc(2*var(--e,1px)); }
+@media (prefers-reduced-motion: no-preference) { .bb-minderheit-zeile--neu { animation: bb-mitte-neu 280ms ease-out; } }
+@keyframes bb-mitte-neu { from { transform: scale(.97); } to { transform: none; } }

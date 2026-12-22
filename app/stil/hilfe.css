@@ -43,6 +43,11 @@ html[data-einst-sprache="einfach"] .hilfe-zeile[data-fassung="einfach"] { displa
 .hilfe-wege svg.i { width: calc(26*var(--e,1px)); height: calc(26*var(--e,1px)); flex: none; margin-top: calc(1*var(--e,1px)); }
 .hilfe-wege b { display: block; }
 .hilfe-wege a { word-break: break-word; }
+/* Fotos als Vorlage der Stationsbilder (Einsatz von KI): Name des Bildes, darunter Urheber mit Quelle und Lizenz */
+.hilfe-vorlagen { list-style: none; margin: calc(12*var(--e,1px)) 0; padding: 0; display: grid; gap: calc(10*var(--e,1px)) calc(24*var(--e,1px)); font-size: calc(16*var(--e,1px)); line-height: 1.45; }
+.hilfe-vorlagen b, .hilfe-vorlagen span:not(.sr) { display: block; }
+@media (min-width: 720px) { .hilfe-vorlagen { grid-template-columns: 1fr 1fr; } }
+.hilfe-adresse { color: var(--farbe-tinte-leise); overflow-wrap: anywhere; }
 .hilfe .verweise { margin-top: calc(22*var(--e,1px)); }
 .hilfe-verantwortlich { margin-top: calc(18*var(--e,1px)); }
 
@@ -67,3 +72,12 @@ html[data-einst-sprache="einfach"] .hilfe-zeile[data-fassung="einfach"] { displa
 .hilfe-home .hilfe-erfolg { margin: 0 0 calc(12*var(--e,1px)); }
 @media (min-width: 820px) { .hilfe-so .sw-schritte { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hilfe-home [hidden], .vw-speicher-home[hidden] { display: none !important; }
+.hilfe-fragen + .hilfe-mail { margin-top: calc(20*var(--e,1px)); } /* Abstand der E-Mail-Zeile zur letzten Karte (Erklärung zur Barrierefreiheit, 21.12.2026) */
+/* Handy: Vorlese-Knopf in der Titelzeile, der Text läuft über die ganze Kartenbreite */
+@media (max-width: 767px) {
+  .hilfe-frage { position: relative; }
+  .hilfe-frage h2:has(+ .hilfe-zeile) { display: flex; align-items: center; min-height: calc(48*var(--e,1px)); padding-right: calc(58*var(--e,1px)); }
+  .hilfe-zeile, html[data-einst-sprache="einfach"] .hilfe-zeile[data-fassung="einfach"] { display: block; }
+  .hilfe-frage .hilfe-zeile .sw-vorlesen { position: absolute; top: calc(16*var(--e,1px)); right: calc(14*var(--e,1px)); margin: 0; }
+}
+@media (max-width: 359px) { .hilfe-wege li { font-size: calc(17*var(--e,1px)); } } /* die Mailadresse passt bei 320 px in eine Zeile */

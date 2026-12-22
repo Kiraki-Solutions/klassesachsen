@@ -1,5 +1,5 @@
 /* klasseSachsen · Bildbeitrag: regelbasierte Item-Collage auf Canvas (Regelversion item-collage-1).
-   Ein Bauplan (Vorlage, Anordnung, Größe, Farbstimmung, Items je Feld) ergibt in jeder Größe dasselbe Bild.
+   Ein Bauplan (Vorlage, Anordnung, Größe, Farbstimmung, Items je Feld, eigene Lagen) ergibt in jeder Größe dasselbe Bild.
    Kein Text, kein Name im Bild. Genutzt von Editor (collage.js), Freigabe und Galerie (freigabe.js). */
 (function () {
   'use strict';
@@ -100,14 +100,56 @@
   }
 
   // --------------------------------------------------------------- Items
-  function itemZeichnen(c, S, bild, mx, my, mass, faktor) {
+  function itemZeichnen(c, S, bild, mx, my, mass, faktor, grad, hoch) {
     if (!bild || !bild.complete || !bild.naturalWidth) return;
-    var d = mass * faktor * S;
+    var d = mass * faktor * S * (hoch ? 1.05 : 1), tief = hoch ? 2.4 : 1; // hoch: gerade angefasst, etwas größer mit längerem Schatten
     c.save();
-    c.shadowColor = 'rgba(24,14,6,.38)'; c.shadowBlur = S * 0.014; c.shadowOffsetY = S * 0.007;
-    c.drawImage(bild, mx * S - d / 2, my * S - d / 2, d, d);
+    c.shadowColor = 'rgba(24,14,6,.38)'; c.shadowBlur = S * 0.014 * tief; c.shadowOffsetY = S * 0.007 * tief;
+    if (grad) { c.translate(mx * S, my * S); c.rotate(grad * Math.PI / 180); c.drawImage(bild, -d / 2, -d / 2, d, d); }
+    else c.drawImage(bild, mx * S - d / 2, my * S - d / 2, d, d);
     c.restore();
   }
+
+  // --------------------------------------------------------------- Eigene Lage eines Fundstücks (schieben, größer, kleiner, drehen)
+  // plan.lagen[feld] = { id, x, y, g, w, z }: Abstand vom Platz des Feldes (Anteil der Bildbreite), Größe, Winkel in Grad, Reihenfolge.
+  // Gilt nur für das Fundstück, das gerade im Feld liegt. Welches Fundstück ins Feld kommt, entscheidet weiter allein die Abstimmung;
+  // die Mitte (Platz zwei) hat immer ihren festen Platz und liegt obenauf. Ohne eigene Lagen ist das Bild dasselbe wie zuvor.
+  var KLEIN = 0.55, GROSS = 1.6, RAND = 0.012;
+  function zwischen(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function eigen(plan, f) { var l = plan.lagen && plan.lagen[f], e = plan.felder && plan.felder[f]; return l && e && l.id === e.id ? l : null; }
+  /** Mitte, Durchmesser, Größe und Winkel eines Fundstücks im Bild; mit eigener Lage immer ganz innerhalb des Bildes. */
+  function teil(plan, f, L) {
+    var p = (L || lage(plan.vorlage, plan.anordnung))[f], e = eigen(plan, f), g = e ? zwischen(e.g, KLEIN, GROSS) : 1, d = p.mass * faktor(plan) * g, h = d / 2 + RAND;
+    return e ? { x: zwischen(p.mx + e.x, h, 1 - h), y: zwischen(p.my + e.y, h, 1 - h), d: d, g: g, w: e.w || 0, eigen: true }
+      : { x: p.mx, y: p.my, d: d, g: 1, w: 0, eigen: false };
+  }
+  /** Setzt die Mitte eines Fundstücks mit eigener Lage; am Bildrand ist Schluss. */
+  function hin(plan, f, x, y, L) {
+    var p = (L || lage(plan.vorlage, plan.anordnung))[f], e = eigen(plan, f); e.x = x - p.mx; e.y = y - p.my;
+    var t = teil(plan, f, L); e.x = t.x - p.mx; e.y = t.y - p.my;
+  }
+  /** Jedes Fundstück bleibt zu sehen: Liegt das bewegte zu weit auf einem anderen oder auf der Mitte, rutscht es an die nächste freie Stelle.
+   *  Gesucht wird in Ringen um die gewünschte Stelle; ist nirgends ganz Platz, gilt die Stelle mit der kleinsten Überdeckung. */
+  function ausweichen(plan, f) {
+    var L = lage(plan.vorlage, plan.anordnung), m = L.minderheit, t = teil(plan, f, L), h = t.d / 2 + RAND, beste = null;
+    var nah = FELDER.filter(function (x) { return x !== f && belegt(plan, x); }).map(function (x) { var a = teil(plan, x, L); return { x: a.x, y: a.y, ab: Math.max(a.d, t.d) * 0.5 }; })
+      .concat({ x: m.mx, y: m.my, ab: (m.r || 0.115) + t.d * 0.22 });
+    for (var ring = 0; ring < 90 && !(beste && beste.eng === 0); ring++) {
+      for (var k = 0; k < (ring ? 24 : 1); k++) {
+        var w = k * Math.PI / 12, x = zwischen(t.x + Math.cos(w) * ring * 0.01, h, 1 - h), y = zwischen(t.y + Math.sin(w) * ring * 0.01, h, 1 - h);
+        var eng = nah.reduce(function (s, a) { return s + Math.max(0, a.ab - Math.hypot(x - a.x, y - a.y)); }, 0);
+        if (!beste || eng < beste.eng - 0.002) beste = { x: x, y: y, eng: eng, ring: ring };
+      }
+    }
+    if (!beste.ring) return false;
+    hin(plan, f, beste.x, beste.y, L); return true;
+  }
+  /** Fundstücke mit eigener Lage liegen wie Aufkleber obenauf, das zuletzt bewegte zuoberst. */
+  function bewegte(plan, ohne) {
+    return FELDER.filter(function (f) { return f !== ohne && eigen(plan, f); }).sort(function (a, b) { return plan.lagen[a].z - plan.lagen[b].z; });
+  }
+  function teilZeichnen(c, S, plan, f, bilder, hoch, L) { var t = teil(plan, f, L); itemZeichnen(c, S, feldBild(plan, f, bilder), t.x, t.y, t.d, 1, t.w, hoch); }
+  function imPlatz(plan, f, opt) { return !eigen(plan, f) && opt.ohne !== f; }
   function leerZeichnen(c, S, f, P) {
     c.save(); c.globalAlpha = 0.55; c.setLineDash([S * 0.012, S * 0.01]); c.lineWidth = S * 0.004; c.strokeStyle = P.linie;
     kreis(c, S, f.mx, f.my, (f.mass || 0.17) * 0.36); c.stroke(); c.restore();
@@ -146,21 +188,22 @@
       c.beginPath(); c.moveTo(z[0] * S, z[1] * S); c.lineTo(z[2] * S, z[3] * S); c.stroke();
     });
     c.restore();
-    FELDER.forEach(function (f) { var l = L[f]; var b = feldBild(plan, f, bilder); if (b) itemZeichnen(c, S, b, l.mx, l.my, l.mass, faktor(plan)); else if (opt.editor) leerZeichnen(c, S, l, P); });
+    FELDER.forEach(function (f) { var l = L[f]; var b = feldBild(plan, f, bilder); if (b) { if (imPlatz(plan, f, opt)) itemZeichnen(c, S, b, l.mx, l.my, l.mass, faktor(plan)); } else if (opt.editor) leerZeichnen(c, S, l, P); });
     // Rand: Tinte außen, Gold innen
     wappenPfad(c, S, 0.15, 0.85, 0.075, 0.58, 0.955); c.lineJoin = 'round';
     c.strokeStyle = P.linie; c.lineWidth = S * 0.02; c.stroke();
     wappenPfad(c, S, 0.163, 0.837, 0.088, 0.58, 0.94); c.strokeStyle = P.gold; c.lineWidth = S * 0.006; c.stroke();
-    // Herzschild
-    var h = L.minderheit;
+    if (!opt.mitteSpaeter) herzWappen(c, S, P, L.minderheit, bilder, plan, opt);
+    // Eckzier
+    c.fillStyle = P.gold;
+    [[0.06, 0.06], [0.94, 0.06], [0.06, 0.94], [0.94, 0.94]].forEach(function (e) { stern(c, S, e[0], e[1], 0.018, P.gold); });
+  }
+  function herzWappen(c, S, P, h, bilder, plan, opt) {
     c.save(); c.shadowColor = 'rgba(20,12,4,.4)'; c.shadowBlur = S * 0.02; c.shadowOffsetY = S * 0.008;
     wappenPfad(c, S, h.x0, h.x1, h.y0, 0.535, h.y1); c.fillStyle = P.herz; c.fill(); c.restore();
     wappenPfad(c, S, h.x0, h.x1, h.y0, 0.535, h.y1); glanz(c, S, 0.5, 0.49, 0.12, 0.22);
     minderheitInhalt(c, S, P, h, plan, bilder, opt);
     wappenPfad(c, S, h.x0, h.x1, h.y0, 0.535, h.y1); c.strokeStyle = P.gold; c.lineWidth = S * 0.01; c.stroke();
-    // Eckzier
-    c.fillStyle = P.gold;
-    [[0.06, 0.06], [0.94, 0.06], [0.06, 0.94], [0.94, 0.94]].forEach(function (e) { stern(c, S, e[0], e[1], 0.018, P.gold); });
   }
 
   function zeichneBurgfenster(c, S, P, L, bilder, plan, opt) {
@@ -182,13 +225,7 @@
     spitzbogen(c, S, 0.165, 0.835, 0.44, 0.375, 0.925); c.fillStyle = shade(P.linie, 0.05); c.fill();
     // Rosette
     var h = L.minderheit;
-    kreis(c, S, h.mx, h.my, h.r); c.fillStyle = P.herz; c.fill();
-    c.save(); kreis(c, S, h.mx, h.my, h.r); c.clip();
-    c.strokeStyle = P.linie; c.globalAlpha = 0.35; c.lineWidth = S * 0.004;
-    for (var k = 0; k < 12; k++) { var w = k * Math.PI / 6; c.beginPath(); c.moveTo(h.mx * S, h.my * S); c.lineTo((h.mx + Math.cos(w) * h.r) * S, (h.my + Math.sin(w) * h.r) * S); c.stroke(); }
-    c.globalAlpha = 1; kreis(c, S, h.mx, h.my, h.r); glanz(c, S, h.mx, h.my, h.r, 0.3); c.restore();
-    minderheitInhalt(c, S, P, h, plan, bilder, opt);
-    kreis(c, S, h.mx, h.my, h.r); c.strokeStyle = P.stein; c.lineWidth = S * 0.016; c.stroke();
+    if (!opt.mitteSpaeter) herzBurgfenster(c, S, P, h, bilder, plan, opt);
     for (var b = 0; b < 8; b++) { // Pässe um die Rosette
       var wb = b * Math.PI / 4; kreis(c, S, h.mx + Math.cos(wb) * (h.r + 0.026), h.my + Math.sin(wb) * (h.r + 0.026), 0.018);
       c.fillStyle = P[b % 2 ? 'a' : 'b']; c.fill(); c.strokeStyle = P.stein; c.lineWidth = S * 0.006; c.stroke();
@@ -209,13 +246,23 @@
       if (l.spitz) spitzbogen(c, S, l.x0, l.x1, l.y0 + 0.07, rad, l.y1); else { c.beginPath(); c.rect(l.x0 * S, l.y0 * S, (l.x1 - l.x0) * S, (l.y1 - l.y0) * S); }
       glanz(c, S, l.mx, l.my, 0.12, 0.32); c.restore();
       var bb = feldBild(plan, f, bilder);
-      if (bb) itemZeichnen(c, S, bb, l.mx, l.my, l.mass, faktor(plan)); else if (opt.editor) leerZeichnen(c, S, l, P);
+      if (bb) { if (imPlatz(plan, f, opt)) itemZeichnen(c, S, bb, l.mx, l.my, l.mass, faktor(plan)); } else if (opt.editor) leerZeichnen(c, S, l, P);
       if (l.spitz) spitzbogen(c, S, l.x0, l.x1, l.y0 + 0.07, rad, l.y1); else { c.beginPath(); c.rect(l.x0 * S, l.y0 * S, (l.x1 - l.x0) * S, (l.y1 - l.y0) * S); }
       c.strokeStyle = P.stein; c.lineWidth = S * 0.014; c.stroke();
     });
     // Sims
     c.fillStyle = shade(P.stein, -0.08); c.fillRect(0.1 * S, 0.93 * S, 0.8 * S, 0.035 * S);
     c.fillStyle = shade(P.stein, -0.3); c.fillRect(0.1 * S, 0.962 * S, 0.8 * S, 0.006 * S);
+  }
+
+  function herzBurgfenster(c, S, P, h, bilder, plan, opt) {
+    kreis(c, S, h.mx, h.my, h.r); c.fillStyle = P.herz; c.fill();
+    c.save(); kreis(c, S, h.mx, h.my, h.r); c.clip();
+    c.strokeStyle = P.linie; c.globalAlpha = 0.35; c.lineWidth = S * 0.004;
+    for (var k = 0; k < 12; k++) { var w = k * Math.PI / 6; c.beginPath(); c.moveTo(h.mx * S, h.my * S); c.lineTo((h.mx + Math.cos(w) * h.r) * S, (h.my + Math.sin(w) * h.r) * S); c.stroke(); }
+    c.globalAlpha = 1; kreis(c, S, h.mx, h.my, h.r); glanz(c, S, h.mx, h.my, h.r, 0.3); c.restore();
+    minderheitInhalt(c, S, P, h, plan, bilder, opt);
+    kreis(c, S, h.mx, h.my, h.r); c.strokeStyle = P.stein; c.lineWidth = S * 0.016; c.stroke();
   }
 
   function zeichneTeller(c, S, P, L, bilder, plan, opt) {
@@ -250,7 +297,7 @@
       kreis(c, S, l.mx, l.my, l.r); c.globalAlpha = (opt.editor && !belegt(plan, f)) ? 0.55 : 1; c.fillStyle = P[l.farbe]; c.fill(); c.restore();
       kreis(c, S, l.mx, l.my, l.r); glanz(c, S, l.mx, l.my, l.r, 0.22);
       var bb = feldBild(plan, f, bilder);
-      if (bb) itemZeichnen(c, S, bb, l.mx, l.my, l.mass, faktor(plan)); else if (opt.editor) leerZeichnen(c, S, l, P);
+      if (bb) { if (imPlatz(plan, f, opt)) itemZeichnen(c, S, bb, l.mx, l.my, l.mass, faktor(plan)); } else if (opt.editor) leerZeichnen(c, S, l, P);
       kreis(c, S, l.mx, l.my, l.r); c.strokeStyle = P.gold; c.lineWidth = S * 0.008; c.stroke();
       kreis(c, S, l.mx, l.my, l.r + 0.012); c.strokeStyle = P.deko; c.lineWidth = S * 0.003; c.stroke();
     });
@@ -259,7 +306,9 @@
       bluete(c, S, bx, by, 0.022, P.deko, P.gold);
     }
     // Spiegel
-    var h = L.minderheit;
+    if (!opt.mitteSpaeter) herzTeller(c, S, P, L.minderheit, bilder, plan, opt);
+  }
+  function herzTeller(c, S, P, h, bilder, plan, opt) {
     kreis(c, S, h.mx, h.my, h.r); c.fillStyle = P.herz; c.fill(); kreis(c, S, h.mx, h.my, h.r); glanz(c, S, h.mx, h.my, h.r, 0.25);
     minderheitInhalt(c, S, P, h, plan, bilder, opt);
     kreis(c, S, h.mx, h.my, h.r); c.strokeStyle = P.gold; c.lineWidth = S * 0.01; c.stroke();
@@ -298,7 +347,7 @@
     return it.bild;
   }
   function feldBild(plan, f, bilder) { var e = plan.felder && plan.felder[f]; return e && e.id ? bilder[bildSchluessel(e.id, e.seite)] : null; }
-  // Mitte: das Fundstück, das bei einer Abstimmung knapp verloren hat (die meisten Hände aller Unterlegenen;
+  // Mitte: das Fundstück auf Platz zwei (bei mehreren Abstimmungen das mit den meisten Händen aller Unterlegenen;
   // gleich viele Hände: kleinster Abstand zum Sieger, dann das erste Feld). Liefert auch Feld und Sieger dieser Abstimmung.
   function minderheit(plan) {
     var best = null;
@@ -334,14 +383,23 @@
     return Promise.all(s.map(bildLaden)).then(function (liste) { var o = {}; s.forEach(function (k, i) { if (liste[i]) o[k] = liste[i]; }); return o; });
   }
 
-  /** Zeichnet den Bauplan in einen 2D-Kontext der Größe S × S. opt.editor: leere Felder als Umriss. */
+  /** Mitte (Platz zwei) allein: liegt immer über den verschobenen Fundstücken. */
+  function mitteZeichnen(c, S, plan, bilder, opt) {
+    var P = STIMMUNG[plan.stimmung] || STIMMUNG.sandstein, h = lage(plan.vorlage, plan.anordnung).minderheit;
+    (plan.vorlage === 'burgfenster' ? herzBurgfenster : plan.vorlage === 'teller' ? herzTeller : herzWappen)(c, S, P, h, bilder, plan, opt || {});
+  }
+  /** Zeichnet den Bauplan in einen 2D-Kontext der Größe S × S. opt.editor: leere Felder als Umriss. opt.ohne: Feld, dessen Fundstück
+   *  gerade am Finger hängt; dann fehlen dieses Fundstück und die Mitte (collage-teile.js zeichnet beide je Bild darüber). */
   function zeichnen(c, S, plan, bilder, opt) {
-    opt = opt || {};
+    var lose = bewegte(plan, opt && opt.ohne);
+    opt = Object.assign({}, opt, { mitteSpaeter: lose.length > 0 || !!(opt && opt.ohne) });
     var P = STIMMUNG[plan.stimmung] || STIMMUNG.sandstein, L = lage(plan.vorlage, plan.anordnung);
     c.save(); c.clearRect(0, 0, S, S);
     if (plan.vorlage === 'burgfenster') zeichneBurgfenster(c, S, P, L, bilder, plan, opt);
     else if (plan.vorlage === 'teller') zeichneTeller(c, S, P, L, bilder, plan, opt);
     else zeichneWappen(c, S, P, L, bilder, plan, opt);
+    lose.forEach(function (f) { teilZeichnen(c, S, plan, f, bilder, false, L); });
+    if (opt.mitteSpaeter && !opt.ohne) mitteZeichnen(c, S, plan, bilder, opt);
     c.restore();
   }
 
@@ -356,6 +414,7 @@
     return plan;
   }
 
-  window.klasseSachsenCollage = { REGEL: REGEL, FELDER: FELDER, STIMMUNG: STIMMUNG, lage: lage, zeichnen: zeichnen,
+  window.klasseSachsenCollage = { REGEL: REGEL, FELDER: FELDER, STIMMUNG: STIMMUNG, lage: lage, zeichnen: zeichnen, KLEIN: KLEIN, GROSS: GROSS,
+    eigen: eigen, teil: teil, hin: hin, ausweichen: ausweichen, teilZeichnen: teilZeichnen, mitteZeichnen: mitteZeichnen,
     bilderLaden: bilderLaden, bildSchluessel: bildSchluessel, minderheit: minderheit, vollstaendig: vollstaendig, ausKurzform: ausKurzform };
 })();

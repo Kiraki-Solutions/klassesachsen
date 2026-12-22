@@ -34,7 +34,7 @@ function seiteBauen(datei, s) {
   let html = readFileSync(pfad, 'utf8');
   // frühere Einfügungen entfernen (idempotent)
   html = html.replace(/\n<script src="bildbeitrag\/einstellungen\.js"><\/script>/g, '')
-    .replace(/\n<link rel="stylesheet" href="(?:bildbeitrag\/einstellungen|stil\/bildbeitrag)\.css">/g, '')
+    .replace(/\n<link rel="stylesheet" href="(?:bildbeitrag\/(?:einstellungen|collage)|stil\/bildbeitrag)\.css">/g, '')
     .replace(/\n<script src="bildbeitrag\/[\w-]+\.js" defer><\/script>/g, '')
     .replace(/\n<script src="spielwelt\/spielstand\.js" defer><\/script>(?=\n<script src="bildbeitrag)/g, '')
     .replace(/<svg class="sr" id="bb-sprite"[\s\S]*?<\/svg>\n/, '')
@@ -44,8 +44,9 @@ function seiteBauen(datei, s) {
     `$1\n${s.demoZeile()}`, 'Demo-Schublade');
   html = ersetzeEinmal(html, /<script src="stil\/erscheinungsbild\.js"><\/script>/,
     '<script src="stil/erscheinungsbild.js"></script>\n<script src="bildbeitrag/einstellungen.js"></script>', 'Kopf');
-  const stile = '<link rel="stylesheet" href="bildbeitrag/einstellungen.css">\n<link rel="stylesheet" href="stil/bildbeitrag.css">';
-  const eigene = ['items', 'vorlesen', ...(datei === 'collage.html' || datei === 'freigabe.html' ? ['collage-zeichnen', 'antworten'] : []), s.skript]
+  const stile = '<link rel="stylesheet" href="bildbeitrag/einstellungen.css">\n<link rel="stylesheet" href="stil/bildbeitrag.css">'
+    + (datei === 'collage.html' ? '\n<link rel="stylesheet" href="bildbeitrag/collage.css">' : '');
+  const eigene = ['items', 'vorlesen', ...(datei === 'einstellungen.html' ? [] : ['collage-zeichnen']), ...(datei === 'collage.html' || datei === 'freigabe.html' ? ['antworten'] : []), ...(datei === 'collage.html' ? ['collage-ziehen', 'collage-teile'] : []), s.skript]
     .map((n) => `<script src="bildbeitrag/${n}.js" defer></script>`);
   const spielstand = html.includes('src="spielwelt/spielstand.js"') ? [] : ['<script src="spielwelt/spielstand.js" defer></script>'];
   const skripte = [...spielstand, ...eigene].join('\n');
@@ -73,8 +74,8 @@ function itemsSkript() {
   function spielstand() { return window.klasseSachsenSpielstand || null; }
   /** Fundstücke der Gruppe: [{ id, zeit, seite, selbst }] (selbst = in diesem Spiel gewonnen). */
   function gesammelt() {
-    var liste = D.beispiel.map(function (e) { return { id: e[0], zeit: e[1], seite: null, selbst: false }; });
-    var st = spielstand(), eigene = st ? st.items() : [];
+    var st = spielstand(), eigene = st ? st.items() : [], ohne = !!(st && st.neuBegonnen && st.neuBegonnen()); // „Ganz neu anfangen“: keine Beispielstücke
+    var liste = ohne ? [] : D.beispiel.map(function (e) { return { id: e[0], zeit: e[1], seite: null, selbst: false }; });
     eigene.forEach(function (e) {
       if (!item(e.id)) return;
       var da = liste.filter(function (x) { return x.id === e.id; })[0];

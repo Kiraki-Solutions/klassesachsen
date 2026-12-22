@@ -1,6 +1,6 @@
-/* klasseSachsen · Vorlesen: Knopf [data-vorlesen="<id>"] liest den Text des Elements vor. Eingesprochene Datei (data-audio) geht
-   vor; sonst die Stimme des Geräts, als solche beschriftet. Das gesprochene Wort leuchtet mit. Drei Tempi (etwa 100, 130 und
-   160 Wörter je Minute), Start auf „Normal“, gemerkt im Gerät. */
+/* klasseSachsen · Vorlesen: Knopf [data-vorlesen="<id>"] liest den Text des Elements vor. Zuerst eine Datei am Knopf (data-audio),
+   dann die vorab erzeugte Aufnahme zum Text (stil/vorlese-ton.js, KI-Stimme), sonst die Stimme des Geräts, als solche beschriftet.
+   Das gesprochene Wort leuchtet mit. Drei Tempi (Abspielrate 0,8, 1 und 1,2), Start auf „Normal“, gemerkt im Gerät. */
 (function () {
   'use strict';
   var TEMPO = { langsam: 0.8, normal: 1, schnell: 1.2 };
@@ -12,6 +12,7 @@
   if (!TEMPO[tempo]) tempo = 'normal';
   var aktiv = null;
   var audio = null;
+  var ton = null; // laufende Aufnahme aus stil/vorlese-ton.js
   var leiste = null;
   var lauf = 0; // Nummer der gültigen Äußerung; Rückrufe älterer Äußerungen zählen nicht
 
@@ -29,7 +30,7 @@
       return '<button type="button" data-tempo="' + t + '" aria-pressed="' + (t === tempo) + '">' + NAMEN[t] + '</button>';
     }).join('');
     leiste.innerHTML = '<span data-stimme>Stimme eures Geräts</span><span class="sw-tempo" role="group" aria-label="Tempo">' + knoepfe
-      + '</span><button type="button" data-stopp aria-label="Vorlesen stoppen">' + symbol('stopp') + 'Stopp</button>';
+      + '</span><button type="button" data-stopp aria-label="Stopp, Vorlesen beenden">' + symbol('stopp') + 'Stopp</button>';
     document.body.appendChild(leiste);
     leiste.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tempo]');
@@ -73,6 +74,7 @@
     if (speichern && E) E.setzen('vorlesetempo', tempo);
     if (leiste) leiste.querySelectorAll('[data-tempo]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tempo') === tempo ? 'true' : 'false'); });
     if (audio) { audio.playbackRate = TEMPO[tempo]; return; }
+    if (ton) { ton.tempo(tempo); return; }
     if (aktiv && synth) sprechen(aktiv.ziel, aktiv.pos || 0);
   }
 
@@ -80,6 +82,7 @@
     lauf += 1;
     if (synth) synth.cancel();
     if (audio) { audio.pause(); audio = null; }
+    if (ton) { ton.stopp(); ton = null; }
     if (aktiv) {
       aktiv.knopf.setAttribute('aria-pressed', 'false');
       aktiv.ziel.querySelectorAll('.ist-dran').forEach(function (s) { s.classList.remove('ist-dran'); });
@@ -97,13 +100,14 @@
     var datei = knopf.getAttribute('data-audio') || ziel.getAttribute('data-audio');
     var stimme = l.querySelector('[data-stimme]');
     if (datei) {
-      stimme.textContent = 'Eingesprochen';
+      stimme.textContent = 'Vorlese-Stimme';
       audio = new Audio(datei);
       audio.playbackRate = TEMPO[tempo];
       audio.addEventListener('ended', stoppen);
       audio.play().catch(function () { stoppen(); });
       return;
     }
+    if (aufnahme(knopf, ziel, stimme)) return;
     if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') {
       stimme.textContent = 'Vorlesen geht auf diesem Gerät nicht.';
       knopf.setAttribute('aria-pressed', 'false');
@@ -112,6 +116,29 @@
     }
     stimme.textContent = 'Stimme eures Geräts';
     sprechen(ziel, 0);
+  }
+
+  /* Vorab erzeugte Aufnahme zum Text (KI-Stimme); bricht sie ab (kein Netz, Datei fehlt), liest die Stimme des Geräts weiter */
+  function aufnahme(knopf, ziel, stimme) {
+    var T = window.klasseSachsenTon;
+    if (!T) return false;
+    var spannen = woerter(ziel);
+    var text = spannen.map(function (s) { return s.textContent; }).join(' ');
+    ton = T.spielen([{ text: text, spans: spannen }], {
+      tempo: tempo,
+      markiere: function (an) { spannen.forEach(function (s) { s.classList.toggle('ist-dran', s === an); }); },
+      ende: function () { ton = null; stoppen(); },
+      fehler: function () {
+        ton = null;
+        if (!aktiv || aktiv.knopf !== knopf) return;
+        if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') { stoppen(); return; }
+        stimme.textContent = 'Stimme eures Geräts';
+        sprechen(ziel, 0);
+      },
+    });
+    if (!ton) return false;
+    stimme.textContent = 'Vorlese-Stimme';
+    return true;
   }
 
   /* Liest den Text ab Zeichen „ab“ im gewählten Tempo; eine neue Äußerung macht alle älteren ungültig. */

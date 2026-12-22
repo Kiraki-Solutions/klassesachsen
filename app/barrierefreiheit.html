@@ -24,6 +24,11 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
+<script src="spielwelt/offline.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
@@ -40,12 +45,14 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -69,22 +76,28 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <div class="hilfe-kopf"><div class="hilfe-kopf-text"><p class="kicker">Hilfe</p>
 <h1 id="titel">Erklärung zur Barrierefreiheit</h1>
 <p class="satz">klasseSachsen soll für alle Kinder, Lehrkräfte und Familien gut nutzbar sein.</p></div>
-<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Ruprecht, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
+<img class="hilfe-figur" src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Hasel, das Eichhörnchen, hilft euch weiter" decoding="async"></div>
 <div class="hilfe-fragen">
 <section class="hilfe-frage" aria-labelledby="b-massstab-t"><h2 id="b-massstab-t">Woran wir uns halten</h2>
 <div class="hilfe-zeile"><p id="b-massstab">Maßstab sind die Richtlinien für barrierefreie Webinhalte WCAG 2.1 in der Stufe AA, so wie es die europäische Norm EN 301 549 verlangt.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-massstab" aria-label="Woran wir uns halten vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="b-da-t"><h2 id="b-da-t">Was es gibt</h2>
-<div class="hilfe-zeile"><p id="b-da">Die Texte der Spielansichten lassen sich vorlesen. Es gibt einfache Sprache, große Schrift, starken Kontrast, ein ruhiges Spieltempo und weniger Bewegung. Alles lässt sich auch mit der Tastatur bedienen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-da" aria-label="Was es gibt vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile"><p id="b-da">Die Texte der Spielansichten lassen sich vorlesen. Es gibt einfache Sprache, große Schrift, starken Kontrast, ein ruhiges Spieltempo und weniger Bewegung. Die Geräusche beim Tippen lassen sich ausschalten. Alles lässt sich auch mit der Tastatur bedienen.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-da" aria-label="Was es gibt vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="b-stand-t"><h2 id="b-stand-t">Stand der Prüfung</h2>
-<div class="hilfe-zeile"><p id="b-stand">Diese Erklärung hat den Stand vom 17. Dezember 2026. Wir prüfen die App selbst, mit Werkzeugen und von Hand. Vor dem Start prüft eine unabhängige Stelle. Ihr Ergebnis tragen wir hier ein, auch was dann noch nicht barrierefrei ist.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-stand" aria-label="Stand der Prüfung vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+<div class="hilfe-zeile"><p id="b-stand">Diese Erklärung hat den Stand vom 21. Dezember 2026. An diesem Tag haben wir die App selbst geprüft, von Hand und mit einem Prüfprogramm. Von Hand haben wir 31 Seiten und alle 55 Bildschirme des Rundgangs nur mit der Tastatur bedient, auch alle sieben Spielarten. Das Prüfprogramm hat alle 41 Seiten der App in drei Breiten geprüft: 320, 390 und 1440 Pixel, im Browser Chromium.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-stand" aria-label="Stand der Prüfung vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+</section>
+<section class="hilfe-frage" aria-labelledby="b-ergebnis-t"><h2 id="b-ergebnis-t">Ergebnis</h2>
+<div class="hilfe-zeile"><p id="b-ergebnis">klasseSachsen erfüllt alle geprüften Anforderungen der WCAG 2.1 in der Stufe AA. Was wir gefunden haben, haben wir behoben: Der Rahmen um das gewählte Element ist jetzt auf allen Seiten zu sehen, auch in der dunklen Kopfleiste. Das Suchbild geht ganz mit der Tastatur. Vorleseprogramme hören bei Knöpfen jetzt auch das Wort, das man sieht. Bildbeiträge in den Ansichten für Lehrkräfte und Redaktion lassen sich mit der Tastatur blättern. Bei größeren Abständen zwischen Zeilen, Wörtern und Buchstaben bricht der Text jetzt um und läuft nicht mehr übereinander. Hasels Sprechblase auf der Startseite rückt dann unter den Titel und verdeckt nichts mehr.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-ergebnis" aria-label="Ergebnis vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
+</section>
+<section class="hilfe-frage" aria-labelledby="b-offen-t"><h2 id="b-offen-t">Womit wir geprüft haben</h2>
+<div class="hilfe-zeile"><p id="b-offen">Geprüft haben wir in Chrome, Safari (WebKit) und Firefox und mit dem Vorleseprogramm NVDA. Am 21. Dezember 2026 haben wir außerdem die fünf wichtigsten Seiten mit dem Vorleseprogramm VoiceOver unter macOS in Safari geprüft, dazu Safari (WebKit) mit den Geräteprofilen von iPhone und iPad.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-offen" aria-label="Womit wir geprüft haben vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 <section class="hilfe-frage" aria-labelledby="b-melden-t"><h2 id="b-melden-t">Etwas ist schwer zu nutzen?</h2>
 <div class="hilfe-zeile"><p id="b-melden">Meldet es über das Formular in der Hilfe. Möchtet ihr eine Antwort, schreibt eine E-Mail.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="b-melden" aria-label="Etwas ist schwer zu nutzen? vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </section>
 </div>
-<p class="hilfe-leise">E-Mail: <a href="mailto:support@kirakisolutions.com">support@kirakisolutions.com</a></p>
+<p class="hilfe-leise hilfe-mail">E-Mail: <a href="mailto:support@kirakisolutions.com">support@kirakisolutions.com</a></p>
 <nav class="verweise" aria-label="Weitere Hilfe"><a class="neben" href="hilfe.html#melden-t">Zur Hilfe und zum Formular</a>
 <a class="neben" href="datenschutz.html">Datenschutz</a></nav>
 </section>
@@ -103,7 +116,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

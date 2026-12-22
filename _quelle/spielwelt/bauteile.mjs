@@ -42,12 +42,26 @@ const EMBLEME = {
 export const emblem = (id, klasse = 'sw-emblem') =>
   `<svg class="${klasse}" viewBox="0 0 120 100" aria-hidden="true" focusable="false">${EMBLEME[id]}</svg>`;
 
-/** Gebirge, Wälder und Felsen als Schmuck (Kartenpunkte), Nachbarn als leise Beschriftung */
+/** Gebirge, Wälder und Felsen als Schmuck (Kartenpunkte), Nachbarn als leise Beschriftung; vierter Wert: Ersatzlagen im selben Land,
+    wenn Hasel davorsteht (karte.js namenKlemmen) */
 const BERGE = [[360, 590], [420, 560], [480, 575], [545, 548], [610, 520], [668, 492], [300, 610]];
 const WAELDER = [[330, 120], [365, 135], [345, 150], [830, 250], [860, 265], [845, 230], [255, 470], [740, 470]];
+/* BAYERN weicht Hasel aus (spielwelt/karte.js namenKlemmen): Ersatzlagen zwischen ihrer Figur und der Grenze zu Tschechien
+   (Linie durch 100,681 und 129,794), vom alten Platz nach rechts und unten; nie über die Grenze */
+const BAYERN_LAGEN = [735, 750, 765, 780, 795, 805].flatMap((y) => [20, 32, 44, 50, 56, 62, 68, 74].filter((x) => x + 46 <= 100 + (y - 688) * 0.254 - 3).map((x) => [x, y]))
+  .sort((a, b) => Math.hypot(a[0] - 20, a[1] - 735) - Math.hypot(b[0] - 20, b[1] - 735)).map((p) => p.join(',')).join(' ');
 const NACHBARN = [
-  ['BRANDENBURG', 640, 60], ['SACHSEN-ANHALT', 150, 40], ['THÜRINGEN', 70, 420], ['TSCHECHIEN', 560, 740], ['POLEN', 1120, 250], ['BAYERN', 20, 735],
+  ['BRANDENBURG', 640, 60], ['SACHSEN-ANHALT', 150, 40], ['THÜRINGEN', 70, 420], ['TSCHECHIEN', 560, 740], ['POLEN', 1120, 250], ['BAYERN', 20, 735, BAYERN_LAGEN],
 ];
+
+/** Leben in der gemalten Welt (Karte, Burg): ein Wolkenschatten, Glitzern auf der Elbe, ein kleiner Vogelschwarm; mehr nie gleichzeitig.
+    Lagen im Inhaltsmaß der Ebene [x, y] auf gemaltem Wasser (am Bild gemessen). Bewegung und Ruhe-Schalter: stil/spielwelt-karte.css */
+const GLITZER = {
+  sachsen: [[365, 95], [425, 180], [453, 211], [537, 300], [617, 352]],
+  burg: [[294, 2026], [528, 1880], [1292, 1440], [2262, 1176], [4200, 2290]],
+};
+export const leben = (art) => `<div class="sw-leben sw-leben--${art}" aria-hidden="true"><span class="sw-wolkenschatten"></span>${GLITZER[art]
+  .map(([x, y], i) => `<i class="sw-glitzer" style="left:${x}px;top:${y}px;--nr:${i}"></i>`).join('')}<span class="sw-schwarm"><i></i><i></i><i></i></span></div>`;
 
 /* ausschnitt [x, y, b, h] in Kartenpunkten: Nahansicht eines Orts (Stationsbild), sonst ganze Karte */
 export function sachsenSvg(ausschnitt) {
@@ -58,7 +72,7 @@ export function sachsenSvg(ausschnitt) {
     const rechts = ['Görlitz', 'Dresden'].includes(n);
     return `<g class="k-stadt"><circle cx="${x}" cy="${y}" r="6"/><text x="${rechts ? x - 12 : x + 12}" y="${y + 11}"${rechts ? ' text-anchor="end"' : ''}>${n}</text></g>`;
   }).join('');
-  const nachbarn = NACHBARN.map(([n, x, y]) => `<text class="k-nachbar" x="${x}" y="${y}" text-anchor="middle">${n}</text>`).join('');
+  const nachbarn = NACHBARN.map(([n, x, y, lagen]) => `<text class="k-nachbar${lagen ? ' k-nachbar--eng' : ''}" x="${x}" y="${y}" text-anchor="middle"${lagen ? ` data-lagen="${lagen}"` : ''}>${n}</text>`).join('');
   const kopf = ausschnitt
     ? `<svg class="sw-sachsen sw-sachsen--nah" viewBox="${ausschnitt.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">`
     : `<svg class="sw-sachsen" viewBox="0 0 ${s.breite} ${s.hoehe}" width="${s.breite}" height="${Math.round(s.hoehe)}" aria-hidden="true" focusable="false">`;

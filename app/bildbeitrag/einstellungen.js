@@ -6,6 +6,7 @@
   var WERTE = {
     vorlesen: ['an', 'aus'], allesvorlesen: ['aus', 'an'], vorlesetempo: ['normal', 'langsam', 'schnell'], sprache: ['normal', 'einfach'],
     kontrast: ['normal', 'hoch'], schrift: ['normal', 'gross', 'sehr-gross'], tempo: ['normal', 'ruhig', 'flott'], bewegung: ['voll', 'ruhig'],
+    geraeusche: ['an', 'aus'],
   };
   // Vorlesen: Wörter je Minute; Spieltempo: Faktor auf Warte- und Bewegungszeiten im Spiel
   var WPM = { langsam: 100, normal: 130, schnell: 160 };
@@ -54,5 +55,27 @@
     if (!k) return;
     setzen('sprache', lesen().sprache === 'einfach' ? 'normal' : 'einfach');
     window.location.reload();
+  });
+
+  // Schalter „Geräusche“ (Ansicht Einstellungen): wirkt sofort, stil/klang.js hört auf „einstellungen-geaendert“
+  function geraeuscheZeigen() {
+    var an = lesen().geraeusche === 'an';
+    document.querySelectorAll('[data-geraeusche-schalter]').forEach(function (k) { k.checked = an; });
+  }
+  document.addEventListener('DOMContentLoaded', geraeuscheZeigen);
+  // Zurück aus dem Seitenspeicher des Browsers oder in einem anderen Tab geändert: der gespeicherte Stand gilt
+  function standNeu() {
+    var e = lesen();
+    ['geraeusche', 'bewegung'].forEach(function (k) { document.documentElement.setAttribute('data-einst-' + k, e[k]); });
+    geraeuscheZeigen();
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) standNeu(); });
+  window.addEventListener('storage', function (e) { if (e.key === SCHLUESSEL) standNeu(); });
+  document.addEventListener('change', function (e) {
+    var k = e.target && e.target.matches && e.target.matches('[data-geraeusche-schalter]') ? e.target : null;
+    if (!k) return;
+    var ok = setzen('geraeusche', k.checked ? 'an' : 'aus');
+    var g = document.querySelector('[data-gespeichert] span');
+    if (g) g.textContent = ok ? 'Gespeichert. Es gilt jetzt überall.' : 'Speichern geht gerade nicht. Es gilt, bis ihr die Seite schließt.';
   });
 })();

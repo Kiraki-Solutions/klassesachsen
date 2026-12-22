@@ -44,7 +44,7 @@ function gemalt(datei, { x, y, b, h, himmel, boden, horizont }) {
  * Schwarz, ohne Boden; oben eine Mauerkante. art „erde“: dahinter ein Schnitt durch die Erde (Erdbraun → fast Schwarz) in der
  * Breite des Schnittfensters, damit die gemalte Grube nicht durchscheint. Alles mit harten Kanten in der Malweise der Szene
  * (Kontur in Tinte). Gruppe mit Klasse sz-dunkelfeld: in der Auflösung blendet sie aus. Maße in Szene-Metern. */
-function schachtDeckel(id, { futterX, futterB, roehreX, roehreB, oben, unten, art, erde }) {
+function schachtDeckel(id, { futterX, futterB, roehreX, roehreB, oben, schachtOben = oben, unten, art, erde }) {
   const hoehe = unten - oben;
   const linie = { 'vector-effect': 'non-scaling-stroke' };
   const verlauf = (name, stopps) => s('linearGradient', { id: `${id}-${name}`, x1: 0, y1: 0, x2: 0, y2: 1 },
@@ -61,10 +61,10 @@ function schachtDeckel(id, { futterX, futterB, roehreX, roehreB, oben, unten, ar
     // Mauerkante: Fundament der Burg über dem Schnitt
     g.append(s('rect', { class: 'sz-mauerkante', x: erde.x, y: oben - 0.35, width: erde.b, height: 0.7, ...linie }));
   }
-  g.append(s('rect', { class: 'sz-futter', x: futterX, y: oben, width: futterB, height: hoehe, fill: `url(#${id}-futter)`, ...linie }));
-  g.append(s('rect', { class: 'sz-roehre', x: roehreX, y: oben, width: roehreB, height: hoehe, fill: `url(#${id}-roehre)`, ...linie }));
+  g.append(s('rect', { class: 'sz-futter', x: futterX, y: schachtOben, width: futterB, height: unten - schachtOben, fill: `url(#${id}-futter)`, ...linie }));
+  g.append(s('rect', { class: 'sz-roehre', x: roehreX, y: schachtOben, width: roehreB, height: unten - schachtOben, fill: `url(#${id}-roehre)`, ...linie }));
   // Rand oben am Schacht (Mauerkante des Schachts)
-  g.append(s('rect', { class: 'sz-mauerkante', x: futterX - 0.15, y: oben - 0.2, width: futterB + 0.3, height: 0.4, ...linie }));
+  g.append(s('rect', { class: 'sz-mauerkante', x: futterX - 0.15, y: schachtOben - 0.2, width: futterB + 0.3, height: 0.4, ...linie }));
   return g;
 }
 
@@ -96,6 +96,9 @@ export function szeneKamelie(id, max) {
     svg, seil, dunkel: haus, rahmen,
     seilZu: (y) => seil.setAttribute('y2', String(Math.min(B, y))),
     schachtX: 30.4, seilOben: 0, mitteX: 25, links: 8, rechts: 41, sichtLinks: 11.6, keyTop: -1.5, keyBottom: B + 2.5,
+    // Handy hochkant: so groß wie die Breite zulässt, unten auf
+    // der Tafel; der Himmel über dem Bild ist einfarbig wie dessen oberer Rand (schaetzfrage.js ordnen)
+    hochFuellen: true, himmelFrei: true,
     figur: { x: 12, y: B + 1.2, seite: 'links', hoehe: 3.6 }, // Team-Figur links neben dem Glashaus auf der Wiese
     lineal: { x0: 32.6, x1: 35.8 },
     marken: [
@@ -153,22 +156,27 @@ export function szeneSchacht(id, max) {
   svg.append(grundDefs(id));
   const { g, rahmen } = gemalt('grubenschacht.webp', { x: px(0), y: py(0), b: 4096 / m, h: 1738 / m, himmel: '#8ec5ee', boden: '#5f9de0', horizont: py(1560) });
   svg.append(g);
-  // Schnittfenster hervorheben; es reicht bis unter das Ende der Skala (50 m), damit sein Rand die Tiefe nicht verrät
-  svg.append(s('rect', { class: 'sz-schnittrahmen', x: px(1610), y: py(690), width: (1920 - 1610) / m, height: 50 + 3.5 - py(690), rx: 0.8, 'vector-effect': 'non-scaling-stroke' }));
-  // Beim Schätzen weder Grube noch Ende des Schnitts. Unter dem Fundament (Bildpunkt 1063 = 22,6 m) liegt im Schnittfenster gezeichnete Erde
-  // mit Mauerkante, der
+  // Kein Rahmen um das Schnittfenster; den Schnitt zeigen Erde, Mauerkante und Schacht selbst.
+  // Beim Schätzen weder Grube noch Ende des Schnitts. Unter dem Fundament (Bildpunkt 1063 = 22,6 m) liegt im Schnittfenster gezeichnete
+  // Erde mit Mauerkante, der
   // Schacht läuft in gleicher Breite wie gemalt (Bildpunkte 1750–1790, Röhre 1757–1783) ohne Boden bis ans Ende des Fensters (53,5 m,
   // unter dem Skalenende 50 m). Harte Kanten, kein Weichzeichner (steuernder Chat 17.12.2026: vorher „verschwommener schwarzer
   // Klecks“). In der Auflösung blendet alles aus, dann sieht man Grube und Boden bei 32 m.
   const fuss = py(1063);
-  const dunkel = schachtDeckel(id, { futterX: px(1750), futterB: 40 / m, roehreX: px(1757), roehreB: 26 / m, oben: fuss, unten: 53.5, art: 'erde',
+  // Schachtbreite 20.12.2026 (Gefäß nie größer als der Schacht): Röhre 3,2 m statt 1,8 m, von der Toilette bis unten gleich
+  // breit gezeichnet, damit der Eimer samt Rand hineinpasst. Mitte bleibt Bildpunkt 1770 = 38 m.
+  const dunkel = schachtDeckel(id, { futterX: 38 - 2.15, futterB: 4.3, roehreX: 38 - 1.6, roehreB: 3.2, oben: fuss, schachtOben: 0.6, unten: 53.5, art: 'erde',
     erde: { x: px(1610) + 0.15, b: (1920 - 1610) / m - 0.3 } });
   svg.append(dunkel);
   const seil = s('line', { class: 'sz-seil', x1: 38, y1: -0.6, x2: 38, y2: 0, 'vector-effect': 'non-scaling-stroke' });
   svg.append(seil);
   return {
     svg, seil, dunkel, rahmen,
-    schachtX: 38, schachtB: 2.1, seilOben: -0.6, seilLuecke: 0.8, mitteX: 37, links: 24, rechts: 52, keyTop: -3, keyBottom: max + 1,
+    schachtX: 38, schachtB: 3.2, seilOben: -0.6, seilLuecke: 0.8, mitteX: 37, links: 24, rechts: 52, keyTop: -3, keyBottom: max + 1,
+    // Computer: der Schacht steht
+    // in der Bildmitte und reicht von knapp unter den Rand bis über die Tafel; mehr Maßstab lässt die Höhe nicht zu, weil 0 bis 50 m
+    // beim Schätzen ganz sichtbar bleiben müssen. Der Ausschnitt beginnt unter den Dächern, Türme und Domspitzen liegen darüber.
+    quer: { keyTop: -1.2, obenFrei: true, mitteBild: true, eimerAnteil: 0.47 },
     lineal: { x0: 45.2, x1: 48.4 },
     marken: [
       { text: 'Toilette', x: 31.2, d: 3.6, seite: 'links', art: 'hinweis', wann: 'immer' },

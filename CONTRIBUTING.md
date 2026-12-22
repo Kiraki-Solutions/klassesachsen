@@ -23,7 +23,8 @@ Danke für Ihr Interesse an klasseSachsen. Beiträge sind willkommen: Fehlermeld
 
 ## Lizenz der Beiträge
 
-Mit dem Einreichen eines Beitrags stellen Sie ihn unter die Lizenz dieses Repositorys, die EUPL 1.2 (`LICENSE`).
+Mit dem Einreichen eines Beitrags stellen Sie ihn unter die EUPL 1.2 (`LICENSE`); bei Dateien, für
+die `REUSE.toml` eine andere Lizenz nennt, unter diese.
 
 ## Umgang miteinander
 

@@ -68,6 +68,9 @@ function kopf(titel) {
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
 </head>`;
 }
 
@@ -97,10 +100,12 @@ ${themenwahl('kopf', 'Erscheinungsbild wählen', false)}
    Erscheinungsbild (stellt im Produkt die SBG zentral ein). Ein Knopf je Bildschirm, nichts davon im Produktbild. */
 const demoKnopf = () =>
   `<details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo">${icon('schloss')}<span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury">${icon('schloss')}<span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html">${icon('schloss')}Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html">${icon('bild')}Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html">${icon('pfeil')}Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): ${VW_ORTE.map((o) => `${esc(o.kurz)} <code>${esc(o.code)}</code>`).join(' · ')}</p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>${esc(VW_CODES[0])}</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: ${BEISPIEL_GESPIELT.length} von ${STATIONEN.length} Fundstücken, offen: ${STATIONEN.filter((s) => !BEISPIEL_GESPIELT.some(([id]) => id === s.id)).map((s) => esc(s.name)).join(', ')}. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -118,7 +123,7 @@ const laPlatz = () =>
 
 /* Weg zur einfachen Sprache im ersten Bildschirm: schaltet die Einstellung „sprache“ (A21) um, die Seite lädt in der gewählten Fassung neu */
 const einfachKnopf = () =>
-  `<button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache">${icon('einfach')}<span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>`;
+  `<button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache">${icon('einfach')}<span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>`;
 
 const hilfeKnopf = () => `<a class="rund" href="hilfe.html" aria-label="Hilfe">${icon('hilfe')}</a>`;
 
@@ -129,7 +134,7 @@ function spielnav(aktiv) {
       + `${p.id === 'bildbeitrag' ? `<span class="finale-schloss" aria-hidden="true">${icon('schloss')}</span><span class="sr" data-finale-sr></span>` : ''}</a>`,
   ).join('\n');
   return `<nav class="spielnav" aria-label="Spielnavigation">
-<a class="zeichen" href="index.html" aria-label="Zum Start">k<b>S</b></a>
+<a class="zeichen" href="index.html" aria-label="kS – klasseSachsen, zum Start">k<b>S</b></a>
 ${punkte}
 </nav>`;
 }
@@ -137,7 +142,7 @@ ${punkte}
 function fuss() {
   const links = FUSS_NAV.map((l) =>
     l.extern
-      ? `<li><a href="${l.href}" target="_blank" rel="noopener">${esc(l.text)}<span class="sr"> (${esc(l.extern)}, öffnet in neuem Tab)</span></a></li>`
+      ? `<li><a href="${l.href}" target="_blank" rel="noopener">${esc(l.text)}<span class="sr">, ${esc(l.extern)}, öffnet in neuem Tab</span></a></li>`
       : `<li><a href="${l.href}">${esc(l.text)}</a></li>`,
   ).join('\n');
   return `<footer class="fuss">
@@ -179,7 +184,8 @@ ${knoepfe ? `<div class="knoepfe">${knoepfe}</div>` : ''}`;
     ? `<section class="tafel collage" aria-labelledby="titel"><div>${kern.replace('<h1>', '<h1 id="titel">')}</div>
 <div class="leinwand" role="img" aria-label="Leinwand der Klassencollage, quadratisch"></div></section>`
     : `<section class="tafel" aria-labelledby="titel">${kern.replace('<h1>', '<h1 id="titel">')}</section>`;
-  return `${kopf(`${s.titel} · klasseSachsen`)}
+  // Offline-Vorrat und „Bereit ohne Netz“ auch hier (H c, 20.12.2026); Start, Karte, Burg und Stationen laden offline.js über spielwelt/seiten.mjs
+  return `${kopf(`${s.titel} · klasseSachsen`).replace('</head>', '<script src="spielwelt/offline.js" defer></script>\n</head>')}
 <body class="buehne-seite${s.nav ? ' mit-leiste' : ''}">
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 ${sprite()}
@@ -203,7 +209,7 @@ ${fuss()}
 
 function arbeitKopf(bereich, start) {
   return `<header class="arbeit-kopf"><div class="innen">
-<a class="wortmarke" href="${start}"><span class="logo">klasse<b>Sachsen</b></span><span class="bereich">${esc(bereich)}</span></a>
+<a class="wortmarke" href="${start}"><span class="logo">klasse<b>Sachsen</b></span><span class="sr">, </span><span class="bereich">${esc(bereich)}</span></a>
 <div class="gruppe">${menueErscheinungsbild()}
 <a class="neben" href="index.html">${icon('spiel')}Zur Spielansicht</a></div>
 </div></header>`;
@@ -281,7 +287,8 @@ console.log(`${Object.keys(dateien).length} Ansichten geschrieben nach ${ZIEL}`)
 
 // Nachläufe der Teile C (Lehrkraft, Redaktion) und D (Sammlung, Bildbeitrag): füllen ihre Seiten im Gerüst (idempotent); ohne sie setzt
 // jeder Lauf diese Seiten auf das leere Gerüst zurück.
-// hilfe.mjs: Inhalt von Hilfe, KI, Datenschutz, Barrierefreiheit; robust.mjs zuletzt: noscript, Geräteprüfung, Offline-Kern in sw.js
-for (const teil of ['./verwaltung/bauen.mjs', './bildbeitrag/bauen.mjs', './hilfe.mjs', './robust.mjs']) {
+// hilfe.mjs: Inhalt von Hilfe, KI, Datenschutz, Barrierefreiheit; rundgang/bauen.mjs: willkommen.html und rundgang.html (Vorführung);
+// robust.mjs zuletzt: noscript, Geräteprüfung, Offline-Kern in sw.js
+for (const teil of ['./verwaltung/bauen.mjs', './bildbeitrag/bauen.mjs', './hilfe.mjs', './rundgang/bauen.mjs', './robust.mjs']) {
   if (existsSync(new URL(teil, import.meta.url))) await import(teil);
 }

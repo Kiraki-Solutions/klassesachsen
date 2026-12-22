@@ -1,9 +1,9 @@
 """klasseSachsen · Gruppenfigur und Ausrüstung erzeugen (einmal, Ergebnis in app/bild/figur/).
 
-Gruppenfigur: junges Eichhörnchen im Stil von Ruprecht (Ruprecht bleibt Erzähler), frontal, ohne Zubehör.
+Gruppenfigur: junges Eichhörnchen im Stil von Hasel (Hasel bleibt Erzählerin), frontal, ohne Zubehör.
 Ausrüstung: je Ausstellungsfeld ein Teil (Kopf, Hals, Brust, Hand links, Hand rechts, Rücken), einzeln freigestellt;
 die Lage an der Figur setzt app/stil/figur.css ([data-platz]).
-Ablauf je Bild: fal.ai Nano Banana Pro (Bearbeitung, Ruprecht als Stilvorlage) -> BiRefNet -> WebP mit Transparenz.
+Ablauf je Bild: fal.ai Nano Banana Pro (Bearbeitung, Hasel (ruprecht.webp) als Stilvorlage) -> BiRefNet -> WebP mit Transparenz.
 Rohbilder und Kosten im Ordner KS_ROH (nicht im Repo). Aufruf: python -I _quelle/spielwelt/figur_bilder.py [name ...]
 """
 import base64

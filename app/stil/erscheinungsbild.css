@@ -106,7 +106,7 @@
   --fokus-hof: #F7D117;
 
   /* Bildsatz: 3D-Modell Burgberg Meißen aus Geodaten Sachsen (© GeoSN, dl-de/by-2-0), gerendert mit Blender.
-     Figur Ruprecht: KI-Bild (Kennzeichnung maschinenlesbar in der Datei, Seite „Einsatz von KI“). */
+     Figur Hasel: KI-Bild (Kennzeichnung maschinenlesbar in der Datei, Seite „Einsatz von KI“). */
   --bild-start-quer: url("../bild/3d/start-quer-v7.webp");
   --bild-start-hoch: url("../bild/3d/start-hoch-v7.webp");
   --bild-karte-quer: url("../bild/3d/karte-ganz-v6.webp");
@@ -125,7 +125,7 @@
   --bild-figur: url("../bild/3d/ruprecht.webp");
   --bild-start-lage: 38% 60%;
   --bild-start-lage-hoch: 50% 50%;
-  /* Startbild Handy (Bild v7): so groß und so tief, dass Ruprechts Füße (calc(160*var(--e,1px)) über dem Rand) auf der Wiese stehen
+  /* Startbild Handy (Bild v7): so groß und so tief, dass Hasels Füße (calc(160*var(--e,1px)) über dem Rand) auf der Wiese stehen
      (Wiese bei 65–70 % der Bildhöhe, Elbe ab 71 %), nicht in der Elbe */
   --bild-start-welt-groesse-hoch: auto max(130svh, 282vw);
   --bild-start-welt-lage-hoch: center bottom calc(calc(160*var(--e,1px)) - .325 * max(130svh, 282vw));
@@ -279,3 +279,18 @@
 @media (min-width: 768px) { .wartung-band { margin: calc(12*var(--e,1px)) calc(28*var(--e,1px)) 0 calc(var(--schiene-b, calc(104*var(--e,1px))) + calc(28*var(--e,1px))); } }
 @media (forced-colors: active) { .wartung-band { border-color: CanvasText; } }
 @media print { .wartung-band { display: none; } }
+
+/* LQIP-ANFANG: winzige Fassungen der großen Szenenbilder, liegen unter dem großen Bild, bis es geladen ist;
+   erzeugt von _quelle/spielwelt/vorschau.py, nicht von Hand ändern */
+:root {
+  --lqip-start-quer: url("data:image/webp;base64,UklGRj4BAABXRUJQVlA4IDIBAADQBgCdASooABkAPs1ao0ynpaMiNVgMAPAZiWwAnTL2fCqqgGmKAoUDv0ZLyhMn9H8I6uhpInm3LZXFxV3jHNwA/rE+0w4bgbu+jpDuDhL1DFOt1FdiSiBp6xrTQFIYGdpyIiIUHgcvyQ+3qBHF4fKnANdrRKAP0vgyvBtH4+ZO9QtLoIXDxs5hmBCmmW1eLRsngTGkfE8Z9rlnatZ2oWFSQvsB3FZc32cCMugBVVDxWu7AOWLRSoviQRM9pZlIkTOq241gRxbzUFf4TQHxIdDEk4+JcltcZwc+mzJY4h9c9XR+N6xThpJFCtgSCrDRDl8mHAvugD8IsC7h6j3QNqn5GQOMETrS4JriYj8QUhfwc/wUkiXhN5onRVWGMqMjqCYXLe01TGbuWQni+/hHmpCmAAA=");
+  --lqip-start-hoch: url("data:image/webp;base64,UklGRoYCAABXRUJQVlA4IHoCAABwDgCdASooAFcAPt1aqE4opKOiKrgNURAbiWQAwgWN2dWsPwOY3+x3I/VXt6OfhPDWaLNlSDEA289vpbk1EOu9+SLOLe/FP20jMSfcRUVXbskQikIWEXOxB/yS9BYSdINFfiGOFrar2sq0PD8CsiG98mz7J5QPeFkNAjQAAPxaSo7sT2gXQ3C+nLmSHEC+vzAPukmEpFM7t8RYnP9qMjKfPic0ZRbTclxZK9vnYfsCmWtikJEVZBVJ3kwZCtYrso3AZNOUHCUNQuQ4ktWGeZeWtFqihXSJUktLe0UtFZFrlVkkaG4pbAaZJFyBDjz0xcOIsWdz6/5kwQhIzhepvPLekJVCn56BnSKGII23Ihbo0JFSv+PrEblSkyR8x884EsxgRQfdxe4jOM95dFAOGWctBkrydO4ZR/2uwIZkHPFiG1iZntEUUiSEJvzr3eKQtitzUU4kSUUn8Mn8dq1tGXNoNhZ7i9xKonCUtebg5uJ9BvagQ3+gs/Z2pVMYp1Sn5M7TIWVdfj+Pb+GEn7oqDZSM1pxDlOfT4NWVNWQ/hPcUEPkfzYzEPmQVr4181HO9e12Y35rALwu3v9e0AtmVsuga0IYHVSTvIb0NE0ypzrqSEtJ0npAfBhBKxpDIEHHF4zhBwvq5iMdI1BKT+qGrO7UxUiiWiEK+Cp/ZlkqwR7cUNEq4nHb3tAX+sqRrrX6syV+SrI6HG4u0F2wAhJZYgPJH2qzMUWtJerm5m2O2Ye3D4sj/2KBowR0Eg+uXMTYMOjSg7VmYDN+2snqjR3QfEr1km6a/GMtFEgARjLeURddv2Fy9XhNX2siuAki8G/y/uj7/dFX2HKLRAAAA");
+  --lqip-karte-ganz: url("data:image/webp;base64,UklGRsYBAABXRUJQVlA4ILoBAADwCgCdASooACsAPt1co0yopSMiLjgOYRAbiWwAnTKEf4DiMLV5LQm8//ZQZEqEJg8yTTQJkDWZObxS00l6Nl0bLcf3h/JR4r1xEDyMRMOwM0qk9Hmt/qTjrtn0VSgSMAAA/uI9rvIWWKhbkJrb6lOLinUocjBFVDsfVQhqc6CjJza41PBFf91HID2EtuuZrLAFpiCZtVqWcwgkASji43MUcvtXUrH7WbPPO1qKznzRG3dWnqg5EKPCqV4E1pFLyI3x+9WVxSAxWpITMupocHo6WGgrsRFjMoZGI7DUnrhbZtbFy0aF0V3/woqp7e/2LTwOeYkDdbs8eFWeNzjT5VdfJRYjWtpTg7n8I8sLrn83AtoNm8+45GWS43DMHdxND+B0aYOmp7Cvu12x/Vof1c7i+KW4y/EJeaqwHFxm8LKCaGsFYF8hYwiWPgry+J5c9IUMVyykEQfXDXMdt3mHRwMURCgNY7g/ke4h9j87o9Q6ivMwkztFVz4Sk0PvHYoHVFpjDwnrP0nCvQ7B85GzVtwcTewUJ6jgi5ck6JGUp/W14p1A+n4mmqZRn8meZxhrcD7cUIZBqMoYQAAA");
+  --lqip-sachsen: url("data:image/webp;base64,UklGRvQAAABXRUJQVlA4IOgAAACQBgCdASooAB4APt1eqU0opSQiMBVaqRAbiUAW92a7ShkNwToZ2ChHk2f9QhZGXFefcuJ0IduJYVGq3XUcAP7wdQc+gvc7b83J5xt14Vr6x/GTMpl1AWHJHXw73LRWSillOkKWaEvkEbleR3BgyXT3wA1MZG32IrmBKkvDlv9xYQfKhSiuL2a5UG7U7tEj+qHtySh4AGCJQq/b80yZK4xbzZZLg2VszGGXmDq2yGjwSIS+j813tednfx+FWpzD9Xqk6gIijBJwiW/3NDfJqaf/n0BQTsr8J+W4Ny+ygOl6LMEnEA4gckAA");
+}
+[data-thema="thema2"] {
+  --lqip-start-quer: url("data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAABwBgCdASooABkAPsVSoEynpSMiNUwA8BiJYwC7OUFXwUVA8j6Sz2EWI8ONOCJ9OylWjWD+iPJaiSKWAAAA/tL7pGenZd6MbLjjVhuDhsUxi2HzidD4YrRdMFZVziVElhx1/liiPxPZwTijVG2tn3Jvc0nO48YyINamVHdquLH+sRN++/U2z9Xk7L1Xm7rRR8RmbNUlde1W5Ru1bSScKxjFBpmTA+Z2lQOl7eQ8taj72ltapeOyCOkRao/dGyVMJdzua4g1PHMolU2gNp2l+R6oduSSeloCgy5xicl2VnKgAA==");
+  --lqip-start-hoch: url("data:image/webp;base64,UklGRuABAABXRUJQVlA4INQBAADwCQCdASooAFcAPt1epk4opKMiLHkroRAbiWMcNA5kbibNa4GWtVaQXsyUahIPppOTOv8h/5+pHQRvAm6FHKOsEKNBjPQtXXpytLH1DLvoyY3gWsd1uw6YAP7u8Rkduy87VryuXYYRIXvGyruqgucmlT5YkTy8IQ/Vkf58wNvs0vpWLXhdi8egfREeu9HjI8/PA0Q957FmScE+iAQxPjj1HnpEmjfZS+rUlZJ6I0Mc1vf2MTDbAWF7NLkPnBkjq2HuuDxdxFT98BewEtDTB+jKT/+w4oqMPsCXm1JG97ETwK56FAEpkyUIqt43OGyYMgXVKeY9587+1bQaTOhGRV8+MpmSrRNn0/3CRlQiR2lFKK1ILImuj5QOo7Fspj0oziV2CkLhIrmufVGY30fNvHMBThcBduJipR2n0h6sIN+lMtjW8+VhiqDPacrkNb9x/w5FT14Z4DY6m7ibqN8TuCO7AC80t+1PWgmYfJhagi2k3Qw37DGGuZDk/D7jfUH0/TdjS/C79A+CYqLRN+B4SGDs8KsSmxhTf/zwCW7PVZR5LOujMC9rvWLtDZBcjN2CQLvCt1qcvaeuUmlYKme+RGLhChfUMsHjOFN2+m1qfHvdQOZAAAA=");
+  --lqip-karte-ganz: url("data:image/webp;base64,UklGRtgBAABXRUJQVlA4IMwBAABwCgCdASooACsAPt1mrFCopSQipykhEBuJYwC/5CwHhGAd0iaCrtb57QUK65/ndDP3a1cjz7xekSermahLDVfguPe1/a5NMrS4rHgndkcRMUOW2igsIb4Bn1OyAAD+9iXOrIX4cQHknsBMRSQZvHm7/yeBqTpMcr+a47PgFjrnjXa/WYCdlrVsaUrfTkGVKbZCAsyIfMtNtBCFt3pm7qhCrKUXOVbTpC3KZl/+PvgH7XYG6EzYeqssnZQ/xfHzHlFSuYEhGuZvB/MlH+xKeXX3vl2EZZl1EYlmPBW8AjOTu30pa+6CLNdwKFFu8LRw68moz3FcksplCR5qGi9pFA5HwGCyt0L/nDLmvqQpA6f5JBfxWLzsxRO+5vm7+XZhtxCn2AuU9WipLaoex57mEGOHJv27doHRWbZCc+RbqhFgrjdRYiV08qFX5ZOM/xthOsJoF4L3qQyZ6UcoR+SAyjqe+Jl+VjAoeP24kkBnzGfegSlfzzn0PKFg0z2isXI8wQHv3o1BoYq+eJtG7QwgkfXrzNyAeQn6KHR2rj/hpUJk64hRU6O2F1MzaViAGuV0GLp/MwdjZnqWpxBPyWnxIOPDAM/eEXFNnFpAkyAA");
+}
+/* LQIP-ENDE */

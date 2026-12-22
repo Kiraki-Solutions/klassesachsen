@@ -30,15 +30,10 @@
     if (kicker) kicker.textContent = art === 'familie' ? 'Familie' : 'Schulklasse';
     if (form) form.hidden = art === 'familie';
     if (familie) familie.hidden = art !== 'familie';
-    weiterFrei(art === 'familie' || codeGeprueft);
   }
-  /* „Zur Karte“ erst nach „Code prüfen“ (Schulklasse); Familien brauchen keinen Code */
+  /* „Zur Karte“ prüft den eingetippten Code selbst (Probespiel 21.12.2026: gültiger Code, trotzdem „Prüft zuerst euren Code“);
+     Familien brauchen keinen Code */
   var codeGeprueft = false;
-  function weiterFrei(an) {
-    var k = document.querySelector('[data-los-weiter]');
-    if (!k) return;
-    if (an) k.removeAttribute('aria-disabled'); else k.setAttribute('aria-disabled', 'true');
-  }
   document.querySelectorAll('[data-art]').forEach(function (b) {
     b.addEventListener('click', function () { wahl(b.getAttribute('data-art')); });
   });
@@ -82,6 +77,7 @@
       var neu = ordnen(feld.value);
       if (neu !== feld.value && ende) feld.value = neu;
       meldung.textContent = '';
+      codeGeprueft = false;
       meldung.removeAttribute('data-art');
       feld.removeAttribute('aria-invalid');
     });
@@ -90,33 +86,41 @@
     window.setTimeout(function () { window.location.href = ziel; }, 900);
   }
   if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var code = ordnen(feld.value);
+    form.addEventListener('submit', function (e) { e.preventDefault(); codePruefen(); });
+    /* Probecode mit einem Tipp: niemand muss ihn abschreiben (Kindersicht 22.12.2026) */
+    var probe = form.querySelector('[data-probecode]');
+    if (probe) probe.addEventListener('click', function () { feld.value = probe.getAttribute('data-probecode'); codePruefen(); });
+  }
+  function codePruefen() {
+    var code = ordnen(feld.value);
+    feld.value = code;
+    if (!MUSTER.test(code)) {
+      meldung.setAttribute('data-art', 'fehler');
+      feld.setAttribute('aria-invalid', 'true');
+      meldung.textContent = code ? 'Der Code hat 8 Zeichen. Er steht auf eurer Gruppenkarte.'
+        : 'Tippt den Code von eurer Lehrkraft ein.';
+      feld.focus();
+      return;
+    }
+    /* Acht Ziffern sind der Zugangscode der Website aus dem Angebot (Gruppencodes haben immer Buchstaben): wer ihn hier eintippt,
+       ist schon durch den Zugang und kommt als Probegruppe hinein */
+    if (CODES.length && /^\d{4}-\d{4}$/.test(code)) {
+      code = CODES[0];
       feld.value = code;
-      if (!MUSTER.test(code)) {
-        meldung.setAttribute('data-art', 'fehler');
-        feld.setAttribute('aria-invalid', 'true');
-        meldung.textContent = code ? 'Der Code hat 8 Zeichen. Er steht auf eurer Gruppenkarte.'
-          : 'Tippt den Code von eurer Lehrkraft ein.';
-        feld.focus();
-        return;
-      }
-      if (CODES.length && CODES.indexOf(code) < 0) {
-        meldung.setAttribute('data-art', 'fehler');
-        feld.setAttribute('aria-invalid', 'true');
-        meldung.textContent = 'Diesen Code gibt es nicht. Schaut noch mal genau auf eure Gruppenkarte.';
-        feld.focus();
-        return;
-      }
-      feld.removeAttribute('aria-invalid');
-      var gruppe = stand ? stand.gruppeSetzen('schulklasse', code) : null;
-      codeGeprueft = true;
-      weiterFrei(true);
-      meldung.setAttribute('data-art', 'gut');
-      meldung.textContent = 'Geschafft! Ihr seid die Gruppe ' + (gruppe && gruppe.name ? gruppe.name : code) + '.';
-      weiter(form.getAttribute('action'));
-    });
+    }
+    if (CODES.length && CODES.indexOf(code) < 0) {
+      meldung.setAttribute('data-art', 'fehler');
+      feld.setAttribute('aria-invalid', 'true');
+      meldung.textContent = 'Diesen Code gibt es nicht. Schaut noch mal genau auf eure Gruppenkarte.';
+      feld.focus();
+      return;
+    }
+    feld.removeAttribute('aria-invalid');
+    var gruppe = stand ? stand.gruppeSetzen('schulklasse', code) : null;
+    codeGeprueft = true;
+    meldung.setAttribute('data-art', 'gut');
+    meldung.textContent = 'Geschafft! Ihr seid die Gruppe ' + (gruppe && gruppe.name ? gruppe.name : code) + '.';
+    weiter(form.getAttribute('action'));
   }
   /* Teamname der Familie: das Feld ist mit einem zufälligen
      Vorschlag aus der Wortliste vorbelegt, „Anderer Vorschlag“ tauscht ihn, ein eigener Name wird geprüft (Länge, Zeichen, keine echten
@@ -158,12 +162,7 @@
   }
   document.querySelectorAll('[data-ohne-code], [data-los-weiter]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (a.getAttribute('aria-disabled') === 'true') {
-        e.preventDefault();
-        if (meldung) { meldung.setAttribute('data-art', 'fehler'); meldung.textContent = 'Prüft zuerst euren Code. Dann geht es zur Karte.'; }
-        if (feld) feld.focus();
-        return;
-      }
+      if (art === 'schulklasse' && form && !codeGeprueft) { e.preventDefault(); codePruefen(); return; }
       if (!stand) return;
       if (art === 'familie' && eigen) {
         var eigenerName = eigen.value.replace(/\s+/g, ' ').trim();
@@ -176,9 +175,81 @@
     });
   });
 
+  /* Figur für die Los-Tafel schon jetzt holen, damit sie beim ersten Tippen sofort dasteht */
+  window.addEventListener('load', function () { new Image().src = 'bild/figur/grund.webp'; });
+
+  /* „So geht’s“ steht am Ende der Tafel: beim Öffnen rollt der Ablauf ins Bild, sonst sähe man am Handy nicht, dass etwas aufging */
+  var so = document.querySelector('.sw-so');
+  if (so) so.addEventListener('toggle', function () { if (so.open) so.closest('.sw-los-tafel').scrollTop = so.offsetTop - 12; });
+
   var p = new URLSearchParams(window.location.search);
   if (p.get('art') === 'familie' || (weiterspielen && gruppeJetzt && gruppeJetzt.art === 'familie')) wahl('familie'); else wahl('schulklasse');
   if (p.get('schritt') === 'los' || p.get('code')) schritt('los', false);
   /* QR-Code der Gruppenkarte: index.html?code=… trägt den Code schon ein */
   if (p.get('code') && feld) feld.value = ordnen(p.get('code'));
+})();
+
+/* Hasels Blase und größere Textabstände (WCAG 1.4.12, 21.12.2026): Die Blase steht unten an Hasel und wächst nach oben. Stellt
+   jemand Zeilen-, Buchstaben- oder Wortabstand größer, würde sie Untertitel und Schriftzug überdecken. Dann rückt sie unter den
+   Titelblock; reicht der Platz bis zu den Knöpfen nicht, wird die Bühne so hoch wie nötig und die Seite rollt.
+   Bei normalen Abständen ändert sich nichts. */
+(function () {
+  'use strict';
+  var blase = document.querySelector('.sw-blase--start');
+  var titel = document.querySelector('.sw-titelblock');
+  if (!blase || !titel) return;
+  var buehne = blase.offsetParent && blase.closest('.sw-buehne');
+  var unten = document.querySelector('.sw-start-unten');
+  var vermerk = document.querySelector('.sw-start .sw-vermerk');
+  var einst = document.querySelector('.sw-start .sw-einst-knopf');
+  var ABSTAND = 12;
+  function ueber(a, b, luft) { return a.top < b.bottom + luft && a.bottom > b.top && a.left < b.right && a.right > b.left; }
+  function frei() {
+    blase.style.top = ''; blase.style.bottom = '';
+    if (vermerk) vermerk.style.top = '';
+    if (einst) einst.style.top = '';
+    blase.classList.remove('sw-blase--eng');
+    if (buehne) buehne.style.height = '';
+    document.body.classList.remove('sw-start--lang');
+  }
+  function passen() {
+    frei();
+    if (!buehne || getComputedStyle(blase).display === 'none' || !blase.offsetParent) return;
+    var b = blase.getBoundingClientRect();
+    var t = titel.getBoundingClientRect();
+    var e = buehne.getBoundingClientRect();
+    var unterTitel = t.bottom;
+    /* „i“-Knopf der Bildquelle und Einstellungen (Handy) stehen fest unter dem Kopf; wächst der Titel, rücken sie darunter */
+    [vermerk, einst].forEach(function (k) {
+      if (!k || getComputedStyle(k).display === 'none') return;
+      var v = k.getBoundingClientRect();
+      if (v.width && ueber(v, t, 4)) { k.style.top = Math.round(t.bottom + 4 - e.top) + 'px'; v = k.getBoundingClientRect(); }
+      if (v.width && v.left < b.right && v.right > b.left && b.top < v.bottom + 4) unterTitel = Math.max(unterTitel, v.bottom);
+    });
+    if (!(b.top < unterTitel + ABSTAND && b.left < t.right && b.right > t.left)) return;
+    var oben = unterTitel + ABSTAND - e.top;
+    var rest = 16;
+    if (unten) {
+      var u = unten.getBoundingClientRect();
+      if (u.left < b.right && u.right > b.left) rest = e.bottom - u.top + ABSTAND;
+    }
+    blase.classList.add('sw-blase--eng');
+    blase.style.top = Math.round(oben) + 'px';
+    blase.style.bottom = 'auto';
+    var noetig = Math.ceil(oben + blase.offsetHeight + rest);
+    if (noetig > e.height) {
+      buehne.style.height = noetig + 'px';
+      document.body.classList.add('sw-start--lang');
+    }
+  }
+  var warte = 0;
+  function spaeter() { if (warte) return; warte = requestAnimationFrame(function () { warte = 0; passen(); }); }
+  passen();
+  window.addEventListener('resize', spaeter);
+  window.addEventListener('load', spaeter);
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(spaeter);
+    ro.observe(titel);
+    blase.querySelectorAll('p').forEach(function (p) { ro.observe(p); });
+  }
 })();

@@ -26,12 +26,12 @@
   document.addEventListener('DOMContentLoaded', function () {
     if (document.body.classList.contains('arbeit-seite')) return;
     var g = lesen('klassesachsen-gestaltung');
-    if (g && g.figur && g.figur !== 'Ruprecht') {
+    if (g && g.figur && g.figur !== 'Hasel') {
       var gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), knoten = [];
-      while (gang.nextNode()) if (gang.currentNode.nodeValue.indexOf('Ruprecht') > -1) knoten.push(gang.currentNode);
-      knoten.forEach(function (k) { k.nodeValue = k.nodeValue.split('Ruprecht').join(g.figur); });
-      Array.prototype.forEach.call(document.querySelectorAll('[alt*="Ruprecht"], [aria-label*="Ruprecht"]'), function (el) {
-        ['alt', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v) el.setAttribute(a, v.split('Ruprecht').join(g.figur)); });
+      while (gang.nextNode()) if (gang.currentNode.nodeValue.indexOf('Hasel') > -1) knoten.push(gang.currentNode);
+      knoten.forEach(function (k) { k.nodeValue = k.nodeValue.split('Hasel').join(g.figur); });
+      Array.prototype.forEach.call(document.querySelectorAll('[alt*="Hasel"], [aria-label*="Hasel"]'), function (el) {
+        ['alt', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v) el.setAttribute(a, v.split('Hasel').join(g.figur)); });
       });
     }
     if (g && g.logo && /^data:image\/(png|webp|svg\+xml);/.test(g.logo)) {

@@ -25,22 +25,23 @@ function importSeite() {
 <div class="vw-ergebnis-kopf">${ring(46, 48, '46 von 48 Pflichtangaben vollständig')}
 <div><p class="vw-marke">Letzte Prüfung · heute, 08:52</p><h3>Paket „Pillnitz Stationen“</h3><p class="vw-leise">pillnitz-stationen.zip · Version 1 · 3 Minispiele, 12 Bilder</p>
 <p class="vw-stand vw-stand--fehler">${icon('warnung')}2 Fehler, 1 Hinweis. Veröffentlichen erst ohne Fehler.</p></div></div>
-<ul class="vw-pruefliste">${pruefungen.map(([s, t, w]) => `<li data-stand="${s}">${icon(s === 'ok' ? 'haken' : 'warnung')}<span>${esc(t)}</span><b>${esc(w)}</b></li>`).join('')}</ul>
-<h4 class="vw-h4">Zu beheben</h4>
+<div class="vw-ergebnis-spalten"><div><h4 class="vw-h4">Geprüft</h4>
+<ul class="vw-pruefliste">${pruefungen.map(([s, t, w]) => `<li data-stand="${s}">${icon(s === 'ok' ? 'haken' : 'warnung')}<span>${esc(t)}</span><b>${esc(w)}</b></li>`).join('')}</ul></div>
+<div><h4 class="vw-h4">Zu beheben</h4>
 <ol class="vw-fehlerpunkte">
 <li><b>Bild „kamelie-haus.webp“ ohne Alternativtext.</b> <a href="redaktion-ort-pillnitz.html#ort-alt">Alternativtext ergänzen</a></li>
 <li><b>Minispiel „Feuer im Winter“ ohne Item.</b> <a href="redaktion-ort-pillnitz.html#spiel-feuer">Item wählen</a></li>
 <li class="vw-hinweiszeile"><b>Hinweis: „Feuer im Winter“ in einfacher Sprache ist zu schwer.</b> <a href="redaktion-ort-pillnitz.html#spiel-feuer">Text kürzen</a></li></ol>
 <div class="vw-zeile-aktionen"><button type="button" class="vw-knopf" aria-disabled="true" data-gesperrt="Erst ohne Fehler veröffentlichen. 2 Fehler offen.">${icon('hoch')}<span>Paket veröffentlichen</span></button>
-<p class="vw-leise" data-gesperrt-text role="status" aria-live="polite"></p></div></div>`;
+<p class="vw-leise" data-gesperrt-text role="status" aria-live="polite"></p></div></div></div></div>`;
 
   const versionen = [
     ['Albrechtsburg Stationen', 7, 'gestern, 11:30', 'Administration', 'live'], ['Albrechtsburg Stationen', 6, 'vor 9 Tagen', 'Redaktion', 'abgeloest'],
     ['Stolpen Stationen', 3, 'vor 4 Tagen', 'Redaktion', 'live'], ['Pillnitz Stationen', 1, 'heute, 08:52', 'Redaktion', 'entwurf'],
   ];
-  const zeilen = versionen.map(([p, v, z, r, s], i) => `<tr data-version="${i}"><th scope="row">${esc(p)}</th><td>Version ${v}</td><td>${esc(z)}</td><td>${esc(r)}</td>
-<td>${s === 'abgeloest' ? '<span class="vw-zustand" data-zustand="abgeloest">Abgelöst</span>' : zustand(s)}</td>
-<td>${s === 'abgeloest' ? knopf('Zurückrollen', 'rueck', `data-zurueck="${esc(p)}" data-zurueck-version="${v}"`, 'klein') : '<span class="vw-leise">–</span>'}</td></tr>`).join('\n');
+  const zeilen = versionen.map(([p, v, z, r, s], i) => `<tr role="row" data-version="${i}"><th scope="row" role="rowheader">${esc(p)}</th><td role="cell">Version ${v}</td><td role="cell">${esc(z)}</td><td role="cell">${esc(r)}</td>
+<td role="cell">${s === 'abgeloest' ? '<span class="vw-zustand" data-zustand="abgeloest">Abgelöst</span>' : zustand(s)}</td>
+<td role="cell">${s === 'abgeloest' ? knopf('Zurückrollen', 'rueck', `data-zurueck="${esc(p)}" data-zurueck-version="${v}"`, 'klein') : '<span class="vw-leise">–</span>'}</td></tr>`).join('\n');
 
   const inhalt = `${kopfzeile({
     kicker: 'Redaktion', titel: 'Import',
@@ -50,11 +51,11 @@ function importSeite() {
 <section class="vw-abschnitt" aria-labelledby="paket-titel">
 <h2 id="paket-titel" class="sr">Paket einspielen</h2>
 <div class="vw-import">
-<form id="import-form" class="vw-karte vw-formular" novalidate data-pruefen data-aktion="import-pruefen" data-erfolg="Paket geprüft: 46 von 48 Pflichtangaben vollständig, 2 Fehler.">
+<form id="import-form" class="vw-karte vw-formular vw-paketform" novalidate data-pruefen data-aktion="import-pruefen" data-erfolg="Paket geprüft: 46 von 48 Pflichtangaben vollständig, 2 Fehler.">
 ${fehlerliste('import-fehler')}
 <div class="vw-feld" data-feld><p class="vw-label" id="paket-label">Paket</p><p class="vw-hinweis" id="paket-hinweis">ZIP oder JSON nach dem Datenkatalog, höchstens 200 MB.</p>
 <p class="vw-fehlertext" id="paket-fehler">${icon('warnung')}<span></span></p>
-<label class="vw-ablage vw-ablage--gross" data-ablage>${icon('hoch')}<span><b>Paket hierher ziehen</b><span class="vw-leise">oder Datei auswählen</span></span>
+<label class="vw-ablage" data-ablage>${icon('hoch')}<span><b>Paket hierher ziehen</b><span class="vw-leise">oder Datei auswählen</span></span>
 <input type="file" id="paket" name="paket" accept=".zip,.json,application/zip,application/json" aria-describedby="paket-hinweis paket-fehler" data-paket data-max-mb="200"></label></div>
 <ul class="vw-dateien" data-dateien aria-live="polite"></ul>
 ${knopf('Beispielpaket wählen', 'stern', 'data-beispielpaket')}
@@ -64,10 +65,10 @@ ${ergebnis}
 </section>
 <section class="vw-abschnitt" aria-labelledby="versionen-titel">
 <div class="vw-abschnitt-kopf"><div><h2 id="versionen-titel">Versionen</h2><p class="vw-leise">Jede Veröffentlichung bleibt als Version erhalten.</p></div></div>
-<div class="vw-karte vw-karte--liste vw-tabelle-rahmen" tabindex="0" role="region" aria-label="Tabelle Versionen"><table class="vw-tabelle vw-tabelle--zeilen">
+<div class="vw-karte vw-karte--liste vw-tabelle-rahmen" tabindex="0" role="region" aria-label="Tabelle Versionen"><table class="vw-tabelle vw-tabelle--zeilen vw-versionen" role="table">
 <caption class="sr">Versionen der eingespielten Pakete</caption>
-<thead><tr><th scope="col">Paket</th><th scope="col">Version</th><th scope="col">Eingespielt</th><th scope="col">Von</th><th scope="col">Zustand</th><th scope="col">Aktion</th></tr></thead>
-<tbody>${zeilen}</tbody></table></div>
+<thead role="rowgroup"><tr role="row">${['Paket', 'Version', 'Eingespielt', 'Von', 'Zustand', 'Aktion'].map((t) => `<th scope="col" role="columnheader">${t}</th>`).join('')}</tr></thead>
+<tbody role="rowgroup">${zeilen}</tbody></table></div>
 </section>
 ${abschnitt('aufbau-titel', 'Aufbau eines Pakets', 'Offene Formate, wie im Datenkatalog beschrieben.', `<ul class="vw-raster vw-raster--4 vw-bausteine">
 <li class="vw-karte"><span class="vw-symbol">${icon('daten')}</span><h3>Quests</h3><p>JSON: Orte, Stationen, Minispiele, Texte in zwei Fassungen.</p></li>
@@ -100,16 +101,16 @@ function vorlageSvg(art) {
 
 function itemsSeite() {
   const spielVon = (id) => MINISPIELE.find((m) => m.item === id);
-  const spalten = FELDER.map((f) => {
-    const liste = ITEMS.filter((i) => i.feld === f.id);
-    return `<li class="vw-feldspalte"><h3>${esc(f.name)} <span class="vw-anzahl">${liste.length} ${liste.length === 1 ? 'Fundstück' : 'Fundstücke'}</span></h3><ul>${liste.map((i) => {
+  // Galerie statt Spalten (20.12.2026): elf Fundstücke und „Item anlegen“ füllen jedes Raster, die sechs Felder sind der Filter darüber
+  const kacheln = FELDER.flatMap((f) => ITEMS.filter((i) => i.feld === f.id).map((i) => {
       const s = spielVon(i.id);
-      return `<li class="vw-item" data-item="${i.id}">${sticker(i.id, 96, '')}<p class="vw-item-name" data-item-name>${esc(i.name)}</p>
+      return `<li class="vw-karte vw-item" data-item="${i.id}" data-filter-ort="${i.ort}" data-filter-feld="${f.id}"><span class="vw-item-bild">${sticker(i.id, 112, '')}</span><p class="vw-marke" data-item-feld>${esc(f.name)}</p><p class="vw-item-name" data-item-name>${esc(i.name)}</p>
 <p class="vw-leise">${esc(ortKurz(i.ort))} · ${s ? `aus „${esc(s.titel)}“` : esc(i.herkunft)}</p>
 ${i.wende ? `<p class="vw-wende">${icon('rueck')}<span>Wendeitem: ${esc(i.wende.join(' / '))}</span></p>` : ''}
 <button type="button" class="vw-knopf vw-knopf--klein" data-item-bearbeiten="${i.id}" data-name="${esc(i.name)}" data-feld="${i.feld}" data-ort="${i.ort}" data-satz="${esc(i.satz)}">${icon('stift')}<span>Bearbeiten<span class="sr"> ${esc(i.name)}</span></span></button></li>`;
-    }).join('')}</ul></li>`;
-  }).join('\n');
+    })).join('\n');
+  const feldChips = [['alle', 'Alle', ITEMS.length], ...FELDER.map((f) => [f.id, f.name, ITEMS.filter((i) => i.feld === f.id).length])]
+    .map(([w, t, n], i) => `<button type="button" class="vw-chip" role="radio" aria-checked="${i ? 'false' : 'true'}" data-filter-wert="feld:${w}">${esc(t)} <span class="vw-chip-zahl">${n}</span></button>`).join('');
 
   const vorlagen = [['wappen', 'Wappen'], ['teller', 'Teller'], ['burgfenster', 'Burgfenster']].map(([w, n], i) => `<label class="vw-wahlkarte vw-vorlage">
 <input type="radio" name="vorlage" value="${w}"${i ? '' : ' checked'}>${vorlageSvg(w)}<span class="vw-wahlkarte-name">${n}</span><span class="vw-leise">Sechs Felder, quadratisch 1 : 1</span>
@@ -138,8 +139,11 @@ ${feld({ id: 'item-satz', label: 'Satz zum Fundstück', hinweis: 'Ein Satz Wisse
     aktionen: haupt('Item anlegen', 'plus', 'data-item-neu'),
   })}
 <section class="vw-abschnitt" aria-labelledby="felder-titel">
-<div class="vw-abschnitt-kopf"><div><h2 id="felder-titel">Sechs Felder <span class="vw-anzahl">${ITEMS.length} Fundstücke</span></h2><p class="vw-leise">Macht, Raum, Begegnung, Glaube, Kultur und Innovation leiten sich aus den großen Wandgemälden der Albrechtsburg ab.</p></div></div>
-<ul class="vw-feldbrett" data-frei="Spalten wie ein Kanban-Brett: Karten je Feld fortlaufend, Höhe nach Text">${spalten}</ul>
+<div class="vw-abschnitt-kopf"><div><h2 id="felder-titel">Fundstücke in sechs Feldern</h2><p class="vw-leise">Macht, Raum, Begegnung, Glaube, Kultur und Innovation leiten sich aus den großen Wandgemälden der Albrechtsburg ab.</p></div></div>
+<div class="vw-filter" data-filter role="group" aria-label="Fundstücke filtern"><div class="vw-chips" role="radiogroup" aria-label="Feld der Ausstellung">${feldChips}</div>
+<p class="sr" data-filter-stand role="status" aria-live="polite">${ITEMS.length} Fundstücke</p></div>
+<ul class="vw-itemraster" data-filter-ziel>${kacheln}
+<li class="vw-item-neu"><button type="button" data-item-neu>${icon('plus')}<span>Item anlegen</span></button></li></ul>
 </section>
 <form class="vw-formular" novalidate data-pruefen data-aktion="regeln" data-erfolg="Vorlagen und Regeln gespeichert. Sie gelten für neue Bilder.">
 ${fehlerliste('regeln-fehler')}
@@ -151,7 +155,7 @@ ${fehlerliste('regeln-fehler')}
 <div class="vw-abschnitt-kopf"><div><h2 id="regeln-titel">Regeln für das Bild</h2></div></div>
 <div class="vw-karte vw-regeln">
 <label class="vw-schalter"><input type="checkbox" role="switch" checked><span class="vw-schalter-bahn" aria-hidden="true"></span><span><b>Leere Felder als Umriss zeigen</b><span class="vw-leise">Auch ein halb volles Bild sieht fertig aus.</span></span></label>
-<label class="vw-schalter"><input type="checkbox" role="switch" checked><span class="vw-schalter-bahn" aria-hidden="true"></span><span><b>Feld für die Minderheit</b><span class="vw-leise">Ein Feld trägt den Vorschlag, der bei der Abstimmung verloren hat: „Auch das ist sächsisch.“</span></span></label>
+<label class="vw-schalter"><input type="checkbox" role="switch" checked><span class="vw-schalter-bahn" aria-hidden="true"></span><span><b>Feld für die Minderheit</b><span class="vw-leise">Ein Feld trägt den Vorschlag, der bei der Abstimmung verloren hat: „Auch das ist sächsisch.“</span><span class="vw-leise" data-produkt-hinweis>Im Produkt gilt der Schalter für jedes neue Bild. Hier zeigt die Collage das Feld immer.</span></span></label>
 <div class="vw-feld" data-feld><label for="groesse">Größe der Items im Feld</label><p class="vw-hinweis" id="groesse-hinweis">Die Gruppe kann jedes Item später größer oder kleiner ziehen.</p>
 <div class="vw-regler"><input type="range" id="groesse" min="60" max="100" step="5" value="85" aria-describedby="groesse-hinweis" data-regler><output for="groesse" data-regler-wert>85 %</output></div></div>
 </div>
@@ -193,8 +197,8 @@ ${fehlerliste('gestaltung-fehler')}
 <div class="vw-abschnitt-kopf"><div><h2 id="bild-titel">Erscheinungsbild</h2><p class="vw-leise">Beide Themen nutzen dieselben Seiten. Die Wahl gilt sofort für diese Ansicht.</p></div></div>
 <div class="vw-gestaltung">
 <div class="vw-karte">${themenwahl('thema-seite', 'Thema der App')}<p class="vw-leise" data-thema-meldung role="status" aria-live="polite"></p>
-<div class="vw-figur"><img src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Die Figur Ruprecht, ein Eichhörnchen mit gelbem Halstuch und Schriftrolle" loading="lazy" decoding="async">
-<div>${feld({ id: 'figur-name', label: 'Name der Figur', wert: 'Ruprecht', attrs: 'maxlength="20" data-pflicht="Name der Figur fehlt."', breite: 'mittel' })}
+<div class="vw-figur"><img src="bild/3d/ruprecht.webp" width="900" height="1125" alt="Die Figur Hasel, ein Eichhörnchen mit gelbem Halstuch und Schriftrolle" loading="lazy" decoding="async">
+<div>${feld({ id: 'figur-name', label: 'Name der Figur', wert: 'Hasel', attrs: 'maxlength="20" data-pflicht="Name der Figur fehlt."', breite: 'mittel' })}
 <label class="vw-ablage">${icon('hoch')}<span><b>Figur ersetzen</b><span class="vw-leise">PNG oder WebP, freigestellt</span></span><input type="file" accept="image/png,image/webp" data-bild-datei data-max-mb="8"></label></div></div></div>
 <div class="vw-themavorschauen">${vorschauGeraet('start', 'Burgberg-Welt')}${vorschauGeraet('thema2', 'Winter')}</div>
 </div>

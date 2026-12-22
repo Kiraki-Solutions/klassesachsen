@@ -7,8 +7,11 @@
   var wurzel = document.querySelector('[data-freigabe]');
   if (!I || !C || !A || !wurzel) return;
   var BEITRAG = 'klassesachsen-beitrag', CODE = '3815';
-  var ZUSTAND = { wartet: 'Wartet auf Freigabe der Lehrkraft', freigegeben: 'Freigegeben. In der App geht euer Bild jetzt an die Ausstellung.', zurueck: 'Zurückgegeben an die Gruppe' };
-  var TITEL = { wartet: 'Eure Lehrkraft gibt frei', freigegeben: 'Euer Bild ist freigegeben', zurueck: 'Euer Bild kam zurück' };
+  var ZUSTAND = { wartet: 'Wartet auf Freigabe der Lehrkraft', freigegeben: 'Freigegeben. In der App geht euer Bild jetzt an die Ausstellung.', zurueck: 'Zurückgegeben an die Gruppe', geloescht: 'Von der Lehrkraft gelöscht' };
+  var TITEL = { wartet: 'Eure Lehrkraft gibt frei', freigegeben: 'Euer Bild ist freigegeben', zurueck: 'Euer Bild kam zurück', geloescht: 'Euer Bild wurde gelöscht' };
+  // Familien geben ihr Bild selbst frei, ohne Lehrkraft und Code (spielwelt/spielstand.js gruppe.art)
+  var FAMILIE = (function () { var st = window.klasseSachsenSpielstand, g = st && st.lesen().gruppe; return !!g && g.art === 'familie'; })();
+  if (FAMILIE) { ZUSTAND.wartet = 'Wartet auf eure Freigabe'; TITEL.wartet = 'Gebt euer Bild frei'; }
   var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
@@ -18,6 +21,8 @@
     var b = null;
     try { b = JSON.parse(window.localStorage.getItem(BEITRAG) || 'null'); } catch (fehler) { b = null; }
     if (b && b.v === 1 && b.bauplan && C.vollstaendig(b.bauplan)) return b;
+    // Die Lehrkraft hat das Bild gelöscht (stil/verwaltung-aktionen.js): kein Bild mehr da, nur der Weg zu einem neuen
+    if (b && b.v === 1 && b.zustand === 'geloescht') return { v: 1, kennung: b.kennung, zeitpunkt: b.zeitpunkt, bauplan: I.beispielFertig, zustand: 'geloescht' };
     return { v: 1, kennung: 'beispiel-9f3c2a7e-5d41-4b8e-a0c6-3e7d12f4b981', zeitpunkt: '2026-12-16T10:42:00.000Z', bauplan: I.beispielFertig, zustand: 'wartet', beispiel: true };
   }
   function schreiben() {
@@ -125,16 +130,30 @@
     var z = beitrag.zustand;
     wurzel.setAttribute('data-zustand', z);
     $('[data-zustand-text]').textContent = ZUSTAND[z];
-    $$('[data-nur-zustand]').forEach(function (el) { el.hidden = el.getAttribute('data-nur-zustand') !== z; });
+    var kasten = z === 'geloescht' ? 'zurueck' : z; // gelöscht: derselbe Kasten mit „Bild ändern“, nur andere Sätze
+    $$('[data-nur-zustand]').forEach(function (el) { el.hidden = el.getAttribute('data-nur-zustand') !== kasten; });
     $('#titel').textContent = TITEL[z]; document.title = TITEL[z] + ' · klasseSachsen';
+    if (FAMILIE) familieZeigen(); else $('.bb-familie').hidden = true; // Eine Schulklasse gibt ihr Bild nie selbst frei (Kindersicht 22.12.2026)
     uebertragungZeigen();
     if (z === 'zurueck') $('[data-hinweis-text]').textContent = beitrag.hinweis || '';
+    if (z === 'geloescht') {
+      $('.bb-werk').hidden = true; $('[data-galerie]').hidden = true; wurzel.nextElementSibling.hidden = true;
+      $('[data-nur-zustand="zurueck"] .bb-ergebnis-satz').textContent = 'Es hängt nicht mehr in der Ausstellung.';
+      $('[data-hinweis-text]').textContent = 'Eure Fundstücke sind noch da. Ändert euer Bild und gebt es noch einmal ab.';
+    }
     $$('[data-werk-datum], [data-wand-datum]').forEach(function (el) { el.textContent = datum(beitrag.zeitpunkt); });
     // Prüfliste (kein Name, kein Gesicht, kein Text) nur beim KI-Bild der Option 1; die Collage aus festen Fundstücken wird angesehen und freigegeben
     var ki = !!beitrag.bauplan.ki;
     $$('[data-nur-ki]').forEach(function (el) { el.hidden = !ki; });
     $$('[data-nur-collage]').forEach(function (el) { el.hidden = ki; });
     var w = $('[data-wand-unser]'); if (w) w.setAttribute('data-zustand', z);
+  }
+  /** Familie: nur der eigene Weg, Code und Prüfung der Lehrkraft entfallen */
+  function familieZeigen() {
+    wurzel.setAttribute('data-familie', '');
+    $('.bb-fuer-gruppe').hidden = true; $('[data-freigabe-form]').hidden = true;
+    $('.bb-familie').open = true; $('[data-familie-satz]').textContent = 'Seht euch euer Bild noch einmal an. Gebt es frei, dann hängt es ohne Namen in der Ausstellung.';
+    var k = $('[data-selbst]'); k.classList.remove('neben'); k.classList.add('haupt'); k.setAttribute('data-hauptaktion', ''); k.lastChild.textContent = 'Bild freigeben';
   }
   // ------------------------------------------------------------ Übertragung (A22)
   // Ohne Netz wartet die Freigabe auf dem Gerät; „Jetzt übertragen“ oder das nächste Netz schickt sie. Jede Freigabe trägt
@@ -169,15 +188,12 @@
 
   // Lehrkraft-Liste „Bildbeiträge“ (Durchlauf 17.12.2026b, Schritt 9): das freigegebene Bild als kleine Vorschau auf dem Gerät
   function fuerLehrkraft() {
-    leinwand(640, 'image/webp', 0.82).then(function (b) {
-      var r = new FileReader();
-      r.onload = function () {
-        var st = window.klasseSachsenSpielstand, g = st && st.lesen ? (st.lesen().gruppe || {}) : {};
-        try { window.localStorage.setItem('klassesachsen-beitrag-lehrkraft', JSON.stringify({ kennung: beitrag.kennung, bild: r.result, team: g.name || '', zeit: new Date().toISOString() })); }
-        catch (fehler) { melden('Die Vorschau für die Lehrkraft ließ sich nicht speichern.'); }
-      };
-      r.readAsDataURL(b);
-    }, function () { melden('Die Vorschau für die Lehrkraft ließ sich nicht erzeugen.'); });
+    // Ohne Umweg über Promise und FileReader: sonst fehlte die Vorschau, wenn die Gruppe gleich nach der Freigabe weitertippt (22.12.2026)
+    var c = document.createElement('canvas'), st = window.klasseSachsenSpielstand, g = st && st.lesen ? (st.lesen().gruppe || {}) : {};
+    c.width = 640; c.height = 640;
+    C.zeichnen(c.getContext('2d'), 640, beitrag.bauplan, bilder, { editor: false }); kiVermerk(c.getContext('2d'), 640);
+    try { window.localStorage.setItem('klassesachsen-beitrag-lehrkraft', JSON.stringify({ kennung: beitrag.kennung, bild: c.toDataURL('image/webp', 0.82), team: g.name || '', zeit: new Date().toISOString() })); }
+    catch (fehler) { melden('Die Vorschau für die Lehrkraft ließ sich nicht speichern.'); }
   }
   function wechseln(z, extra, text) {
     beitrag.zustand = z; Object.assign(beitrag, extra || {});
@@ -188,7 +204,9 @@
     melden(text + (ok ? '' : ' Speichern geht gerade nicht.'));
     // Höhepunkt: Überschrift im Fokus, Bild im Fenster; bei der Freigabe hängt sich das Bild einmal kurz ein (Bewegung nur im CSS,
     // bei reduzierter Bewegung steht es sofort). Am Computer steht beides schon im Fenster, dort wird nicht gescrollt.
+    wurzel.removeAttribute('data-gerade-da'); void wurzel.offsetWidth;
     wurzel.toggleAttribute('data-gerade-frei', z === 'freigegeben');
+    if (z === 'freigegeben' && window.klasseSachsenKlang) window.klasseSachsenKlang.ton('fertig');
     var titel = $('#titel'), stueck = $('.bb-bilderrahmen');
     titel.setAttribute('tabindex', '-1'); titel.focus({ preventScroll: true });
     var r = stueck.getBoundingClientRect(), t = titel.getBoundingClientRect();
@@ -200,7 +218,7 @@
     var alle = haken.every(function (h) { return h.checked; });
     fehler.hidden = true; feld.removeAttribute('aria-invalid');
     if (!alle) { zeigeFehler(fehler, 'Bitte haken Sie alle drei Punkte ab.'); haken.filter(function (h) { return !h.checked; })[0].focus(); return false; }
-    if (mitCode && feld.value.trim() !== CODE) { feld.setAttribute('aria-invalid', 'true'); zeigeFehler(fehler, 'Der Code stimmt nicht. Bitte tippen Sie ihn noch einmal ein.'); feld.focus(); return false; }
+    if (mitCode && feld.value.trim() !== CODE) { feld.setAttribute('aria-invalid', 'true'); zeigeFehler(fehler, feld.value.trim() ? 'Der Code stimmt nicht. Bitte tippen Sie ihn noch einmal ein.' : 'Bitte tippen Sie zuerst Ihren Freigabe-Code ein.'); feld.focus(); return false; }
     return true;
   }
   function zeigeFehler(el, t) { el.textContent = t; el.hidden = false; melden(t); }
@@ -218,6 +236,9 @@
       if (!pruefenCode()) return;
       var wahl = $('input[name="hinweis"]:checked'), eigen = $('#bb-hinweis-eigen').value.trim();
       wechseln('zurueck', { hinweis: (eigen || (wahl ? wahl.value : '')) + (eigen || !wahl ? '' : '.') }, 'Zurückgegeben.');
+    } else if (b.hasAttribute('data-probecode')) {
+      $('#freigabe-code').value = b.getAttribute('data-probecode'); $('[data-code-fehler]').hidden = true; $('#freigabe-code').removeAttribute('aria-invalid');
+      melden('Code eingesetzt.'); $('[data-freigabe-form] [data-hauptaktion]').focus();
     } else if (b.hasAttribute('data-selbst')) {
       if (pruefen(false)) wechseln('freigegeben', { freigabe: { zeitpunkt: new Date().toISOString(), durch: 'familie' } }, 'Selbst freigegeben.');
     } else if (b.hasAttribute('data-jetzt-uebertragen')) uebertragen(true);
@@ -242,6 +263,8 @@
 
   window.klasseSachsenFreigabe = { datei: datei, angaben: angaben };
   zustandZeigen();
+  // gerade abgegeben: das Bild hängt sich in seinen Rahmen
+  if (!beitrag.beispiel && beitrag.zustand === 'wartet' && Date.now() - new Date(beitrag.zeitpunkt).getTime() < 8000) wurzel.setAttribute('data-gerade-da', '');
   uebertragen(false);
   A.zeigen(beitrag.bauplan);
   var grund = A.mitteSatz(beitrag.bauplan);

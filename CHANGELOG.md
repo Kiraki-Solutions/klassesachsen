@@ -14,3 +14,15 @@ Format nach [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/), Vers
   Lehrkraft-Ansichten und Redaktion; Nutzung ohne Netz per Service Worker, ablegbar auf dem Home-Bildschirm.
 - Lizenz EUPL 1.2, Liste der Bestandteile Dritter (`THIRD-PARTY.md`), REUSE-Angaben (`REUSE.toml`, `LICENSES/`),
   `publiccode.yml`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+
+### Changed
+
+- Nach dem Familientest am 21.12.2026 (`docs/FAMILIENTEST-2026-12-21.md`): Einstieg mit Auftrag und Ziel, Satz zum Fundstück je
+  Station, Neuanfang mit leerer Sammlung, größere Spielfigur auf der Karte, Bewegung im gemalten Bild und in den Spielen, kurze
+  Geräusche beim Tippen und Spielen (im Gerät erzeugt, Schalter in den Einstellungen), Vorlesetexte mit deutscher Aussprache.
+- Abstimmung beim Bildbeitrag führt durch jedes Fundstück; Beispielcodes für Gruppe, Ort und Freigabe lassen sich mit einem Tipp
+  einsetzen; Aufnahmen der Übersicht „Alle Bildschirme“ zeigen den aktuellen Stand.
+
+### Fixed
+
+- Pfeile zwischen den Stationen, „Weniger“ und „i“ waren am Handy verdeckt; der Zähler der Stationen öffnet jetzt die Liste.

@@ -50,3 +50,11 @@
   .sw-schalter input:checked + .sw-schalter-spur::after { background: HighlightText; }
   .sw-scan-rahmen { filter: none; }
 }
+/* Ausweg ist sofort zu sehen (Probespiel 21.12.2026: ohne Schild ging es nicht weiter) */
+.sw-ortpruefung-ersatz { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8*var(--e,1px)) calc(14*var(--e,1px)); margin: calc(4*var(--e,1px)) 0 calc(10*var(--e,1px)); }
+.sw-ortpruefung-ersatz p { margin: 0; font-weight: var(--schrift-text-gewicht-stark); }
+@media (max-width: 767px) {
+  .sw-station .sw-ortpruefung { grid-template-rows: auto max-content; overflow-y: auto; overscroll-behavior: contain; }
+  .sw-station .sw-ortpruefung-inhalt { align-content: start; }
+}
+@media (max-width: 767px) { .sw-station .sw-ortpruefung-bild { display: none; } .sw-station .sw-ortpruefung { grid-template-rows: max-content; } } /* am Handy ohne Bild: der Text lief hinein */

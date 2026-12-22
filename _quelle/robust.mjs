@@ -3,6 +3,9 @@
 // aus dem Inhalt; ändert sich eine Datei, erkennt der Browser eine neue Fassung.
 // 2. Jede Seite: Stil für Handy quer (stil/quer.css), Web-App-Manifest (manifest.webmanifest, installierbar als PWA, 17.12.2026),
 // <noscript>-Hinweis, Geräteprüfung und Fassungshinweis (stil/geraet.js, stil/robust.css).
+// 3. Vorlese-Ton (21.12.2026): jede Seite mit Vorlesen lädt stil/vorlese-ton.js (Aufnahmen der KI-Stimme für alle drei Vorlese-Wege).
+// Die Aufnahmen (ton/<schluessel>.mp3/.json, _quelle/vorlesen/ton_alle.py) stehen NICHT im Offline-Kern: sw.js speichert jede beim
+// ersten Abspielen; im Kern steht nur ton/index.json. Die alten Bildbeitrag-Töne (bildbeitrag/ton/) nutzt keine Seite mehr.
 // Aufruf: wird am Ende von _quelle/bauen.mjs geladen; allein: node _quelle/robust.mjs
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -11,9 +14,12 @@ import { fileURLToPath } from 'node:url';
 
 const APP = fileURLToPath(new URL('../app/', import.meta.url));
 
+/* Auswahl und „Alle Bildschirme“ (_quelle/rundgang/): nur für die Vorführung, mit Netz; die Aufnahmen sind zu groß für den Offline-Kern.
+   Beide Seiten gehen auch ohne JavaScript und gehören nicht zum Spiel: kein Spielhinweis, keine Geräteprüfung. */
+const NUR_JURY = [/^rundgang\.html$/, /^willkommen\.html$/, /^stil\/rundgang\./, /^bild\/rundgang\//];
 /* Was Besucher ohne Netz brauchen. Redaktion und Prüfseiten bleiben draußen (Arbeitsbereich, nur mit Netz). */
-const NICHT = [/^redaktion/, /^spiele\/probe/, /^stil\/verwaltung/, /^bild\/verwaltung\//, /^stil\/lese-ampel/, /^stil\/lesbarkeit/,
-  /\.txt$/, /\.md$/, /^sw\.js$/, /^bildbeitrag\/ton\/liste\.json$/];
+const NICHT = [...NUR_JURY, /^redaktion/, /^spiele\/probe/, /^stil\/verwaltung/, /^bild\/verwaltung\//, /^stil\/lese-ampel/, /^stil\/lesbarkeit/,
+  /\.txt$/, /\.md$/, /^sw\.js$/, /^bildbeitrag\/ton\//, /^ton\/(?!index\.json$)/];
 const ENDUNGEN = /\.(html|css|js|json|webp|png|svg|woff2|mp3|webmanifest)$/;
 
 function alleDateien(ordner) {
@@ -40,7 +46,7 @@ function lehrkraftBedarf() {
 /* Jedes Bild, das eine Besucherseite, ihr Stil oder ihr Skript nennt (src, srcset, url(), Pfad in Anführungszeichen), gehört in den
    Offline-Kern, auch wenn sein Ordner unter NICHT fällt: die Ortsbilder der Spielbühnen liegen in bild/verwaltung/ und stehen in
    spiele/inhalte.js (20.12.2026: ohne Netz fehlte in 5 von 11 Stationen das Spielbild). Karte Bild → Dateien, die es nennen. */
-const ARBEITSBEREICH = [/^redaktion/, /^spiele\/probe/, /^stil\/verwaltung/, /^sw\.js$/];
+const ARBEITSBEREICH = [...NUR_JURY, /^redaktion/, /^spiele\/probe/, /^stil\/verwaltung/, /^sw\.js$/];
 function bildBedarf(dateien) {
   const bedarf = new Map();
   for (const d of dateien.filter((p) => /\.(html|css|js)$/.test(p) && !ARBEITSBEREICH.some((re) => re.test(p)))) {
@@ -75,11 +81,13 @@ function kernSchreiben() {
   const hash = createHash('sha256');
   for (const p of liste) hash.update(p).update(readFileSync(join(APP, p)));
   const fassung = hash.digest('hex').slice(0, 10);
+  /* Stand der Vorlese-Aufnahmen (ton_alle.py): ändert er sich, legt sw.js einen neuen Tonspeicher an und löscht den alten */
+  const ton = JSON.parse(readFileSync(join(APP, 'ton', 'index.json'), 'utf8')).fassung || 'alt';
   const swPfad = join(APP, 'sw.js');
   const sw = readFileSync(swPfad, 'utf8');
   const zeilen = [];
   for (let i = 0; i < liste.length; i += 4) zeilen.push('  ' + liste.slice(i, i + 4).map((p) => `'${p}'`).join(', ') + ',');
-  const block = `// KERN-ANFANG (erzeugt von _quelle/robust.mjs, nicht von Hand ändern)\nvar FASSUNG = '${fassung}';\nvar KERN = [\n  './',\n${zeilen.join('\n')}\n];\n// KERN-ENDE`;
+  const block = `// KERN-ANFANG (erzeugt von _quelle/robust.mjs, nicht von Hand ändern)\nvar FASSUNG = '${fassung}';\nvar TON_FASSUNG = '${ton}';\nvar KERN = [\n  './',\n${zeilen.join('\n')}\n];\n// KERN-ENDE`;
   const neu = sw.replace(/\/\/ KERN-ANFANG[\s\S]*?\/\/ KERN-ENDE/, block);
   if (neu === sw && !sw.includes(block)) throw new Error('sw.js: Marken KERN-ANFANG/KERN-ENDE fehlen');
   writeFileSync(swPfad, neu);
@@ -99,7 +107,10 @@ function seiteHaerten(datei) {
     .replace(/\n<link rel="stylesheet" href="stil\/robust\.css">/g, '')
     .replace(/\n<script src="stil\/geraet\.js" defer><\/script>/g, '')
     .replace(/\n<link rel="stylesheet" href="stil\/quer\.css"[^>]*>/g, '')
-    .replace(/\n<link rel="manifest" href="manifest\.webmanifest">/g, '');
+    .replace(/\n<link rel="manifest" href="manifest\.webmanifest">/g, '')
+    .replace(/\n<script src="stil\/vorlese-ton\.js" defer><\/script>/g, '');
+  /* Vorlese-Ton (3.): vor dem ersten Vorlese-Skript der Seite (Minispiele laufen nur auf Stationsseiten, die spielwelt/vorlesen.js laden) */
+  html = html.replace(/\n(<script src="(?:spielwelt|bildbeitrag)\/vorlesen\.js" defer><\/script>)/, '\n<script src="stil/vorlese-ton.js" defer></script>\n$1');
   html = /<link rel="apple-touch-icon"[^>]*>/.test(html)
     ? html.replace(/<link rel="apple-touch-icon"[^>]*>/, '$&\n<link rel="manifest" href="manifest.webmanifest">')
     : html.replace(/<\/head>/, '<link rel="manifest" href="manifest.webmanifest">\n</head>');
@@ -111,7 +122,7 @@ function seiteHaerten(datei) {
   writeFileSync(pfad, html);
 }
 
-const seiten = readdirSync(APP).filter((d) => d.endsWith('.html'));
+const seiten = readdirSync(APP).filter((d) => d.endsWith('.html') && !NUR_JURY.some((re) => re.test(d)));
 for (const d of seiten) seiteHaerten(d);
 // Fassung erst nach dem Härten der Seiten festlegen, sonst passt sie nicht zum Inhalt
 const kern = kernSchreiben();

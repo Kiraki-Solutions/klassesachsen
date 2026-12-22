@@ -1,5 +1,6 @@
 // L02 / A18: Freigabe am Gerät der Gruppe, Ausstellungsstück im Rahmen, Zustände, Herunterladen, Galeriewand.
-import { FREIGABE_CODE_HINWEIS, GALERIE, MINDERHEIT, TEXTE } from './daten.mjs';
+import { FREIGABE_CODE_HINWEIS, GALERIE, TEXTE } from './daten.mjs';
+import { FREIGABE_CODE } from '../verwaltung/daten.mjs';
 import { antwortenAbschnitt, bb, esc, fassung, finaleSperre, icon, vorleseKnopf } from './hilfen.mjs';
 
 const ZURUECK = ['Ein Feld passt nicht zur Frage', 'Bitte noch einmal abstimmen', 'Im Bild ist etwas Persönliches'];
@@ -24,7 +25,7 @@ export function freigabeInhalt() {
 <div class="bb-bilderrahmen"><div class="bb-passepartout"><img class="bb-werk-bild" src="bildbeitrag/galerie/beitrag.webp" width="1024" height="1024" alt="Euer Bild: ein Wappen mit sechs Feldern und einem Fundstück in der Mitte" data-werk-bild><canvas class="bb-canvas" width="1024" height="1024" aria-hidden="true" data-werk-canvas hidden></canvas></div></div>
 <figcaption class="bb-werk-unter"><span class="bb-schild"><span class="bb-schild-art">Bild aus Fundstücken</span><strong id="werk-titel">Unser Bild von Sachsen</strong>
 <span class="bb-schild-ort">Albrechtsburg Meißen · <span data-werk-datum>heute</span></span></span>
-<span class="bb-minderheit-zeile" data-werk-mitte-zeile hidden>${bb('minderheit')}<span><b>${esc(MINDERHEIT.satz)}</b> <span data-werk-mitte></span></span></span></figcaption>
+<span class="bb-minderheit-zeile" data-werk-mitte-zeile hidden>${bb('minderheit')}<span data-werk-mitte></span></span></figcaption>
 </figure>
 </section>
 <section class="tafel bb-pruefung" aria-labelledby="titel">
@@ -41,6 +42,7 @@ export function freigabeInhalt() {
 <div class="bb-code"><label for="freigabe-code">Ihr Freigabe-Code</label>
 <input id="freigabe-code" name="code" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" aria-describedby="code-hilfe code-fehler">
 <p id="code-hilfe" class="bb-code-hilfe">${esc(FREIGABE_CODE_HINWEIS.replace('„Für Lehrkräfte“.', ''))}<a href="lehrkraft.html">Für Lehrkräfte</a>.</p>
+<button type="button" class="bb-probecode" data-probecode="${FREIGABE_CODE}">Zum Ausprobieren: Code ${FREIGABE_CODE} einsetzen</button>
 <p id="code-fehler" class="bb-fehler" data-code-fehler hidden></p></div>
 <div class="bb-freigabe-knoepfe"><button type="submit" class="haupt" data-hauptaktion>${icon('haken')}Freigeben</button>
 <button type="button" class="neben" data-zurueck-oeffnen aria-expanded="false" aria-controls="bb-zurueck">${icon('zurueck')}Zurückgeben mit Hinweis</button></div>
@@ -51,7 +53,7 @@ ${ZURUECK.map((z, i) => `<label class="bb-zurueck-wahl"><input type="radio" name
 <button type="button" class="neben bb-zurueck-senden" data-zurueckgeben>${icon('zurueck')}Bild zurückgeben</button></fieldset>
 </form>
 <details class="bb-familie" data-nur-zustand="wartet"><summary>${icon('haus')}Ihr spielt als Familie?</summary>
-<p>Dann gebt ihr euer Bild selbst frei. Es hängt ohne Namen in der Ausstellung.</p>
+<p data-familie-satz>Dann gebt ihr euer Bild selbst frei. Es hängt ohne Namen in der Ausstellung.</p>
 <button type="button" class="neben" data-selbst>${icon('haken')}Selbst freigeben</button></details>
 <div class="bb-ergebnis" data-nur-zustand="freigegeben" hidden>
 <p class="bb-ergebnis-satz bb-ergebnis-satz--frei">${icon('haken')}<span>${fassung({ normal: 'Geschafft! In der App kommt euer Bild jetzt in die Ausstellung, dort hängt es ohne Namen.',

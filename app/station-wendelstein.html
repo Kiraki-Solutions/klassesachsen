@@ -22,18 +22,31 @@
 <link rel="stylesheet" href="bildbeitrag/einstellungen.css">
 <script src="stil/rahmen.js" defer></script>
 <script src="stats.js" defer></script>
+<link rel="stylesheet" href="stil/bewegung.css">
+<script src="stil/klang.js" defer></script>
+<script src="stil/bewegung.js" defer></script>
 <link rel="stylesheet" href="stil/spielwelt.css">
 <link rel="stylesheet" href="stil/spielwelt-karte.css">
 <link rel="stylesheet" href="stil/ortpruefung.css">
 <link rel="stylesheet" href="spiele/minispiele.css" data-minispiele-stil>
 <script src="spielwelt/kopfmass.js" defer></script>
 <script src="spielwelt/spielstand.js" defer></script>
+<script src="stil/vorlese-ton.js" defer></script>
 <script src="spielwelt/vorlesen.js" defer></script>
 <script src="spielwelt/offline.js" defer></script>
 <script src="spielwelt/station.js" defer></script>
 <script src="spielwelt/ortpruefung.js" defer></script>
 <link rel="stylesheet" href="stil/figur.css">
 <script src="spielwelt/figur.js" defer></script>
+<link rel="modulepreload" href="spiele/suchbild.js">
+<link rel="modulepreload" href="spiele/gemeinsam.js">
+<link rel="modulepreload" href="spiele/inhalte.js">
+<link rel="modulepreload" href="spiele/bilder.js">
+<link rel="modulepreload" href="spiele/nebendinge.js">
+<link rel="modulepreload" href="spiele/vorlesen.js">
+<link rel="preload" as="image" href="bild/szene/burgberg-elbe-quer.webp" fetchpriority="high" media="(orientation: landscape)">
+<link rel="preload" as="image" href="bild/szene/burgberg-elbe-quer-rechts.webp" fetchpriority="high" media="(orientation: landscape)">
+<link rel="preload" as="image" href="bild/szene/burgberg-elbe-hoch.webp" fetchpriority="high" media="(orientation: portrait)">
 <script src="stil/geraet.js" defer></script>
 <link rel="stylesheet" href="stil/quer.css" media="(orientation: landscape) and (max-height: 500px)">
 </head>
@@ -50,16 +63,19 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <summary class="rund sw-menue-knopf" aria-label="Menü: Hilfe, Einfache Sprache, Karte und mehr"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sw-menue-wort">Menü</span></summary>
 <div class="sw-menue-tafel" role="group" aria-label="Menü">
 <p class="sw-menue-titel">Großer Wendelstein · Albrechtsburg</p>
+<p class="sw-menue-lohn"><img src="bildbeitrag/items/burg-oder-schloss-schloss.webp" alt="" width="768" height="768" loading="lazy" decoding="async"><span>Löst das Rätsel. Dann bekommt ihr das Fundstück „Burg oder Schloss?“ für euer Bild von Sachsen.</span></p>
 <div class="sw-menue-spiel"><button type="button" class="neben" data-menue-tipp hidden><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9.2 17.5h5.6M10.2 20.5h3.6"/><path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.6 1 1.3 1 2.2h5.2c0-.9.3-1.6 1-2.2A6 6 0 0 0 12 3.2z"/></svg>Tipp</button><button type="button" class="neben" data-menue-pause hidden><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>Pause</button></div>
 <header class="kopf">
 <p class="la-marke"><span class="la-nr">5.</span><span class="la-name"><span class="la-land">Sächsische </span><span class="la-zeile">Landes&shy;ausstellung</span></span></p>
 <span class="plakette" data-verbindung="an" role="status"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-wlan"/></svg><span class="text">Verbunden</span></span>
-<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
+<div class="gruppe"><button class="einfach-knopf" type="button" data-einfach-schalter aria-pressed="false" aria-label="Einfach – Einfache Sprache"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-einfach"/></svg><span class="lang">Einfache Sprache</span><span class="kurz" aria-hidden="true">Einfach</span></button>
 <details class="menue demo-schublade" id="demo-schublade">
-<summary class="demo-knopf" aria-label="Redaktion und Hinweise für die Jury, nur Demo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
+<summary class="demo-knopf" aria-label="Redaktion nur Demo – Hinweise für die Jury"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg><span class="lang">Redaktion</span><span class="marke-demo lang">nur Demo</span><span class="kurz">Demo</span></summary>
 <div class="menue-tafel demo-tafel">
 <p class="titel">Für die Jury · nur Demo</p>
 <a class="neben demo-redaktion" href="redaktion.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg>Redaktion öffnen</a>
+<a class="neben demo-redaktion" href="rundgang.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg>Alle Bildschirme ansehen</a>
+<a class="neben demo-redaktion" href="willkommen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pfeil"/></svg>Zur Auswahl</a>
 <p class="demo-zeile"><b>Codes vom Schild am Eingang</b> (bestätigen den Ort, im Produkt auch als QR-Code): Albrechtsburg <code>ALB-3</code> · Stolpen <code>STO-2</code> · Pillnitz <code>PIL-1</code></p>
 <p class="demo-zeile"><b>Gruppencode</b> (gibt sonst die Lehrkraft aus): <code>TZAC-3295</code></p>
 <p class="demo-zeile">Das Gerät startet mit dem Stand einer Beispielklasse: 10 von 11 Fundstücken, offen: Grubenschacht. Die Klasse spielt heute auf der Albrechtsburg; Orte, an denen sie schon gespielt hat, gelten als bestätigt.</p>
@@ -82,7 +98,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <figure class="tafel sw-ersatz-tafel"><img src="bild/verwaltung/ort-albrechtsburg-klein.webp" alt="Gemalte Albrechtsburg mit dem Dom auf dem Felsen über der Elbe" width="640" height="400" loading="lazy" decoding="async">
 <figcaption><b>So sieht der Ort aus</b><span>Seht euch den Ort auf dem Bild an. Das Spiel ist gleich, nur ohne Code.</span></figcaption></figure></details>
 <nav class="spielnav" aria-label="Spielnavigation">
-<a class="zeichen" href="index.html" aria-label="Zum Start">k<b>S</b></a>
+<a class="zeichen" href="index.html" aria-label="kS – klasseSachsen, zum Start">k<b>S</b></a>
 <a href="karte.html" aria-current="page"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg><span>Karte</span></a>
 <a href="sammlung.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beutel"/></svg><span>Sammlung</span></a>
 <a href="collage.html" data-finale-tor><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg><span>Bildbeitrag</span><span class="finale-schloss" aria-hidden="true"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schloss"/></svg></span><span class="sr" data-finale-sr></span></a>
@@ -92,27 +108,30 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 </details>
 <p class="plakette sw-titel"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg><span data-red-ort="albrechtsburg" data-red-feld="name">Albrechtsburg Meißen</span></p>
 <div class="tafel sw-aufgabe-kopf">
-<div class="sw-aufgabe-titel"><p class="kicker">Station 4 von 5 · Mittelbau</p><h1 id="titel">Großer Wendelstein</h1></div>
+<div class="sw-aufgabe-titel"><p class="kicker">Station 4 von 5<span class="sw-kicker-teil"> · Mittelbau</span></p><h1 id="titel">Großer Wendelstein</h1></div>
 <p class="sw-modus" data-modus><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ort"/></svg><span data-modus-text>Ihr seid vor Ort</span></p>
 <div class="sw-satz-zeile"><p class="sw-satz sw-satz--aufgabe" id="aufgabe">Seht euch den ganzen Burgberg an. Drei Hinweise führen euch zu drei Dingen im Bild.</p><button type="button" class="rund sw-vorlesen" data-vorlesen="aufgabe" aria-label="Aufgabe vorlesen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-laut"/></svg></button></div>
 </div>
 </div>
 <section class="tafel sw-ortpruefung" data-ortpruefung aria-labelledby="ortpruefung-titel" hidden>
-<figure class="sw-ortpruefung-bild"><img src="bild/verwaltung/ort-albrechtsburg.webp" srcset="bild/verwaltung/ort-albrechtsburg-klein.webp 640w, bild/verwaltung/ort-albrechtsburg.webp 1600w" sizes="(min-width: 768px) 55vw, 100vw" alt="Gemalte Albrechtsburg mit dem Dom auf dem Felsen über der Elbe" width="1600" height="1000" decoding="async"></figure>
+<figure class="sw-ortpruefung-bild" style="background-image: url(data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAAAQBgCdASogABQAPt1aqE8opKOiMBgIARAbiWwAnTLje0/R4bYB9AjjWOnWuhx7nrOQSqZ6snkFNewA/rE3IrGrkcdcehZu3VzrlqwYGKEo4CKYNOB6bma3wGJLMErgnO8Ssn73QBpLBdLdjS6NaDzNGKDraHho8Me6nWPPTGRL8c2xKly95MESS/98JAcvteBi/8fuh5YCvRvtI8A8xBPdwugpm/+QKN0RT+npzeWOlf++/lGLsVWdAQ5HY+vPwn6/C6nNAJDEcRkTeWdchHuohauJfgN7LEVccAAA)"><img src="bild/verwaltung/ort-albrechtsburg.webp" srcset="bild/verwaltung/ort-albrechtsburg-klein.webp 640w, bild/verwaltung/ort-albrechtsburg.webp 1600w" sizes="(min-width: 768px) 55vw, 100vw" alt="Gemalte Albrechtsburg mit dem Dom auf dem Felsen über der Elbe" width="1600" height="1000" loading="lazy" decoding="async"></figure>
 <div class="sw-ortpruefung-inhalt">
 <p class="kicker"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>Ort bestätigen</p>
 <h2 id="ortpruefung-titel">Seid ihr am Schild?</h2>
-<p class="sw-ortpruefung-satz">Am Eingang der Albrechtsburg hängt ein Schild. Scannt den QR-Code mit dem Tablet oder tippt den Code ein. Dann startet das Spiel.</p>
+<p class="sw-ortpruefung-satz">Am Eingang der Albrechtsburg hängt ein Schild. Scannt den QR-Code mit dem Tablet oder tippt den Code ein. Dann startet das Spiel. Ihr gewinnt das Fundstück „Burg oder Schloss?“ für euer Bild von Sachsen.</p>
+<div class="sw-ortpruefung-ersatz"><p>Ihr seid nicht dort?</p><a class="neben" href="station-wendelstein.html?von=klassenzimmer" data-ersatz="station-wendelstein.html"><span data-ersatz-symbol><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schule"/></svg></span><span><span data-ersatz-text>Im Klassenzimmer</span><span class="sw-lang" data-ersatz-lang>&nbsp;spielen</span></span></a></div>
 <form class="sw-code" data-ortpruefung-form data-code="ALB-3" data-ort-id="albrechtsburg" data-ort-name="Albrechtsburg Meißen" data-lage="51.1661,13.4706" data-ortcodes="ALB-3:Albrechtsburg Meißen|STO-2:Burg Stolpen|PIL-1:Schloss und Park Pillnitz" novalidate>
 <label for="ortcode">Code vom Schild</label>
 <div class="sw-code-zeile"><input id="ortcode" name="ortcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" inputmode="text" aria-describedby="ortcode-meldung">
 <button type="submit" class="haupt" data-hauptaktion><svg class="i" aria-hidden="true" focusable="false"><use href="#i-haken"/></svg> Code prüfen</button></div>
+<button type="button" class="sw-probecode" data-ort-probe="ALB-3">Zum Ausprobieren: Code ALB-3 einsetzen</button>
 <p class="sw-code-meldung" id="ortcode-meldung" role="status" aria-live="polite"></p>
 </form>
-<p class="sw-ortpruefung-ersatz">Ihr seid nicht dort? <a class="sw-textlink" href="station-wendelstein.html?von=klassenzimmer" data-ersatz="station-wendelstein.html"><span data-ersatz-symbol><svg class="i" aria-hidden="true" focusable="false"><use href="#i-schule"/></svg></span><span data-ersatz-text>Im Klassenzimmer</span><span class="sw-lang" data-ersatz-lang>&nbsp;spielen</span></a></p>
 </div>
 </section>
-<div class="sw-spiel" data-minispiel="suchbild" data-daten='{"station":"wendelstein","variante":"wendelstein","ort":"albrechtsburg"}'>
+<div class="sw-laden" data-station-laden style="--laden-quer: url(data:image/webp;base64,UklGRkoBAABXRUJQVlA4ID4BAADQBwCdASooABkAPt1gpU4opaMiKqwBEBuJZACsM0dHtf/l3z/ACa+c5WGzHpoX/xswsZncXWJ+W/BgnDXFbW0RRBxao+CeAAD+55g9H3LsX066RR/8STCzEfB0O6v0gCMjiedwn7jzX9/u3B3XZdiRRvGBxxslbCEfor8VX1sJYnhN+oa5PAY+5GNewZ12fM7FKV4uzMvn6oduTBqXBaYLfV5VK8CrNgjWvGzZdjZPXPCXWesnUKq2SbHKm73xaVAfyZD4woYgJgWBpPT2QaFHVKC6yXyDPIGIWAtZdkLJ19xAjCj3/d44jghjEWfOEQdypGULFDUHDeiMhHk+wtXllbTNIJ3uABUcKXvT/Kwk2kQoJyrMS7wlowvrYTAyoXU4FmAspTbw8m+8D93iJBNSzahBK576Y/kniUrqaAA=); --laden-hoch: url(data:image/webp;base64,UklGRkoBAABXRUJQVlA4ID4BAABwCACdASoUACsAPt1kp1AopSMiqrgKARAbiWQAnTLxvDU/7QOAHRmF29SwCETSZeuRBevGoG7GyStn61H5sjgb4Rj7Mtr6ivTa/hwAAP7ECLprjEdl4lhR4xK/TaMHOo7SdKPxb4ACz3cGuQZbQD3PSB2QcJc+CGXqTIMnH9jcAiAYDrjaT4RZWEndMVZjw4ihZhQG7Ep9a9g3RD1xFTapi3BYo3lPBzcLB2Es7JO7n09rVOkQpivK3rnj3B0Y1xOlldE8AXdOD2BWVS97ZjsJz1Qo/jK3ygLGrLxfHUiKqpaEsckvWYXCgXAFTCzdm/GQdAmH5rI/RS8Q695FqZHsYMaXhMuPLbbTlHlRP6bkt0K7+qrm0W3srzpo6Bu3nYLXNIv9BPTwde+PE+pcgHgedzctbLgOIDea8xbYAAA=); --laden-tablet: url(data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAADQBwCdASocACgAPt1gqVAopSOiqrgKARAbiWQAsSWNvmZX+eGwito6bcd6Z204RrGv26m/ZkJ2EQsuUaLDf9Ae2aiIPS9SgAD+553XB9X/Wfe6VnsioBnAI69rqeoGLYV9/5u1FQHToyXCi5W0tIAtAH6P67nKHnCNEC+8GQOODAy9FYHIDbt5S+4l+dwkOW5lyD9z63mK7Yx8L9lVafsQx5cBeyrY2ER0+HXbqnqNtrSi32GhcTiFIlYU6CxarKlxLvi2vbnzashpP6NHyRlErsfEQkS25QpQXTaUX9JYrtSyC1tMqJ+1vi9GOvzkAvUBli8WhcBbCVclbUAMw5ztxA98EL8qgLOSk4q6RcbbETFlN/d15Bn9kX+7Y1B35/CS/2EUs0QVdgRibSSAlQZAHzsMwUMk1UxCJo5WYKHRLUAA)"><span class="sw-laden-bild" aria-hidden="true"></span>
+<p class="sw-laden-hinweis" role="status"><span class="sw-laden-punkte" aria-hidden="true"><i></i><i></i><i></i></span>Die Station lädt</p></div>
+<div class="sw-spiel" data-minispiel="suchbild" data-daten='{"variante":"wendelstein","station":"wendelstein","ort":"albrechtsburg"}'>
 <p class="sw-spiel-art"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-spiel"/></svg>Suchbild · etwa 6 Minuten</p>
 <div class="sw-spiel-flaeche" data-spiel-flaeche></div>
 <div class="sw-szenenfigur" data-szenenfigur hidden><span class="fg-figur" data-figur data-figur-folgt data-fell="flink" aria-hidden="true"><span class="fg-teil" data-platz="ruecken" data-teil="laute" data-an="nein"><img src="bild/figur/ruecken.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="ruecken" data-teil="harfe" data-an="nein"><img src="bild/figur/harfe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="ruecken" data-teil="waldhorn" data-an="nein"><img src="bild/figur/waldhorn.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-bild"></span><span class="fg-teil" data-platz="kopf" data-teil="pagenkappe" data-an="nein"><img src="bild/figur/pagenkappe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="kopf" data-teil="kurhut" data-an="nein"><img src="bild/figur/kurhut.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="kopf" data-teil="krone" data-an="nein"><img src="bild/figur/kopf.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="wanderstab" data-an="nein"><img src="bild/figur/hand-links.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="fahne" data-an="nein"><img src="bild/figur/fahne.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-links" data-teil="kartenstab" data-an="nein"><img src="bild/figur/kartenstab.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="seidentuch" data-an="nein"><img src="bild/figur/hals.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="halskrause" data-an="nein"><img src="bild/figur/halskrause.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hals" data-teil="hermelinkragen" data-an="nein"><img src="bild/figur/hermelinkragen.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="pilgerabzeichen" data-an="nein"><img src="bild/figur/brust.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="lutherrose" data-an="nein"><img src="bild/figur/lutherrose.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="brust" data-teil="brustkreuz" data-an="nein"><img src="bild/figur/brustkreuz.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="laterne" data-an="nein"><img src="bild/figur/hand-rechts.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="grubenlampe" data-an="nein"><img src="bild/figur/grubenlampe.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-teil" data-platz="hand-rechts" data-teil="porzellankanne" data-an="nein"><img src="bild/figur/porzellankanne.webp" alt="" loading="lazy" decoding="async"></span><span class="fg-bild fg-pfote" data-pfote="links"></span><span class="fg-bild fg-pfote" data-pfote="rechts"></span></span><span class="sw-funkeln" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -122,8 +141,9 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <section class="sw-belohnung" data-belohnung hidden aria-labelledby="belohnung-titel" tabindex="-1">
 <p class="kicker">Neues Fundstück</p><h2 id="belohnung-titel" data-belohnung-name>Burg oder Schloss?</h2>
 <p data-belohnung-text>Sie heißt Burg, ist aber ein Schloss.</p>
-<div class="sw-finale-auf" data-finale-zeigen><p><b>Die Albrechtsburg ist geschafft!</b> Jetzt baut ihr euer Bild für die Ausstellung.</p>
-<a class="haupt" href="collage.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg> Bild bauen</a></div>
+<p class="sw-wozu"><span class="sw-fund-kopf" aria-hidden="true"></span><span>Euer Schloss hilft euch im Bild bei der Frage: Wie baute man?</span></p>
+<div class="sw-finale-auf" data-finale-zeigen><p><b>Die Albrechtsburg ist geschafft!</b> <span data-je-beitrag="{&quot;fehlt&quot;:[&quot;Als Nächstes: {ziel}. Dort gibt es noch Fundstücke für euer Bild.&quot;,&quot;Als Nächstes: {ziel}. Dort bekommt ihr noch Fundstücke für euer Bild.&quot;],&quot;bauen&quot;:&quot;Jetzt baut ihr euer Bild für die Ausstellung.&quot;,&quot;wartet&quot;:&quot;Euer Bild wartet auf die Freigabe.&quot;,&quot;zurueck&quot;:&quot;Euer Bild kam zurück.&quot;,&quot;freigegeben&quot;:&quot;Euer Bild ist freigegeben.&quot;}">Jetzt baut ihr euer Bild für die Ausstellung.</span></p>
+<a class="haupt" href="collage.html" data-bauen-ziel><svg class="i" aria-hidden="true" focusable="false"><use href="#i-bild"/></svg> <span data-je-beitrag="{&quot;fehlt&quot;:&quot;Weiter nach {ziel}&quot;,&quot;bauen&quot;:&quot;Bild bauen&quot;,&quot;wartet&quot;:&quot;Bild ansehen&quot;,&quot;zurueck&quot;:&quot;Bild ändern&quot;,&quot;freigegeben&quot;:&quot;Bild ansehen&quot;}">Bild bauen</span></a></div>
 <p class="sw-finale-rest" data-finale-sperre>Bild für die Ausstellung: erst alle Stationen der Albrechtsburg spielen, <span data-finale-rest>noch offen</span>.</p>
 <div class="sw-knoepfe"><a class="haupt" href="albrechtsburg.html?nach=wendelstein" data-finale-neben><svg class="i" aria-hidden="true" focusable="false"><use href="#i-karte"/></svg> Zur Karte</a><a class="neben" href="sammlung.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beutel"/></svg>Zur Sammlung</a></div>
 </section>
@@ -141,7 +161,7 @@ Schaltet JavaScript in den Einstellungen eures Browsers ein und ladet die Seite 
 <li><a href="ki.html">Einsatz von KI</a></li>
 <li><a href="datenschutz.html">Datenschutz</a></li>
 <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
-<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr"> (kirakisolutions.com, öffnet in neuem Tab)</span></a></li>
+<li><a href="https://kirakisolutions.com/impressum" target="_blank" rel="noopener">Impressum der Kiraki Solutions UG<span class="sr">, kirakisolutions.com, öffnet in neuem Tab</span></a></li>
 </ul></nav>
 </div>
 </footer>

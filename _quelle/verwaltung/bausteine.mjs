@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARCHIV, BEITRAEGE, ITEMS, ORTE, ZUSTAENDE } from './daten.mjs';
+import { ITEMS as BB_ITEMS } from '../bildbeitrag/daten.mjs';
 
 export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const icon = (n) => `<svg class="i" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
@@ -30,6 +31,7 @@ export const SYMBOLE_VW = {
   sperre: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/>',
   daten: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  ziel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-7 8-7s7.2 2.6 8 7"/>',
 };
 
@@ -47,7 +49,9 @@ const AMPEL_KTX = vm.createContext({});
 AMPEL_KTX.globalThis = AMPEL_KTX;
 for (const d of ['stil/lesbarkeit.js', 'stil/lese-ampel.js']) vm.runInContext(readFileSync(join(APP, d), 'utf8'), AMPEL_KTX);
 export const AMPEL = AMPEL_KTX.klasseSachsenAmpel;
-const itemDatei = (id) => `bildbeitrag/items/${id}.webp`;
+// Fundstücke mit zwei Seiten zeigen dasselbe Bild wie Sammlung und Ende der Station (Feld album, _quelle/bildbeitrag/daten.mjs)
+const ALBUM = new Map(BB_ITEMS.filter((i) => i.album).map((i) => [i.id, i.album]));
+const itemDatei = (id) => `bildbeitrag/items/${ALBUM.get(id) || id}.webp`;
 export const itemDa = (id) => existsSync(join(APP, itemDatei(id)));
 
 /** Item-Sticker als Bild; fehlt die Datei, ein Umriss mit Namen (wie ein leeres Feld der Collage) */
@@ -79,12 +83,12 @@ export function beitragsbild(items, name) {
   return `<img class="vw-beitragsbild" src="${b.bild}" width="640" height="640" alt="${esc(name)}: Wappen mit ${esc(liste)}${mitte ? `, in der Mitte ${esc(mitte.name)}` : ''}" loading="lazy" decoding="async">`;
 }
 
-/** Seitenkopf: Pfad (optional), Kicker, Titel mit Zustand, Satz, Aktionen rechts (Hauptaktion zuletzt) */
-export function kopfzeile({ pfad, kicker, titel, satz, zustandTitel, aktionen = '' }) {
+/** Seitenkopf: Pfad und Kicker (optional), Titel mit Zustand, Satz, Aktionen rechts (Hauptaktion zuletzt) */
+export function kopfzeile({ pfad, kicker, titel, satz, aktionen = '', cls = '' }) {
   const p = pfad ? `<nav class="vw-pfad" aria-label="Pfad"><ol>${pfad.map((x) => x.href ? `<li><a href="${x.href}">${esc(x.text)}</a></li>` : `<li aria-current="page">${esc(x.text)}</li>`).join('')}</ol></nav>` : '';
-  return `${p}<div class="vw-kopf">
-<div class="vw-titel"><p class="kicker">${esc(kicker)}</p>
-<h1 id="seitentitel">${esc(titel)}${zustandTitel ? ' ' + zustandTitel : ''}</h1>
+  return `${p}<div class="vw-kopf${cls ? ' ' + cls : ''}">
+<div class="vw-titel">${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ''}
+<h1 id="seitentitel">${esc(titel)}</h1>
 ${satz ? `<p class="satz">${satz}</p>` : ''}</div>
 ${aktionen ? `<div class="vw-aktionen">${aktionen}</div>` : ''}
 </div>
@@ -128,7 +132,7 @@ ${inhalt}
 export function dialog(id, titel, inhalt, fuss) {
   return `<dialog class="vw-dialog" id="${id}" aria-labelledby="${id}-titel">
 <div class="vw-dialog-kopf"><h2 id="${id}-titel">${esc(titel)}</h2><button type="button" class="vw-rund" data-dialog-zu aria-label="Schließen">${icon('zu')}</button></div>
-<div class="vw-dialog-inhalt">${inhalt}</div>
+<div class="vw-dialog-inhalt" tabindex="0" role="region" aria-labelledby="${id}-titel">${inhalt}</div>
 ${fuss ? `<div class="vw-dialog-fuss">${fuss}</div>` : ''}
 </dialog>`;
 }

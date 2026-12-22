@@ -2,6 +2,9 @@
 // Schnittstelle je Spiel: start(el, daten) baut das Spiel in el; am Ende CustomEvent "minispiel-fertig" mit detail.item (bubbles).
 // Farben und Schriften nur aus den Variablen in stil/erscheinungsbild.css (über minispiele.css). Bewegung höchstens 300 ms.
 
+import { FUNDSTUECK_BILD } from './inhalte.js';
+import { stopVorlesen, vorleseKnopf } from './vorlesen.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** HTML-Element bauen. attrs: class, text, html (nur feste eigene Zeichnungen), on:{event:fn}, sonst Attribute. */
@@ -36,6 +39,12 @@ const einstellungen = () => (window.klasseSachsenEinstellungen ? window.klasseSa
 // ms, im Grundtempo nie über 300; Spieltempo ruhig 1,5, flott 0,75 (Einstellung „tempo“)
 export const DAUER = Math.round(280 * (window.klasseSachsenEinstellungen ? window.klasseSachsenEinstellungen.tempoFaktor() : 1));
 
+/** „Weniger Bewegung“: Einstellung des Geräts oder der App (bildbeitrag/einstellungen.js). */
+export const still = () => ruhig() || document.documentElement.dataset.einstBewegung === 'ruhig';
+/** Geräusch zum Spiel (stil/klang.js): 'ziehen' beim Aufnehmen, 'ablegen' beim Loslassen, 'richtig', 'falsch', 'fund'; 'fertig' löst die Station aus. */
+export const ton = (name) => { if (window.klasseSachsenKlang) window.klasseSachsenKlang.ton(name); };
+const naechstesBild = () => new Promise((weiter) => { window.requestAnimationFrame(() => window.requestAnimationFrame(weiter)); });
+
 /** Stil der Minispiele einmal laden (Stationen müssen ihn nicht selbst einbinden). */
 export function stilLaden() {
   if (document.querySelector('link[data-minispiele-stil]')) return;
@@ -59,6 +68,7 @@ const SYMBOLE = {
   kind: '<circle cx="12" cy="7" r="3"/><path d="M6.5 20c.6-4.6 2.7-7 5.5-7s4.9 2.4 5.5 7"/>',
   augezu: '<path d="M3 10.5c2.6 3.4 5.6 5 9 5s6.4-1.6 9-5"/><path d="M6.6 14 5 16.8M12 15.5v3.2M17.4 14l1.6 2.8"/>',
   beutel: '<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  buch: '<path d="M12 6.6C9.8 5.1 6.9 4.6 3.5 5v13.4c3.4-.4 6.3.1 8.5 1.6 2.2-1.5 5.1-2 8.5-1.6V5c-3.4-.4-6.3.1-8.5 1.6z"/><path d="M12 6.6V20"/>',
   hand: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 3.6-2.4 6.5-6 6.5-2.4 0-3.8-1-5-3l-2.2-3.7a1.4 1.4 0 0 1 2.3-1.5L8 13.5"/>',
 };
 
@@ -76,7 +86,7 @@ export function knopf(art, text, { symbolName, symbolRechts, label, on, klasse =
 }
 
 // ---------- Rahmen eines Spiels ----------
-/** Baut das Gerüst: Spielfeld (randlos), Kopf (Tipp, Wer ist dran), Seite mit Sprechtafel (Ruprecht, Vorlesen) und Leiste, Ansage.
+/** Baut das Gerüst: Spielfeld (randlos), Kopf (Tipp, Wer ist dran), Seite mit Sprechtafel (Hasel, Vorlesen) und Leiste, Ansage.
  *  Lage „quer“ (Tablet quer, Computer): Seite als Spalte links, Spielfeld rechts. Lage „hoch“: Tafel oben, Leiste unten. */
 export function rahmen(el, { art, titel, kicker }) {
   stilLaden();
@@ -88,16 +98,19 @@ export function rahmen(el, { art, titel, kicker }) {
   const kopfRechts = h('div', { class: 'ms-kopf-gruppe ms-kopf-gruppe--rechts' });
   const kopf = h('div', { class: 'ms-kopf' }, kopfLinks, kopfRechts);
   const sprechInhalt = h('div', { class: 'ms-sprech-inhalt' });
-  // Figur Ruprecht aus dem Erscheinungsbild (--bild-figur), damit jedes Thema seine eigene Figur zeigen kann
+  // Figur Hasel aus dem Erscheinungsbild (--bild-figur), damit jedes Thema seine eigene Figur zeigen kann
   const figur = h('span', { class: 'ms-figur', 'aria-hidden': 'true' });
   const sprech = h('div', { class: 'ms-sprech' }, h('p', { class: 'ms-kicker', text: kicker }), sprechInhalt);
   const tafel = h('div', { class: 'ms-tafel' }, figur, sprech);
   const leiste = h('div', { class: 'ms-leiste' });
   const seite = h('div', { class: 'ms-seite' }, tafel, leiste);
   const ansage = h('p', { class: 'ms-sr', role: 'status', 'aria-live': 'polite' });
-  root.append(feld, kopf, seite, ansage);
+  // eigene Region für Fehlversuche: VoiceOver ließ die höfliche Meldung fallen, wenn sie nach dem Antippen kam (V1, 21.12.2026)
+  const alarmFeld = h('div', { class: 'ms-sr', role: 'alert' });
+  root.append(feld, kopf, seite, ansage, alarmFeld);
   el.append(root);
-  const r = { root, feld, kopf, kopfLinks, kopfRechts, seite, tafel, sprech, sprechInhalt, leiste, ansage, wirt: el };
+  const r = { root, feld, kopf, kopfLinks, kopfRechts, seite, tafel, sprech, sprechInhalt, leiste, ansage, alarmFeld, wirt: el };
+  doppeltippSperre(r);
   pauseKnopf(r);
   return r;
 }
@@ -144,13 +157,97 @@ export function zwischenstand(daten, wert) {
   return st.zwischen(`${daten.ort || ''}/${daten.station}`, wert);
 }
 
+// ---------- Klassenstufe ----------
+/** Stufe der Klasse: aus daten.stufe, sonst aus der Wahl der Lehrkraft (Gruppen und Codes), sonst 4–6 als leichterer Einstieg. */
+export function stufeLesen(daten) {
+  const gueltig = (s) => s === '4-6' || s === '7-8';
+  if (daten && gueltig(daten.stufe)) return daten.stufe;
+  try {
+    const s = window.localStorage.getItem('klassesachsen-stufe');
+    if (gueltig(s)) return s;
+  } catch (fehler) {
+    console.info('Stufe nicht lesbar, nehme Klasse 4–6', fehler.name);
+  }
+  return '4-6';
+}
+
 export function zustand(r, name) {
+  if (r.root.dataset.zustand !== name) sichtNeu(r);
   r.root.dataset.zustand = name;
 }
 
+// ---------- Doppeltipp ----------
+/** So lange, nachdem die neue Ansicht gezeichnet steht, gilt ein weiterer Tastendruck als doppelt; Belohnung: so lange bleiben die Knöpfe gesperrt. */
+export const DOPPELTIPP_MS = 700;
+const BLICK_MS = 300; // schneller kann niemand auf die neue Ansicht reagieren
+const NAH_PX = 60; // so dicht beieinander ist es dieselbe Stelle
+// Zweiter Tipp eines Doppeltipps: höchstens so lange nach dem ersten (Doppelklickzeit der Betriebssysteme 300–500 ms). Ein Tipp an derselben
+// Stelle danach ist gewollt, sobald die neue Ansicht BLICK_MS zu sehen war (Durchlauf 20.12.2026: „Weiter zum Brief“ 0,5–0,7 s nach
+// „Beide Seiten ansehen“ blieb ohne Wirkung, weil der neue Knopf an derselben Stelle steht und die Sperre bis 0,75 s alles schluckte).
+const DOPPEL_PAUSE_MS = 450;
+
+let letzterTipp = null; // { t, x, y } oder { t, taste }
+window.addEventListener('pointerup', (e) => { letzterTipp = { t: e.timeStamp, x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+window.addEventListener('click', (e) => { if (e.detail === 0 && e.isTrusted) letzterTipp = { t: e.timeStamp, taste: true }; }, { capture: true, passive: true });
+
+/** Neue Ansicht: merkt den Tipp, der sie ausgelöst hat, und ab wann sie gezeichnet steht. */
+function sichtNeu(r) {
+  const sicht = { wechsel: letzterTipp, imBild: Infinity, gezeichnet: Infinity, vorgemerkt: null };
+  r.sicht = sicht;
+  const steht = () => {
+    if (sicht.gezeichnet < Infinity) return;
+    sicht.gezeichnet = performance.now();
+    window.setTimeout(() => { sicht.frei = true; if (r.sicht === sicht) einloesen(sicht); }, BLICK_MS);
+  };
+  window.requestAnimationFrame(() => { sicht.imBild = performance.now(); window.requestAnimationFrame(steht); });
+  window.setTimeout(steht, 2000); // nie dauerhaft gesperrt, auch wenn der Browser das Zeichnen aussetzt
+}
+
+function einloesen(sicht) {
+  const { k, x, y, taste } = sicht.vorgemerkt || {};
+  sicht.vorgemerkt = null;
+  if (!k || !k.isConnected || k.disabled || k.getAttribute('aria-disabled') === 'true') return;
+  letzterTipp = { t: performance.now(), x, y, taste }; // der zweite Tipp danach gilt auch hier als Doppeltipp
+  k.click();
+}
+
+/** Ein Doppeltipp löst nie den Knopf aus, der gerade an dieselbe Stelle gerückt ist (Bewerter 2, 20.12.2026). Ein einzelner früher Tipp auf
+ *  einen Knopf an anderer Stelle geht nie verloren: er wird vorgemerkt und ausgeführt, sobald die Ansicht frei ist (Befund Coselturm,
+ *  „Nächstes Rätsel“). Gezählt wird der Zeitpunkt des Tipps, nicht seiner Verarbeitung: auf langsamen Geräten kommt er verspätet an. */
+function doppeltippSperre(r) {
+  sichtNeu(r);
+  r.root.addEventListener('click', (e) => {
+    const k = e.target.closest('.ms-haupt, .ms-neben, .dl-wahl');
+    if (!k) return;
+    const { wechsel, imBild, gezeichnet, frei } = r.sicht;
+    const gleich = Boolean(wechsel) && (e.detail === 0 ? Boolean(wechsel.taste) : Math.hypot(e.clientX - wechsel.x, e.clientY - wechsel.y) < NAH_PX);
+    // Taste: wie bisher 700 ms ab stehender Ansicht (gehaltene Eingabetaste wiederholt nach rund 500 ms). Tipp: nur der zweite Tipp im
+    // Takt eines Doppeltipps oder vor dem ersten Blick auf die neue Ansicht.
+    const doppelt = gleich && (e.detail === 0 ? e.timeStamp < gezeichnet + DOPPELTIPP_MS
+      : e.timeStamp < gezeichnet + BLICK_MS || e.timeStamp - wechsel.t < DOPPEL_PAUSE_MS);
+    const zuFrueh = !frei || e.timeStamp < gezeichnet;
+    const merken = !gleich && e.timeStamp >= imBild;
+    if (!doppelt && (gleich || !zuFrueh || (merken && frei))) return; // die Ansicht ist frei, auch wenn der Tipp verspätet ankommt
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (merken) r.sicht.vorgemerkt = { k, x: e.clientX, y: e.clientY, taste: e.detail === 0 };
+  }, true);
+}
+
 export function ansagen(r, text) {
+  window.clearTimeout(r.ansageUhr);
+  if (r.alarmFeld) r.alarmFeld.replaceChildren();
   r.ansage.textContent = '';
-  window.setTimeout(() => { r.ansage.textContent = text; }, 40);
+  r.ansageUhr = window.setTimeout(() => { r.ansage.textContent = text; }, 40);
+}
+
+/** Sofortmeldung (role="alert") ohne Verzögerung, z. B. „Das passt nicht“: vor jeder Änderung am fokussierten Knopf aufrufen.
+ *  Eine noch wartende höfliche Meldung fällt weg, damit nichts doppelt gesprochen wird; ein neuer Knoten je Meldung,
+ *  damit auch derselbe Text jedes Mal angesagt wird (V1, 21.12.2026). */
+export function alarm(r, text) {
+  window.clearTimeout(r.ansageUhr);
+  r.ansage.textContent = '';
+  r.alarmFeld.replaceChildren(h('p', { text }));
 }
 
 /** Text der Sprechtafel setzen: Überschrift (Frage) und Sätze. */
@@ -188,83 +285,10 @@ export function kinderzahl(daten) {
   return 3;
 }
 
-// ---------- Vorlesen (Gerätestimme im Browser; im Produkt Audiodateien) mit mitleuchtendem Wort ----------
-let laufend = null;
+// ---------- Vorlesen: spiele/vorlesen.js (Aufnahmen der KI-Stimme, sonst Gerätestimme), hier weitergereicht ----------
+export { stopVorlesen, vorleseKnopf };
 
-export function stopVorlesen() {
-  if (laufend) {
-    laufend.ende();
-    laufend = null;
-  }
-}
-
-function woerterVorbereiten(container) {
-  const woerter = [];
-  let text = '';
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  const knoten = [];
-  while (walker.nextNode()) knoten.push(walker.currentNode);
-  for (const k of knoten) {
-    if (!k.nodeValue.trim() || k.parentElement.closest('.ms-wort, .ms-sr')) continue;
-    const frag = document.createDocumentFragment();
-    for (const stueck of k.nodeValue.split(/(\s+)/)) {
-      if (!stueck) continue;
-      if (/^\s+$/.test(stueck)) { frag.append(stueck); continue; }
-      const span = h('span', { class: 'ms-wort', text: stueck });
-      frag.append(span);
-    }
-    k.replaceWith(frag);
-  }
-  for (const span of container.querySelectorAll('.ms-wort')) {
-    if (text && !text.endsWith(' ')) text += ' ';
-    woerter.push({ start: text.length, span });
-    text += span.textContent;
-    if (/[.!?:]$/.test(span.textContent) && !span.nextSibling) text += ' ';
-  }
-  return { text, woerter };
-}
-
-/** Runder Vorlese-Knopf für einen Textbereich (Funktion, die das Element liefert). */
-export function vorleseKnopf(holeZiel, label = 'Vorlesen') {
-  const k = knopf('rund', '', { symbolName: 'laut', label, 'aria-pressed': 'false', klasse: 'ms-vorlesen' });
-  const kannSprechen = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
-  if (!kannSprechen) {
-    k.setAttribute('aria-disabled', 'true');
-    k.title = 'Vorlesen ist auf diesem Gerät nicht verfügbar';
-  }
-  k.addEventListener('click', () => {
-    if (!kannSprechen) return;
-    const warAn = laufend && laufend.knopf === k;
-    stopVorlesen();
-    if (warAn) return;
-    const ziel = holeZiel();
-    if (!ziel) return;
-    const { text, woerter } = woerterVorbereiten(ziel);
-    const u = new window.SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE';
-    const e = einstellungen();
-    u.rate = { langsam: 0.8, normal: 1, schnell: 1.2 }[e ? e.vorlesetempo : 'normal'] || 1;
-    let aktiv = null;
-    const markiere = (span) => { if (aktiv) aktiv.classList.remove('ms-wort--an'); aktiv = span; if (span) span.classList.add('ms-wort--an'); };
-    u.onboundary = (e) => {
-      if (e.name && e.name !== 'word') return;
-      let treffer = null;
-      for (const w of woerter) { if (w.start <= e.charIndex) treffer = w; else break; }
-      markiere(treffer && treffer.span);
-    };
-    const ende = () => { markiere(null); k.setAttribute('aria-pressed', 'false'); k.replaceChildren(symbol('laut')); window.speechSynthesis.cancel(); };
-    u.onend = () => { if (laufend && laufend.knopf === k) laufend = null; ende(); };
-    u.onerror = u.onend;
-    laufend = { knopf: k, ende };
-    k.setAttribute('aria-pressed', 'true');
-    k.replaceChildren(symbol('stopp'));
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  });
-  return k;
-}
-
-// ---------- Belohnung: Aufkleber fliegt in die Sammlung, danach Meldung an die Station ----------
+// ---------- Belohnung: erst die Meldung an die Station (melden), dann fliegt der Aufkleber in die Sammlung (belohnen) ----------
 function sammlungsZiel() {
   const kandidaten = [...document.querySelectorAll('[data-sammlung-ziel], a[href$="sammlung.html"]')];
   return kandidaten.find((k) => {
@@ -273,34 +297,70 @@ function sammlungsZiel() {
   });
 }
 
+/** Gemaltes Fundstück, dasselbe Bild wie in der Sammlung; leer, wenn das Spiel sein Bild selbst mitbringt. */
+const gemaltesBild = (item) => (item && FUNDSTUECK_BILD[item.id] ? new URL(`../bildbeitrag/items/${FUNDSTUECK_BILD[item.id]}.webp`, import.meta.url).href : '');
+
+/** Fertig ist die Belohnung, wenn das Fundstück auf seiner Karte gelandet ist. Die Knöpfe der Karte sind die ganze Zeit bedienbar
+ *  (.ms-flug fängt nichts ab); bei ruhiger Bewegung liegt es sofort da. */
 export function belohnen(aufkleber) {
-  return new Promise((fertig) => {
-    const ziel = sammlungsZiel();
-    const a = aufkleber.getBoundingClientRect();
-    const flug = aufkleber.cloneNode(true);
-    flug.classList.add('ms-flug');
-    flug.setAttribute('aria-hidden', 'true');
-    Object.assign(flug.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+  ton('fund');
+  const frei = new Promise((weiter) => { window.setTimeout(weiter, DOPPELTIPP_MS); });
+  return Promise.all([still() ? null : fundFlug(aufkleber), frei]);
+}
+
+/** Großer Platz über dem Spielbild, neben oder über der Karte: Mitte und Kantenlänge in Bildpunkten des Fensters. */
+function fundPlatz(karte) {
+  const B = window.innerWidth; const H = window.innerHeight;
+  const k = karte ? karte.getBoundingClientRect() : { left: 0, right: B, top: H, width: B };
+  if (k.width > B * 0.7 || k.top > H * 0.45) {
+    const hoehe = Math.max(k.top, H * 0.4); // Karte unten (Handy): die Fläche darüber
+    return { x: B / 2, y: hoehe / 2 + 16, a: Math.min(hoehe * 0.62, B * 0.62, 420) };
+  }
+  const [l, re] = k.left > B - k.right ? [0, k.left] : [k.right, B];
+  return { x: (l + re) / 2, y: H / 2, a: Math.min(H * 0.5, (re - l) * 0.6, 420) };
+}
+
+/** Das gewonnene Fundstück springt groß ins Bild, steht kurz da und landet auf seinem Platz auf der Karte. */
+async function fundFlug(aufkleber) {
+  aufkleber.style.visibility = 'hidden';
+  const bild = aufkleber.cloneNode(true);
+  bild.style.visibility = '';
+  const licht = h('span', { class: 'ms-fund-licht' });
+  const flug = h('div', { class: 'ms-flug ms-fund', 'aria-hidden': 'true' }, licht, bild);
+  try {
+    await naechstesBild(); // die Karte steht erst nach dem Ordnen an ihrem Platz
+    const { x, y, a } = fundPlatz(aufkleber.closest('.ms-seite'));
+    Object.assign(flug.style, { left: `${x - a / 2}px`, top: `${y - a / 2}px`, width: `${a}px`, height: `${a}px` });
     document.body.append(flug);
-    let dx = 0; let dy = -a.top - a.height; let skala = 0.3;
-    if (ziel) {
-      const b = ziel.getBoundingClientRect();
-      dx = b.left + b.width / 2 - (a.left + a.width / 2);
-      dy = b.top + b.height / 2 - (a.top + a.height / 2);
-      skala = Math.max(0.18, Math.min(0.5, b.height / a.height));
-    }
-    const schritte = ruhig()
-      ? [{ opacity: 1 }, { opacity: 0 }]
-      : [{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 40}px) scale(${(1 + skala) / 2}) rotate(-8deg)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${skala}) rotate(-14deg)`, opacity: 0.2 }];
-    const anim = flug.animate(schritte, { duration: ruhig() ? 200 : DAUER, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-    anim.onfinish = () => {
-      flug.remove();
-      if (ziel && !ruhig()) ziel.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
-      fertig();
-    };
+    licht.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1) rotate(16deg)' }], { duration: DAUER * 1.3, easing: 'ease-out', fill: 'forwards' });
+    await bild.animate([{ transform: 'scale(.15) rotate(-18deg)', opacity: 0 }, { transform: 'scale(1.14) rotate(4deg)', opacity: 1, offset: 0.65 }, { transform: 'none', opacity: 1 }],
+      { duration: DAUER * 1.2, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished;
+    await new Promise((weiter) => { window.setTimeout(weiter, DAUER * 1.1); });
+    const z = aufkleber.getBoundingClientRect();
+    if (!z.width) return; // schon weitergespielt
+    licht.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DAUER * 0.5, fill: 'forwards' });
+    await flug.animate([{ transform: 'none' }, { transform: `translate(${z.left + z.width / 2 - x}px, ${z.top + z.height / 2 - y}px) scale(${z.width / a})` }],
+      { duration: DAUER, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished;
+    aufkleber.animate([{ transform: 'scale(1.22)' }, { transform: 'scale(.93)', offset: 0.55 }, { transform: 'none' }], { duration: DAUER, easing: 'ease-out' });
+    const ziel = sammlungsZiel();
+    if (ziel) ziel.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+  } finally {
+    aufkleber.style.visibility = '';
+    flug.remove();
+  }
+}
+
+/** Kurzer Aufprall im Spielbild an (x, y): Tropfen, Staub oder Blütenblätter fliegen auseinander (minispiele.css .ms-aufprall). */
+export function aufprall(r, [x, y], art) {
+  if (still()) return;
+  const teile = Array.from({ length: 11 }, (_, i) => {
+    const w = Math.PI * (0.08 + (0.84 * i) / 10); // Fächer nach oben, links nach rechts
+    const weit = i % 2 ? 58 : 38;
+    return h('i', { style: `--x:${Math.round(-Math.cos(w) * weit)}px;--y:${Math.round(-Math.sin(w) * weit * 1.1)}px;--g:${7 + (i % 3) * 3}px` });
   });
+  const bild = h('div', { class: 'ms-aufprall', 'data-art': art, 'aria-hidden': 'true', style: `left:${x}px;top:${y}px` }, h('b'), ...teile);
+  r.root.append(bild);
+  window.setTimeout(() => bild.remove(), DAUER * 3);
 }
 
 /** Ende melden. Die Station hängt sich an "minispiel-fertig" (bubbles) und legt das Item in die Sammlung. */
@@ -308,17 +368,30 @@ export function melden(wirt, item) {
   wirt.dispatchEvent(new CustomEvent('minispiel-fertig', { bubbles: true, composed: true, detail: { item } }));
 }
 
+// Ein Satz je Bildfeld, sichtbar und genau so vorgelesen (dann nur „Feld Innovation“). Hier hat noch kein Kind ein Feld
+// gesehen, darum zuerst das Bild; danach die Frage der Collage (_quelle/bildbeitrag/daten.mjs FELDER). Ausgeschrieben, damit
+// vorlesen/texte.py sie findet.
+const FELD_SATZ = {
+  Macht: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Macht. Dort geht es darum, wer bestimmt.',
+  Raum: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Raum. Dort geht es darum, wie man baute.',
+  Begegnung: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Begegnung. Dort geht es darum, wer hier zusammenkam.',
+  Glaube: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Glaube. Dort geht es darum, woran die Menschen glaubten.',
+  Kultur: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Kultur. Dort geht es darum, was Freude machte.',
+  Innovation: 'Euer Bild hat sechs Felder. Dieses Fundstück passt in das Feld Innovation. Dort geht es darum, was neu war.',
+};
+
 /** Gemeinsamer Zustand „geschafft“: Aufkleber, Name, Feld, zwei Sätze, Vorlesen, Noch mal spielen. */
 /** `weiter` ({ text, href, hinweis }) kommt von der Station (spielwelt/station.js): nächste Station oder Abschluss des Orts
  * als Hauptaktion. */
 export function geschafftKarte(item, aufkleberSvg, { nochmal, weiter }) {
-  const bild = h('div', { class: 'ms-aufkleber', html: aufkleberSvg });
+  const gemalt = gemaltesBild(item);
+  const bild = h('div', { class: 'ms-aufkleber', html: gemalt ? `<img class="dl-foto" src="${gemalt}" alt="" width="768" height="768">` : aufkleberSvg });
   const saetze = h('div', { class: 'ms-item-saetze' }, ...item.saetze.map((t) => h('p', { text: t })));
   const titel = h('h3', { class: 'ms-item-name', text: item.name });
   const text = h('div', { class: 'ms-item-text' },
     titel,
-    h('p', { class: 'ms-item-tag', text: `Feld ${item.feld}` }),
-    saetze);
+    saetze,
+    FELD_SATZ[item.feld] && h('p', { class: 'ms-item-tag', text: FELD_SATZ[item.feld] }));
   const karte = h('div', { class: 'ms-item' }, bild, text);
   text.prepend(vorleseKnopf(() => text, 'Text zum Fundstück vorlesen'));
   const wieder = knopf('neben', 'Noch mal spielen', { symbolName: 'nochmal', on: { click: nochmal } });
@@ -364,6 +437,9 @@ export function inhalt(basis, daten = {}) {
   d = mischen(d, station);
   if (fassung === 'einfach' && stationEinfach && typeof stationEinfach === 'object') d = mischen(d, stationEinfach);
   d.fassung = fassung;
+  // das Bild zum Fundstück schon beim Start holen, damit die Belohnung nie mit leerem Platz erscheint
+  const bild = gemaltesBild(d.item) || (d.item && d.item.foto ? new URL(`../bildbeitrag/items/${d.item.foto}.webp`, import.meta.url).href : '');
+  if (bild) Object.assign(new Image(), { src: bild });
   return d;
 }
 
@@ -389,8 +465,17 @@ export const stimmen = (n) => `${n} ${n === 1 ? 'Stimme' : 'Stimmen'}`;
 /** Lage des Spiels nach seiner eigenen Größe (nicht nach dem Fenster): „quer“ ab 700 px Breite und Breite > Höhe, sonst „hoch“. */
 export function lageSetzen(r) {
   const W = r.root.clientWidth; const H = r.root.clientHeight;
-  r.root.dataset.lage = W >= 700 && W / H > 1.05 ? 'quer' : 'hoch';
+  // r.querFlach: das Spiel nimmt „quer“ schon ab 560 px, wenn es flach ist (200 % Zoom am Computer: 640 × 400), sonst bliebe
+  // unter der Aufgabe hochkant kaum Platz für das Spielfeld (Barrierefreiheit B13, 1.4.4)
+  r.root.dataset.lage = (W >= 700 && W / H > 1.05) || (r.querFlach && W >= 560 && W / H > 1.4) ? 'quer' : 'hoch';
   return r.root.dataset.lage;
+}
+
+/** Freie Fläche unter dem Stationsschild: auf sehr schmalen Handys ist es dreizeilig und höher als die Stationszeile. */
+export function unterSchild(r, f, rand = 10) {
+  const schild = r.root.closest('.sw-station')?.querySelector('.sw-hud--station');
+  if (!schild || f.lage !== 'hoch') return f;
+  return { ...f, oben: Math.max(f.oben, schild.getBoundingClientRect().bottom - r.root.getBoundingClientRect().top + rand) };
 }
 
 /** Freie Spielfläche in px relativ zum Spiel, nie unter Kopf, Tafel oder Leiste. Quer: rechts neben der Seite.
@@ -405,7 +490,8 @@ export function freieFlaeche(r, rand = 12, minFeld = 260) {
   // Gemessen wird immer von vorn, damit nichts pendelt.
   // Hoch zählt die sichtbare Höhe (Fenster ohne Seitenkopf und Spielleiste), nicht die gewachsene Spielhöhe
   const sichtH = Math.min(rr.height, Math.max(320, window.innerHeight - 190));
-  const zuVoll = () => (lage === 'hoch' ? r.seite.scrollHeight > sichtH * 0.5 : r.seite.scrollHeight > r.seite.clientHeight + 1);
+  const anteil = rr.width >= 700 ? r.anteilTablet || 0.5 : 0.5; // ein Spiel darf am Tablet hochkant mehr Höhe für die große Fassung nehmen
+  const zuVoll = () => (lage === 'hoch' ? r.seite.scrollHeight > sichtH * anteil : r.seite.scrollHeight > r.seite.clientHeight + 1);
   delete r.root.dataset.knapp;
   if (zuVoll()) {
     r.root.dataset.knapp = 'eng';

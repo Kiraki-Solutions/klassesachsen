@@ -2,7 +2,7 @@
 
 Aufruf (Repo-Wurzel): python -I _quelle/spielwelt/bilder.py <renders-ordner> <ruprecht-png>
 Quelle der Renders: Arbeitsordner (nicht im Repo) Prototyp/3d/renders (Geodaten Sachsen, (c) GeoSN, dl-de/by-2-0; QUELLEN.md dort).
-Ruprecht (Figur) ist ein KI-Bild: Kennzeichnung maschinenlesbar im XMP (IPTC DigitalSourceType trainedAlgorithmicMedia).
+Hasel (Erzählfigur, Datei ruprecht.webp) ist ein KI-Bild: Kennzeichnung maschinenlesbar im XMP (IPTC DigitalSourceType trainedAlgorithmicMedia).
 Ansichten von Meissen: Form aus dem GeoSN-3D-Modell, mit einem KI-Bildmodell uebermalt. Herkunft im XMP daher
 IPTC DigitalSourceType compositeWithTrainedAlgorithmicMedia (seit 16.12.2026; vorher digitalCreation).
 
@@ -29,7 +29,7 @@ GEO_XMP = (
 KI_XMP = (
     '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
     '<rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">'
-    '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">Figur Ruprecht, KI-Bild (erzeugt mit fal.ai), freigestellt</rdf:li></rdf:Alt></dc:description>'
+    '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">Figur Hasel, KI-Bild (erzeugt mit fal.ai), freigestellt</rdf:li></rdf:Alt></dc:description>'
     '<Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia</Iptc4xmpExt:DigitalSourceType>'
     '</rdf:Description></rdf:RDF></x:xmpmeta>'
 )

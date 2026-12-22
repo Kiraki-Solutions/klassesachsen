@@ -10,7 +10,6 @@
   var HERZ = { wappen: 'In der Mitte', burgfenster: 'In der Rosette', teller: 'In der Mitte' };
   var WIE_VIELE = { 1: T('In eurem Bild steckt eine davon.', 'Euer Bild zeigt eine davon.'), 2: T('In eurem Bild stecken zwei davon.', 'Euer Bild zeigt zwei davon.'),
     3: T('In eurem Bild stecken alle drei.', 'Euer Bild zeigt alle drei.') };
-  function haende(n) { return n + (n === 1 ? ' Hand' : ' Hände'); }
   function feldName(id) { return I.felder.filter(function (f) { return f.id === id; })[0].name; }
 
   /** Fundstücke im Bild: die belegten Felder in fester Reihenfolge, zuletzt die Mitte; jedes einmal. */
@@ -21,16 +20,18 @@
       da[e.id] = true; return true;
     });
   }
-  /** Platz zwei und der Grund dafür, in Alltagssprache; '' ohne Fundstück in der Mitte. */
+  /** Platz zwei in einem Satz (ohne Händezahlen); '' ohne Fundstück in der Mitte.
+   * Gleicher Wortlaut wie mitteSatz() in _quelle/bildbeitrag/seite-collage.mjs (Fassung ohne Skript). */
   function mitteSatz(plan) {
     var m = C.minderheit(plan), mi = m && I.item(m.id);
     if (!mi) return '';
     // Beispielbilder nennen nur das Fundstück: Feld und Gewinner ergeben sich aus dem Feld des Fundstücks
     var f = m.feld || mi.feld, sieger = m.sieger || (plan.felder[f] && plan.felder[f].id), ms = sieger && sieger !== m.id && I.item(sieger);
-    var anfang = HERZ[plan.vorlage] + ': ' + mi.name;
-    if (!ms) return anfang + '.';
-    if (EINFACH) return anfang + '. Das war Platz zwei im Feld ' + feldName(f) + '.';
-    return anfang + (m.feld ? ', ' + haende(m.stimmen) : '') + '. Knapp verloren im Feld ' + feldName(f) + ' gegen ' + ms.name + (m.feld ? ' (' + haende(m.siegerStimmen) + ').' : '.');
+    var herz = HERZ[plan.vorlage] || HERZ.wappen, name = '„' + mi.name + '“';
+    if (!ms) return herz + ' liegt ' + name + '.';
+    if (EINFACH) return herz + ': ' + name + '. Das war Platz zwei im Feld ' + feldName(f) + '.';
+    if (m.feld && m.stimmen === m.siegerStimmen) return herz + ' liegt ' + name + ' aus dem Feld ' + feldName(f) + ': gleich viele Hände wie „' + ms.name + '“.';
+    return herz + ' liegt Platz zwei: ' + name + ' aus dem Feld ' + feldName(f) + '.';
   }
   function bild(e) {
     var b = document.createElement('img');
@@ -58,4 +59,10 @@
     });
   }
   window.klasseSachsenAntworten = { zeigen: zeigen, mitteSatz: mitteSatz };
+  /** Gesperrter Bildbeitrag: „Es fehlt noch 1: …“, „Es fehlen noch 5: …“ (die Zahl trägt spielwelt/finale.js ein) */
+  function finaleVerb() {
+    var F = window.klasseSachsenFinale, n = F ? F.stand().offen.length : 1;
+    [].forEach.call(document.querySelectorAll('[data-finale-verb]'), function (e) { e.textContent = n > 1 ? 'fehlen' : 'fehlt'; });
+  }
+  finaleVerb(); document.addEventListener('spielstand-geaendert', finaleVerb);
 })();
